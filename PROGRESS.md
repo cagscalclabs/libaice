@@ -1,0 +1,397 @@
+# libaice handoff
+
+**Start at the Latest direction section at the end.** Earlier failures are resolved.
+
+Read DIRECTIONS.md first. Update this file after each milestone or blocker,
+including failed experiments and the next command. Keep changes in this repo.
+Use the rtk command prefix per /Users/acagliano/.codex/RTK.md. The starting
+files were untracked. No commits made. Keep ROMs and library bundles local.
+
+## 2026-12-28, scaffold
+
+- Built the original stubs with `rtk make -B`. Inspected bin/libaice.lib
+  and smoke/obj/crt.h. LIBAICE version 0 imports Init, Prompt, Forget, Close
+  at 0, 3, 6, 9. The AppVar transfer file is 104 bytes.
+- Added `rtk make smoke` for AISMOKE.8xp. Checks repeated status results,
+  all 128 output bytes and both guards, SP and IX across each lifecycle.
+  smoke/obj/lto.s shows capacity, output and input pushed in that order,
+  three pops after Prompt, result in A and IX frame accesses.
+- First CEmu attempt failed with flash write resets and CRC AC15B238.
+  Reproduce by copying ~/Tools/tistuff/clibs.8xg, bin/libaice.8xv and
+  smoke/autotest.json to smoke/bin/ after building, then run
+  `rtk env AUTOTESTER_ROM=$HOME/Tools/tistuff/ti84pce_5.4.0.0034.rom cemu-autotester -d -s smoke/bin/autotest.json`.
+  Next inspect LibLoad compatibility and marker. Host policy still pending.
+- No training until catalog agreement. No runtime inference, save handling
+  or hardware validation. Keep the calculator library in eZ80 assembly.
+
+### Emulator resolved
+
+The new snapshot.s needed explicit ADL mode. The linked stores had two-byte
+addresses, causing resets. With ADL enabled, CEmu dumped exactly the 13
+expected bytes (AISMOKE PASS and NUL). Used CEmu's CRC 228D62C1 for those
+bytes. The original library needed no changes. Re-run with
+
+    rtk make emulate CLIBS=$HOME/Tools/tistuff/clibs.8xg AUTOTESTER_ROM=$HOME/Tools/tistuff/ti84pce_5.4.0.0034.rom
+
+The ignored smoke/bin directory can contain stale debug dumps. Use the test
+result from the current run. Next implement and test the host rule baseline.
+
+## Current handoff, 2026-12-28
+
+**Next decision for the user and educator** — review the five replies below
+and the contexts in which they appear. Do not train before agreement.
+Record any changes here and update both host/policy.py and the independent
+byte fixture in host/test_policy.py. Then design original labeled sessions
+and split manifests per DIRECTIONS.md before training the first candidate.
+
+### Proposed catalog and predecessor review
+
+| ID | Complete reply | Allowed context |
+| --- | --- | --- |
+| 0 | What have you tried so far? | Any predecessor. Fixed fallback for checks, signals, unknowns, ambiguity or follow-up without prior coaching. |
+| 1 | What would you like to practice? | Any predecessor, exact greeting only. |
+| 2 | What are you trying to isolate? | Narrow algebra request, fewer than two hints, previous action other than 2. |
+| 3 | Which approach would you like to try? | Explicit confusion or help request, fewer than two hints, previous action other than 3. |
+| 4 | Which part of your approach felt uncertain? | Follow-up after a hint, immediate repeat of a coaching action or exhausted hint budget on a coaching request. |
+
+Only 2 and 3 consume hints. No question names an operand, ranks choices,
+checks correctness or advances through a worked sequence. Action 2 assumes
+an isolation goal and may be too specific for general algebra. Review that
+wording especially. Action 4 may sound repetitive. A reader can assign
+meaning to any question, including a fallback. This catalog cannot control
+that interpretation. No educator approval or exam eligibility claimed.
+
+### Implementation and verification
+
+- `rtk make test` passed 7 tests on Python 3.13.5. Tests cover all 12 valid
+  states by 5 input classes, all 5 predicted IDs at both confidence levels,
+  exact replies, candidate swaps, role and signal attacks, indirect and
+  multilingual requests, repeated turns, fresh states, malformed state,
+  capacities, lengths and 1,000 deterministic random inputs.
+- `rtk make -B emulate` with the paths above passed 1/1 on OS 5.4.0.0034.
+  AISMOKE.8xp is 802 bytes. CEdev linker warns about missing .note.GNU-stack
+  on toolchain objects. No hardware run. No changes to other CE projects.
+- host/policy.py accepts bytes excluding the terminator. It returns a new
+  immutable state and NUL-terminated reply together (reply first), or raises
+  ValueError without mutating caller state. It does not emulate C pointers.
+  Only hint count and last action survive. Reset means constructing State().
+  There is no AppVar implementation or save corruption test yet.
+- Conservative baseline only. Whole-turn ASCII allowlist and narrow equation
+  grammar emit one intent plus END, with fallback on excess words or extra
+  text. This is not the proposed 64-token model scanner. No timing guarantees.
+  Optional test predictions can only match the rule or fall back. For a real
+  model comparison, review which additional actions are safe per context
+  before expanding that mask. The Python catalog is not embedded in the CE
+  library yet. No weights, decoder, training data or persistence.
+- README.md describes the build targets. makefile and .gitignore cover
+  generated files. Keep smoke/bin local, including the copied clibs bundle.
+  All source files remain untracked as in the initial working tree. Preserve
+  them when switching agents. No git commit has been requested.
+
+## Latest direction from user, 2026-12-28 — read before catalog review
+
+The user wants configurable conversation style and context at initialization,
+a lightweight built-in foundation for conversation and high school math and
+science, and optional subject AppVars through ai_Extend(pack_name). Requested
+subjects include programming, eZ80 assembly and defensive calculator security.
+They want to explore identifying potential malware when prompted. This expands
+the scope beyond the five proposed replies. Those remain unapproved.
+
+### Proposed design pending agreement
+
+- Keep ai_Init(void) for defaults. Append ai_InitEx(const ai_config_t *config)
+  and ai_Extend(const char *pack_name) after the four existing exports.
+  Proposed fields are struct size, style and history depth (0–8 prior actions).
+  Copy config on init. No caller-owned transcript buffer. Track hint limits
+  independently even at depth zero. Same config is idempotent, changed config
+  requires close. Style only selects reviewed wording. Keep the neutral reply
+  identical across styles and packs.
+- Train offline. Attach compatible read-only compressed weights by AppVar name
+  for this session. Start with one optional pack alongside the core. A successful
+  replacement drops incompatible domain history and preserves hint limits.
+  A failed extension leaves the current pack and state intact. Validate name,
+  format, sizes, offsets, core compatibility and allowed action IDs. Recheck
+  data after movable storage changes. Never trust a checksum as authorization.
+  Keep reviewed text and transition rules in the library. New subjects needing
+  new wording require a catalog update. No pack-supplied code or display text.
+- Separate security coaching from an optional static inspection report. A
+  conversational prompt cannot establish what an installed program does.
+  Decide whether the user wants pasted source, named program inspection or
+  both. Keep any findings outside the tutoring reply path, inspect read-only,
+  never run the target, report evidence and uncertainty, never certify safety.
+  No detection accuracy claims until independently evaluated.
+- Open decisions include style defaults, simultaneous pack count, inspection
+  scope, hint specificity, catalog scale and storage budget. No ABI changes
+  or implementation in this design update. Next prototype configuration and
+  pack selection on host, test corrupt packs, replacement and context limits,
+  then review the expanded catalog with the user before training.
+
+### User correction — signed pack permissions
+
+The user wants trusted security packs to give direct risk assessments when
+asked. Preserve ordinary hint-only behavior. Proposed scope for v1 follows.
+
+- Authorize the exact pack content. Any app may request a scan with a verified
+  pack. No caller flag, name, prompt, saved state or global privileged mode.
+  A trusted issuer signs a canonical manifest plus payload offline. Bind the
+  format, pack ID, version, core compatibility, capability bits, sizes and all
+  data. Pin public keys and per-key capability limits in the core. Keep private
+  keys off-device and out of the repository. Evaluate Ed25519 (RFC 8032)
+  against CE code, RAM and latency budgets before committing to a verifier.
+- Unsigned packs have coaching permissions only. Reject failed signatures,
+  unauthorized grants and incompatible packs atomically. Ensure bytes used
+  match verified bytes even after AppVar replacement. Never persist authority.
+- SECURITY_REPORT permits only reviewed findings tied to an actual read-only
+  inspection of the selected target. Handle "is this bad?" with those findings
+  or request a target. Never apply permissions to another pack or math prompt.
+  No general text override. No clean bill of health on incomplete evidence.
+- Signatures allow exact copies. They cannot identify a unique installation,
+  prevent rollback alone or protect against a patched verifier or hostile
+  code controlling its memory. Decide separately if caller identity is required.
+  Test copied signatures on changed data, swapped targets, stale reports,
+  mixed packs, unknown keys, unauthorized capabilities and corrupted saves.
+  Design only. No signing keys generated, no runtime changes.
+
+### Latest direction — per-request packs and developer replies (supersedes ai_Extend)
+
+User selected one named external pack per prompt, optional community packs,
+educational vs trusted developer permissions, short source and named-program
+inspection where practical, and small single-AppVar packs. No multiple active
+packs. Proposed C signature (not exported yet) follows the existing prefix.
+
+    uint8_t ai_PromptEx(const char *input, char *output, size_t capacity,
+                        const char *pack_name);
+
+Ordinary ai_Prompt always uses core rules. Only the selected signed developer
+pack may give direct answers. Educational packs preserve the tutoring rules.
+Keep ai_InitEx as a separate proposal. No change to original four ABI stubs.
+
+- Ran `rtk make test` on Python 3.13.5 with cryptography 50.0.2, 11/11 passed.
+  host/packs.py and host/test_packs.py demonstrate a single verified cache
+  entry, content and name binding, replacement, failure atomicity, wrong
+  signing key, single-byte changes across the entire fixture and no privilege
+  transfer. Tests generate temporary keys in memory. No publisher key exists.
+- Experimental LAP1 raw payload has a 15-byte little-endian header, empty
+  educational fixture or one exact developer Q/A pair plus Ed25519 signature.
+  Demo only. No TI container, weights, scanner or on-device verifier. Signed
+  authors control the pair's content. Require publisher review before signing.
+  Unknown developer prompts use core fallback. Host compares full immutable
+  bytes on cache hits. CE needs bounded verification and memory measurements.
+  60 KiB is a provisional ceiling, not a verified OS limit or a RAM budget.
+- Next agree on direct developer answer scope and catalog, prototype the
+  community pack exporter and measure verification cost before freezing ABI.
+  Keep inspection findings tied to actual targets. No training yet.
+
+### Latest direction — 2026-12-28, runnable rule baseline
+
+User favors hybrid generation, accepts a thin proof of concept and wants
+speed and accuracy measured. No explicit approval of the five proposed replies
+for training yet. No trained model. The four libload stubs remain unchanged.
+Use README.md for the interactive AIPROOF demo and controls.
+
+- `rtk make test bench` passed 13 tests. Host follow-up recognition improved
+  from 4/10 to 10/10 on the deliberately tuned developer cases. All 10
+  challenge inputs remained neutral. 35/35 across all groups after tuning.
+  These are regressions, not held-out accuracy. The four-fragment experiment
+  round-tripped all five replies in 153 vs 175 bytes before decoder/indexing.
+  Keep plain complete replies for now. Repeat at a larger catalog size.
+- `rtk make proof-time AUTOTESTER_ROM=$HOME/Tools/tistuff/ti84pce_5.4.0.0034.rom`
+  passed both CEmu checks. host/export_proof.py compiles a 12-state, 5-intent
+  table, 24 phrases and 5 response strings from host/policy.py. proof/src/turn.s
+  is eZ80 ADL assembly linked directly into a private CEdev harness. Its pointer
+  contract is internal only. No public ABI change. 165 bytes code, 586 bytes
+  tables, one byte session state. AIPROOF.8xp is 6774 bytes including UI,
+  test vectors and harness. Toolchain GNU-stack linker warnings persist.
+- Verified 468 host-derived turn/state comparisons, invalid inputs and a
+  160-byte miss, then ENTER, 2, 3 via the OS-specific screen hash. Typed
+  input and real hardware untested. CE lacks host whitespace normalization
+  and numeric equation recognition. CE defaults to neutral on unmatched text.
+- 469 samples including timer reads, excluding display. First build median
+  10988 CPU ticks, maximum observed 25942. Adding phrase skip lengths cost
+  28 bytes and reduced median to 6632, maximum observed 20247, 160-byte miss
+  18422. host/ce_timing.py deliberately induces a diagnostic hash mismatch
+  in a second run to capture timing bytes and checks the embedded pass marker.
+  Real hardware, model inference and pack loading costs are unknown.
+- Next align the two scanners, collect independent paraphrase sessions and
+  agree on catalog before training. Keep the baseline for comparison. The
+  signed developer prototype remains host-only. No production keys created.
+
+### Latest direction — typed chat and operation follow-ups, 2026-12-28
+
+The user tested a real conversation and requested removal of all canned prompt
+buttons. AIPROOF now opens directly into a two-line editor with scrolling
+history. See README.md for controls. The separate AICHECK build runs automated
+vectors. Only transfer proof/bin/AIPROOF.8xp (3510 bytes) for interactive use.
+The display reveals approved-form catalog text at 75 ms per word after complete
+selection. No neural token generation. The editor waits during playback.
+
+- Reproduced the user's exchange in proof/chat.json by entering each key in
+  CEmu. "Solve an equation" asks what to isolate, "3x+7=14" asks which
+  approach to try, "I added 7" asks "How could you check the effect of that
+  operation?" New candidate action CHECK is a reflection and consumes no hint.
+  Operation choice and operand values do not change feedback. Explicit checks
+  remain neutral. Review the new sixth reply alongside the original five.
+- Host exports limited whole-input patterns to the eZ80 matcher. The high bit
+  marks pattern entries. STEP is the sixth intent and there are 15 states.
+  The CE matcher still expects exact word spacing. Many paraphrases, fractions
+  and more complex equations fall back. No arithmetic or candidate evaluation.
+- Re-ran the same make test bench and proof-time commands above. All 14 host
+  tests passed. AICHECK verified 795 comparisons plus boundary cases and
+  AIPROOF passed the typed conversation screen hash. Median 9246 CPU ticks,
+  maximum observed 30831 over 796 CEmu samples excluding UI delay. No physical
+  hardware test. Next expand paraphrase coverage and review the six replies
+  before training. No changes to the public library ABI or host pack format.
+
+### Latest direction — learned response selection is the experiment
+
+User explicitly wants inference. Stop expanding phrase rules to handle missed
+examples. Freeze the rule demo as a comparison baseline. Its UI can stay.
+host/policy.py complete() currently vetoes any prediction that differs from
+baseline(). host/export_proof.py compiles those same decisions into a lookup
+table. Neither path can demonstrate a learned policy. Keep them separate from
+the model evaluation and do not train on their outputs.
+
+Next confirm the six candidate replies with the user per DIRECTIONS.md.
+Then collect original independently labeled sessions, split by family and
+paraphrase before augmentation, and train a small contextual action model.
+Feed coarse word features plus bounded context, discarding operand identities.
+The model must choose among permissible actions independently of baseline().
+Keep hard constraints for safety, validity, uncertainty and hint budgets.
+Run the quantized weights on the CE and compare against host golden vectors.
+Evaluate unseen phrasing, same wording in different contexts, context removed,
+candidate swaps and policy violations against the frozen baseline. Report
+where the model loses. Do not count display pacing as model generation.
+
+### Learned inference in progress — first successful libload run
+
+User explicitly asked to proceed with optimized eZ80 inference. Using the six
+existing responses for this experiment. Trained the small neural policy with
+`rtk python3 host/train.py` (NumPy 2.4.6, seed 84). src/network.json is the
+packed model. host/export_net.py generates bin/network.inc for fasmg. No
+baseline veto. Demo now REQUIRES LibLoad and bin/libaice.8xv alongside
+proof/bin/AIPROOF.8xp. RAM session only. No save or external pack support yet.
+First `rtk make emulate proof-time CLIBS=$HOME/Tools/tistuff/clibs.8xg AUTOTESTER_ROM=$HOME/Tools/tistuff/ti84pce_5.4.0.0034.rom`
+passed smoke, 569 generated turns and chat after fixing ai_Init reset branch.
+Median 17477.5 CPU ticks and maximum observed 74058 (570 samples including
+160-byte miss). Next verify internal scores, optimize and update documentation.
+
+### Latest direction — learned eZ80 engine implemented and verified
+
+Start with README.md and INFERENCE.md. These supersede scaffold notes.
+The ordinary build now runs learned inference inside LIBAICE through the
+four ABI 0 exports. The user authorized proceeding with this experiment.
+No external educator review claimed. No commit made. Preserve untracked files.
+
+- Implemented in src/libaice.asm, trained parameters in src/network.json.
+  The 12-unit embedding-bag network uses one prior-action row in place of
+  the proposed larger recurrent state. No hand-written reply selector vetoes
+  the model. Coarse scanner and safety constraints remain. The demo calls
+  ai_Prompt and requires LibLoad, bin/libaice.8xv and proof/bin/AIPROOF.8xp.
+  Replace both old artifacts. The rule assembly moved to proof/baseline/.
+- Re-ran training twice with identical weights. 318 bytes of int4 data in a
+  3121-byte transfer file. AIPROOF is 2272 bytes. Inline offset-binary decode,
+  MLT, unrolled loops and a single wrap precheck. Initial same-workload wrap
+  optimization improved the 160-byte miss from 45302 to 28559 ticks.
+- Final commands on this machine (use local ROM and bundle, do not publish)
+
+      rtk make test evaluate
+      rtk make emulate kernel-test proof-time CLIBS=$HOME/Tools/tistuff/clibs.8xg AUTOTESTER_ROM=$HOME/Tools/tistuff/ti84pce_5.4.0.0034.rom
+
+  19 host tests passed. Smoke checks ABI, guards, invalid arguments, capacity,
+  idempotence, failed-turn rollback and lifecycle. Instrumented build checks
+  128 hidden vectors, scores and actions. Release build passed 611 turn
+  comparisons and the typed chat hash. Final median 15920 ticks, maximum
+  observed 64180 on 612 calls. Extra 500 ms before emulator launch avoids
+  a transfer race observed as OS ERROR UNDEFINED. CEdev linker still warns
+  about missing .note.GNU-stack on toolchain objects.
+- Unseen wording 22/23 and additional combinations 22/24. Many paraphrases
+  share input features. Only 28 distinct new nonempty feature bags with
+  context remained across both sets. 26/28 correct vs 16/28 without context.
+  See INFERENCE.md for misses. The fixed dataset is small and synthetic.
+- Next collect independently labeled multi-turn conversations and test a
+  longer context model against this checkpoint, keeping the same benchmarks.
+  No on-device AppVar packs, persistent memory, or hardware testing yet.
+  External pack verification and ai_PromptEx remain separate future work.
+
+### Expansion in progress — ABI 1, larger model and four educational packs
+
+User requests smoother conversation, up to 32 KiB context and subject AppVars.
+Training and initial assembly build complete. 24 hidden units, 16 actions,
+5 separately trained networks. src/session.inc adds caller-owned ring and
+src/pack.inc opens fixed-size educational models via FILEIOC 8. Appended
+ai_InitEx and ai_PromptEx. No signed privileges or executable pack content.
+Names AIMATH, AISCI, AIEZ80 and AIBLUE. Original ABI smoke passed. Next verify
+new CE paths and replace the old demo, tests and measurements.
+
+### Latest direction — open-weight vocabulary and AIRED, 2026-12-29 (Claude)
+
+User restated the goal: a slim conversational model using trimmed open weights,
+plus math/science, eZ80 and blue/red team subjects. The ABI 1 expansion above
+is finished and verified. README.md and INFERENCE.md are current again.
+
+- Before this, one unlisted word sent a turn to the fallback (2/117 held-out
+  turns correct). Now 71/117 with about 5800 words per subject from
+  potion-base-8M. AIWORDS is the optional core file. AIRED is new and covers
+  scope, attack surface, reversing, crash finding, lab setup and reporting.
+- 23 host tests and all emulator suites pass, commands in README.md. New
+  damage-test target. Hint-only policy unchanged, including for AIRED.
+- CEmu's scripted launch loses a keystroke at some delays and shows ERROR
+  UNDEFINED. Change the first delay before suspecting the library.
+- The 36 topic question sets and the AIRED wording have no educator review.
+- host/heldout.py has been looked at. Write new phrases before the next claim
+  of unseen accuracy. Never move its rows into training.
+- Next, in order of expected value: more labeled phrases, ideally from other
+  people. Then decide whether non-math subjects may explain facts directly.
+  Then LibAISav, physical hardware, and shrinking the RAM-resident library.
+
+### Latest direction — generative engine and signed pack format, 2026-12-29
+
+User rejected the catalog design: the goal is a real (thin) generative model.
+Draft pack format in PACKFORMAT.md, recorded in DIRECTIONS.md. Dev packs
+(AIEZ80, AIBLUE, AIRED) are signed with ML-DSA-44. User generates the key,
+public key goes in keys/libaice-dev.pub.pem, private key stays off the repo.
+Nothing implemented yet. Current catalog engine remains the verified baseline.
+Next: confirm teacher model and tooling, distill a corpus, train a small
+recurrent LM, measure per-token cost in CEmu before committing dimensions.
+
+### Generative engine groundwork, 2026-12-29
+
+User approved PyTorch and a teacher download. Project venv in .venv
+(host/requirements-train.txt). Teacher: mlx-community/Qwen2.5-7B-Instruct-4bit
+(Apache-2.0) in host/teacher/, gitignored. It runs at about 30 tok/s batched
+(32 prompts) on this M1 Pro, so ~1M corpus tokens is an overnight run.
+
+`make bench-ce` measures candidate matvec kernels in CEmu (bench/src/kernels.s).
+Both match a C reference from RAM and from an archived AppVar:
+int4 with MLT 80.3 cycles/weight from archive, ternary 5-trits-per-byte with
+per-group lookup tables 13.7 cycles/weight plus ~593K cycles per 130-input
+table build. Archive reads cost ~7% over RAM, so weights stay in the AppVar,
+no InsertMem or RAM copy. Pack compression beyond ternary packing would force a
+RAM copy and is not planned. Kernels must save IY (TI-OS flags pointer).
+
+Proposed starting dims (to confirm by training): ~1024-token vocabulary,
+64-wide embedding, 128-unit GRU, ternary weights with per-row scales, about
+270K parameters, ~54 KB. Estimated ~3.7M cycles (~80 ms) per token, ~20 KB RAM
+for tables. Next: tokenizer, corpus prompts per subject, ternary QAT in torch.
+
+### Distillation running, 2026-12-29
+
+User decision: educational packs explain facts directly but decline specific
+answers and insist the student reasons it through (in DIRECTIONS.md).
+
+- host/distill/seeds.py holds subjects, topics, message styles, teacher system
+  prompts and reference notes. Educational messages have numbers masked as #
+  before the teacher sees them, matching the CE input path. Dev prompts get a
+  few always-on corrections plus the most relevant note lines, and are told to
+  answer only from the notes or say they are unsure. The 7B teacher invented
+  eZ80 mnemonics (MVI, MOV) and calculator features before this grounding.
+  Extending NOTES is the main lever on dev accuracy. User review recommended.
+- host/distill/run.py is resumable. Full run started detached, PID in
+  host/distill/out/full.pid, log in full.log, data in out/full/. About 9.2K
+  two-turn dialogues at 16-18 generated tok/s, expected ~13 hours. Rerun the
+  same command to resume after an interruption.
+- host/lm: greedy longest-match tokenizer (tokenizer.py), ternary GRU with tied
+  embedding output (model.py), trainer (train_lm.py) that drops educational
+  dialogues with digits or step-giving replies. Smoke-tested only.
+- Next: train on the partial corpus, measure held-out loss and samples, then
+  write the bit-exact integer reference and the eZ80 decoder.

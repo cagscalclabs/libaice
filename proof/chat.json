@@ -1,0 +1,71 @@
+{
+  "transfer_files": [
+    "clibs.8xg",
+    "libaice.8xv",
+    "AIPROOF.8xp"
+  ],
+  "target": {
+    "name": "AIPROOF",
+    "isASM": true
+  },
+  "sequence": [
+    "delay|2500",
+    "action|launch",
+    "delay|600",
+    "key|ln",
+    "key|7",
+    "key|)",
+    "key|6",
+    "key|sin",
+    "key|0",
+    "key|math",
+    "key|log",
+    "key|0",
+    "key|sin",
+    "key|9",
+    "key|5",
+    "key|math",
+    "key|4",
+    "key|sq",
+    "key|7",
+    "key|log",
+    "key|enter",
+    "delay|1800",
+    "key|alpha",
+    "delay|150",
+    "key|3",
+    "key|xton",
+    "key|+",
+    "key|7",
+    "key|yequ",
+    "key|1",
+    "key|4",
+    "key|enter",
+    "delay|1800",
+    "key|sq",
+    "key|0",
+    "key|math",
+    "key|inv",
+    "delay|150",
+    "key|inv",
+    "key|sin",
+    "key|inv",
+    "key|0",
+    "key|alpha",
+    "delay|150",
+    "key|7",
+    "key|enter",
+    "delay|1800",
+    "hashWait|1"
+  ],
+  "hashes": {
+    "1": {
+      "description": "Conversation",
+      "start": "vram_start",
+      "size": "vram_16_size",
+      "expected_CRCs": [
+        "A4A763A5"
+      ]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{"transfer_files": ["clibs.8xg", "AIBENCH.8xp"], "target": {"name": "AIBENCH", "isASM": true},
+ "sequence": ["delay|2500", "action|launch", "delay|8000", "hashWait|1"],
+ "hashes": {"1": {"description": "results", "start": "0xD657D3", "size": "45", "expected_CRCs": ["00000000"]}}}
