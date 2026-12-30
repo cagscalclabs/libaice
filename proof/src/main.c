@@ -92,8 +92,14 @@ static void editor(size_t n, bool numeric) {
     draw(0, buf);
 }
 
+// Each pack is its own session (ai_Init binds it).
+static uint8_t open_pack(void) {
+    ai_options_t o = { sizeof o, AI_MODE_CHAT, NULL, 0, pack ? packs[pack] : NULL, AI_REASONING_MINIMAL, 0 };
+    return ai_Init(&o);
+}
+
 int main(void) {
-    if (ai_Init() != AI_OK) return 1;
+    if (ai_Init(NULL) != AI_OK) return 1;
     os_ClrHome();
     draw(2, "Type a message.");
     draw(3, "ENTER sends   DEL edits");
@@ -116,13 +122,13 @@ int main(void) {
             scroll();
         } else if (key == sk_2nd) {
             pack = (pack+1) % (sizeof packs / sizeof packs[0]);
+            open_pack();
         } else if (key == sk_Alpha) {
             numeric = !numeric;
         } else if (key == sk_Del && n) {
             input[--n] = 0;
         } else if (key == sk_Enter) {
-            uint8_t status = pack ? ai_PromptEx(input, reply, sizeof reply, packs[pack])
-                                  : ai_Prompt(input, reply, sizeof reply);
+            uint8_t status = ai_Request(input, reply, sizeof reply, NULL, NULL);
             if (status == AI_ERR_PACK || status == AI_ERR_MODEL) {
                 message(status == AI_ERR_PACK ? "Pack is not installed." : "Pack is damaged.", true);
                 continue;

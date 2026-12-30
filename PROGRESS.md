@@ -395,3 +395,138 @@ answers and insist the student reasons it through (in DIRECTIONS.md).
   dialogues with digits or step-giving replies. Smoke-tested only.
 - Next: train on the partial corpus, measure held-out loss and samples, then
   write the bit-exact integer reference and the eZ80 decoder.
+
+### First training results and experiments, 2026-12-29
+
+User decisions: required language pack `AILANG` with subject packs as experts
+on top (option B), API v2 in API.md. User asked for unconventional ideas to
+be proposed and tested.
+
+Small runs use 2,375 distilled dialogues (270K tokens), hidden 192, 225K
+weights, 1,500 steps of batch 32. Held-out loss is on reply tokens.
+
+| Run | Held-out |
+| --- | ---: |
+| Ternary | 3.695 |
+| Full precision | 3.553 (flat from step 1,000, overfitting) |
+| Ternary, user turns scored at 0.3 | 3.723 |
+| Learned 5-weight codebook (same bytes and kernel as ternary), step 1,250 | 3.828 vs ternary 3.776; stopped |
+
+- Swapping each reply's prompt for another dialogue's raises reply loss by
+  only 0.05 to 0.09: the models learned reply style but ignore the question.
+  Cause: data volume (270K tokens; small-model results such as TinyStories
+  use hundreds of millions).
+- Fused GRU training path (torch._VF.gru with quantized weights, exact int8
+  state path for the last 10% of steps): about 3x faster.
+- Language corpus: host/lm/opencorpus.py converts SODA (CC BY 4.0, 250K
+  dialogues) and smol-smoltalk (Apache-2.0, 49K exchanges, replies cut at a
+  sentence end within 300 characters) into 52M tokens. First language model
+  training in progress (host/lm/lang.pt, log host/lm/lang.log).
+- Memory experiment: mixing a table of next-token counts into the ternary
+  model's prediction. A hidden-state hash does not help. A table keyed on the
+  previous two tokens, keeping only entries that improve training loss over
+  the model, gives 3.780 -> 3.604 at 32 KB and 3.564 at 48 KB, matching full
+  precision. It costs a binary search per token on the CE. Still to check on
+  the language corpus, where it may matter less.
+
+### Language pack, attention, calculator engine, 2026-12-29
+
+- Language model on 52M tokens (SODA + smol-smoltalk shard 0): reply loss on
+  unseen smol-smoltalk test exchanges 3.99; swapping the question changes it
+  by only 0.022. Assistant fine-tune (all four smol-smoltalk shards, 50K SODA,
+  distilled general chat x10): 3.61, swap gap 0.037. Style learned, question
+  ignored.
+- Attention and copying over user turns (model.py --attend: 32-wide ternary
+  keys and queries, values are the embedding rows, pointer mixture for
+  copying) on the small distilled corpus: held-out 3.695 -> 3.552 and swap gap
+  0.061 -> 0.528. Replies now use the question's words. Retraining the
+  language pack and fine-tune with it (host/lm/attend.sh).
+- Calculator engine in fasmg (src/gen.inc, about 8.7 KB of the 27.6 KB
+  library): format 3 pack validation with CRC-32 and vocabulary structure
+  checks, greedy tokenizer, ternary lookup-table kernels with 64 KiB bank
+  carry, integer GRU, logits, top-20 sampling with repeat penalty and LFSR,
+  capitalization. host/lm/intref.py defines the integer arithmetic and
+  exports packs (59 KB). `make gen-test` in CEmu: every reply and hidden
+  state matches the reference. 821M cycles for 76 steps and 51 logit passes,
+  roughly 270 ms per generated token, unoptimized (table builds and per-row
+  scaling dominate). Exports ai_GenStart/ai_GenReply/ai_GenState are
+  provisional until the API in API.md. No attention on the calculator yet.
+- The library now exceeds the original 16 KB resident budget in DIRECTIONS.md.
+- Attention, faster kernels and the public API (2026-12-29). Attention runs on
+  the calculator, bit-exact with intref.py, including memory eviction past 128
+  entries. The public API in API.md is now what the library exports: ai_Init,
+  ai_SetDirections, ai_Request (with the streaming callback), ai_Forget,
+  ai_Close, ai_SaveContext and ai_LoadContext; the old entry points are
+  internal. The library is 32,522 bytes as an AppVar.
+  - Kernels: gate rows interleaved per unit, a fast path for row scaling,
+    half-size SIG/TANH/EXP tables, inline logit assembly, a faster top-k.
+  - Cursor RAM: the LCD cursor image RAM ($E30800, 1 KB) fetches code about
+    22% faster than ordinary RAM in CEmu (2.10M vs 2.69M cycles on a test
+    loop). The row kernels, table builder, row scaling fast path and
+    saturating add (1,004 bytes) are assembled to run there, with no
+    relocations, and copied in at the start of every NORMAL reply and after
+    every callback. MINIMAL keeps its built-in 256-byte buffer there instead.
+  - Speed in `make gen-test`: assist pack 1,161M -> 963M cycles (64 ms per
+    step plus logits), attention test model 1,324M -> 1,104M (71 ms). Profile
+    with attention: rows 37%, tables 19%, row scaling 17%, logits 12%.
+  - Save and load: `make gen-test` saves after the first case, then reloads at
+    the end and must reproduce the second case's reply and state; the smoke
+    test does the same for MINIMAL and checks names, foreign AppVars, missing
+    and damaged saves.
+  - CEmu's test ROM has little free archive and RAM. Big transfers make the
+    test program silently fail to start (screen untouched). Tests send packs
+    unarchived (host/unarchive.py), and the kernel test sends only LibLoad
+    and FILEIOC from clibs (host/subgroup.py).
+
+- Subject experts, educational guards and directions (2026-12-29, later).
+  - Expert: pre += XP act8(XW h) on the language model's output vector, U =
+    64 or 192, trained with `train_lm.py --base AILANG.pt --expert U` on a
+    frozen language model. On math and science, held-out loss went from
+    3.970 (AILANG alone) to 3.542 after 250 steps of a U = 64 expert.
+  - Calculator: subject packs at NORMAL (section 13, arch 3/4, bound to the
+    AILANG CRC), the digit/operator mask, `<num>` input, the answer-request
+    guard, directions fed as a first turn. Bit-exact in `make gen-test` with
+    random experts of both widths, with and without attention, including
+    save/load and refusal of a missing pack, the language pack as a subject
+    pack, and a pack bound to another AILANG. About 67 ms per token at U = 64
+    and 73 ms at U = 192 (64 ms without).
+  - Room: the SIG/TANH/EXP tables moved into AILANG (section 14), and the
+    bank-crossing row kernel became a compact loop, with a second table
+    layout (tables after the other areas) that avoids most crossings. The
+    library is 32,536 bytes.
+  - Directed training data: host/distill/directed.py regenerates sampled
+    conversations under one of 15 directions (after the corpus run, via
+    host/distill/after.sh); train_lm.py reads directed.jsonl rows as a
+    no-loss directions turn first.
+
+- 2026-12-29: ML-DSA-44 dev packs on the calculator.
+  - src/sha3.inc: Keccak-f[1600] (lwip-ce keccak.s compact path, converted
+    to fasmg) and SHAKE128/256 sponges; checked on the CE against hashlib
+    (make crypto-test).
+  - src/mldsa.inc: lwip-ce mldsa.s verify kernels (NTT, invNTT, pointwise,
+    sparse c*t1, pack/unpack, decompose, rej_parse, fold_t1) converted from
+    GAS syntax, plus verify_core/tls_mldsa44_verify by hand. All 15 NIST
+    ACVP pure ML-DSA-44 sigVer vectors and 5 OpenSSL-signed ones (libaice
+    context, tampered message, wrong context) pass on the CE: about 2.8 s
+    per verify, 4 s with an 8 KB message.
+  - Dev packs (type 1) in gen_parse with flags and key ID; gentest
+    GEN_DEV=FLAGS signs AISUBJ with a throwaway key (test builds:
+    ai_TestKey) and must refuse it before the key is set, AIBADSIG (edited
+    after signing) and AIBADKEY (wrong key). Passes with flags 0, 5 and 7.
+  - Pitfall: libload relocates instruction operands only. A static
+    `dl label` in the library holds the unrelocated address; load
+    addresses in code instead (keys.inc is generated as code for this).
+  - Library: 39,095 bytes (was 32,567 before SHA-3).
+  - CEmu: test AppVars are sent archived (RAM ones fill RAM). kernel-test
+    fails to launch archived with only LibLoad+FILEIOC sent; adding GRAPHX
+    to the subgroup fixes it (archive placement, not code).
+
+- 2026-12-29: docs/index.md (single-page GitHub Pages site: architecture,
+  model, training and export, calculator kernels, trust model, API) and
+  data/ (teacher corpora as reproducible .jsonl.xz with SHA256SUMS,
+  host/data.py pack/check/unpack/scan; upstream SODA and smol-smoltalk pinned
+  in data/UPSTREAM.sha256, fetched by host/fetch_open.py; host/open/lang and
+  host/open/assist rebuild byte for byte, opencorpus.py --shards added).
+  train_lm.py reads .jsonl.xz. The /tmp training corpora are prefixes of
+  teacher/dialogues.jsonl (rows 1-3,328, 1-4,928, 1-7,104). Repack with
+  `make data` once the distill and directed runs finish.

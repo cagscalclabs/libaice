@@ -114,7 +114,7 @@ This API will change when the generative engine replaces the current one.
 | `make train`, `make evaluate` | Rebuild and score the current engine's networks (downloads 30 MB of donor weights) |
 | `make emulate kernel-test proof-time damage-test CLIBS=… AUTOTESTER_ROM=…` | CEmu tests: ABI, kernel vs Python, conversations, typed chat, timing, damaged packs |
 | `make bench-ce CLIBS=… AUTOTESTER_ROM=…` | Weight format benchmark in CEmu |
-| `.venv/bin/python -I host/distill/run.py host/teacher/<model>` | Generate the training corpus (resumable) |
+| `.venv/bin/python -I host/distill/run.py host/teacher/<model>` | Generate the training corpus (resumable). `host/distill/supervise.sh` runs it gently in the background |
 | `.venv/bin/python -I host/lm/train_lm.py host/distill/out/full` | Train the generative model |
 
 The generative pipeline uses a virtual environment in `.venv`
@@ -143,6 +143,9 @@ corpus generation, `host/lm/` generative model, `bench/` kernel benchmark,
 - Training conversations generated with Qwen2.5-7B-Instruct (Apache-2.0).
 - The ML-DSA-44 verifier will be adapted from
   [lwip-ce](https://github.com/cagscalclabs/lwip-ce).
+
+How it works internally, and the API: [docs/index.md](docs/index.md)
+(the GitHub Pages site). Training data: [data/](data/README.md).
 
 More detail: [DIRECTIONS.md](DIRECTIONS.md) (design rules and decisions),
 [PACKFORMAT.md](PACKFORMAT.md), [INFERENCE.md](INFERENCE.md) and

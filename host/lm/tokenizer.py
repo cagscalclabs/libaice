@@ -18,8 +18,8 @@ CHARS = [chr(c) for c in range(32, 127) if not chr(c).isupper()]
 
 
 def normalize(text, raw_numbers):
-    text = " ".join(text.lower().split())
-    text = "".join(c for c in text if 32 <= ord(c) < 127)
+    text = "".join(c if 32 <= ord(c) < 127 else " " if c.isspace() else "" for c in text.lower())
+    text = " ".join(text.split())
     if not raw_numbers:
         text = re.sub(r"\d+(?:[.,]\d+)*", "\x00", text)
     return text
@@ -41,7 +41,20 @@ class Tokenizer:
         Path(path).write_text(json.dumps(self.pieces))
 
     def encode(self, text, raw_numbers=False):
-        text = normalize(text, raw_numbers)
+        """Pieces never cross a word boundary, so each word is matched on its
+        own and cached. Same result as matching the whole text."""
+        cache = self.__dict__.setdefault("_cache", {})
+        ids = []
+        for w in re.findall(r" ?[^ ]+", normalize(text, raw_numbers)):
+            got = cache.get(w)
+            if got is None:
+                got = self.match(w)
+                if len(cache) < 500000:
+                    cache[w] = got
+            ids += got
+        return ids
+
+    def match(self, text):
         ids, i = [], 0
         while i < len(text):
             if text[i] == "\x00":
@@ -74,12 +87,16 @@ def train(texts, size):
     for text in texts:
         for w in re.findall(r" ?[^ ]+", " " + normalize(text, True)):
             words[w] += 1
+    if len(words) > 50000:
+        # Rare words (names, typos) cost time and earn no pieces.
+        words = Counter({w: n for w, n in words.items() if n >= 3})
     pieces = SPECIAL + CHARS
     vocab = set(CHARS)
     while len(pieces) < size:
         gain = Counter()
+        longest = max(map(len, vocab))
         for w, n in words.items():
-            seg = greedy(w, vocab)
+            seg = greedy(w, vocab, longest)
             # Candidates: joins of two adjacent current pieces.
             for a, b in zip(seg, seg[1:]):
                 if len(a + b) <= 16:
@@ -94,8 +111,8 @@ def train(texts, size):
     return Tokenizer(pieces)
 
 
-def greedy(word, vocab):
-    longest = max(map(len, vocab))
+def greedy(word, vocab, longest=None):
+    longest = longest or max(map(len, vocab))
     out, i = [], 0
     while i < len(word):
         for n in range(min(longest, len(word) - i), 0, -1):

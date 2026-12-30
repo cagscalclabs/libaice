@@ -23,31 +23,39 @@ static uint8_t status;
 static bool measure(const char *input, size_t i) {
     uint32_t start = timer_GetSafe(1, TIMER_UP);
     uint8_t domain = i < COUNT ? cases[i].domain : 0;
-    status = domain ? ai_PromptEx(input, reply, sizeof reply, names[domain])
-                    : ai_Prompt(input, reply, sizeof reply);
+    (void)domain;
+    status = ai_Request(input, reply, sizeof reply, NULL, NULL);
     ticks[i] = timer_GetSafe(1, TIMER_UP) - start;
     return status == AI_OK;
 }
 
+static uint8_t ctx[34];
+
+// A new session on 32 caller bytes, bound to one pack (NULL: none).
+static uint8_t open_with(const char *pack) {
+    ai_options_t o = { sizeof o, AI_MODE_CHAT, ctx+1, 32, pack, AI_REASONING_MINIMAL, 0 };
+    return ai_Init(&o);
+}
+
 static bool check(void) {
-    static uint8_t ctx[34];
     memset(ctx, 0xA5, sizeof ctx);
-    if (ai_InitEx(ctx+1, 32) != AI_OK) return false;
     for (current = 0; current < COUNT; current++) {
         const struct vector *v = cases + current;
-        if (v->reset && ai_Forget() != AI_OK) return false;
+        if (v->reset && open_with(names[v->domain]) != AI_OK) return false;
         if (!measure(v->input, current) || strcmp(reply, answers[v->action])) return false;
     }
     if (ctx[0] != 0xA5 || ctx[33] != 0xA5) return false;
     static char buf[162];
     memset(buf, 'a', 161);
-    if (ai_Prompt(buf, reply, sizeof reply) != AI_ERR_ARGUMENT ||
-        ai_Prompt(" ", reply, sizeof reply) != AI_ERR_ARGUMENT ||
-        ai_Prompt("hi\t", reply, sizeof reply) != AI_ERR_ARGUMENT) return false;
+    if (ai_Request(buf, reply, sizeof reply, NULL, NULL) != AI_ERR_ARGUMENT ||
+        ai_Request(" ", reply, sizeof reply, NULL, NULL) != AI_ERR_ARGUMENT ||
+        ai_Request("hi\t", reply, sizeof reply, NULL, NULL) != AI_ERR_ARGUMENT) return false;
     buf[160] = 0;
-    if (ai_PromptEx("hi", reply, sizeof reply, "AIWORDS") != AI_ERR_PACK ||
-        ai_PromptEx("hi", reply, sizeof reply, "AIMAT") != AI_ERR_PACK ||
-        ai_PromptEx("hi", reply, sizeof reply, "AIREDX") != AI_ERR_PACK) return false;
+    static const char *const bad[] = {"AIWORDS", "AIMAT", "AIREDX"};
+    for (uint8_t i = 0; i < 3; ++i)
+        if (open_with(bad[i]) != AI_OK || ai_Request("hi", reply, sizeof reply, NULL, NULL) != AI_ERR_PACK)
+            return false;
+    if (open_with("AIMATHPACK") != AI_ERR_PACK || open_with(NULL) != AI_OK) return false;
     return measure(buf, COUNT) && !strcmp(reply, answers[0]) && ai_Close() == AI_OK;
 }
 

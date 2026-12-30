@@ -46,11 +46,16 @@ def vectors():
     for group in groups:
         if any(len(t) > 160 for _, t in group):
             continue
-        chat.history.clear()
-        chat.hints = 0
-        for i, (domain, text) in enumerate(group):
+        last = None
+        for domain, text in group:
+            # A session is bound to one pack (ai_Init): switching starts a new one.
+            new = domain != last
+            if new:
+                chat.history.clear()
+                chat.hints = 0
+            last = domain
             action, reply = chat.turn(text, domain)
-            yield int(i == 0), text, ANSWERS.index(reply), domain
+            yield int(new), text, ANSWERS.index(reply), domain
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)

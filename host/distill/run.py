@@ -6,6 +6,9 @@ Stages, each resumable and stored as JSONL in host/distill/out/:
   dialogues  reply, student follow-up, reply
 
 Usage: .venv/bin/python -I host/distill/run.py MODEL_DIR [--pilot]
+       [--batch N] [--pause SECONDS] [--memory-gb GB]
+
+--batch, --pause and --memory-gb trade speed for a cooler, more usable Mac.
 """
 import json
 from pathlib import Path
@@ -23,7 +26,13 @@ from seeds import STYLES, SUBJECTS, mask, system  # noqa: E402
 
 OUT = Path(__file__).parent / "out" / ("pilot" if "--pilot" in sys.argv else "full")
 SEED = 84
-BATCH = 32
+def option(name, default, kind):
+    return kind(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+
+
+BATCH = option("--batch", 32, int)
+PAUSE = option("--pause", 0.0, float)      # Idle seconds after each batch.
+MEMORY_GB = option("--memory-gb", 0.0, float)
 PILOT = "--pilot" in sys.argv
 SUBTOPICS = 2 if PILOT else 8
 PER_STYLE = 2 if PILOT else 3
@@ -49,6 +58,9 @@ class Teacher:
                 texts = [""] * len(prompts)
             self.tokens += sum(len(self.tok.encode(t)) for t in texts)
             out += [t.strip() for t in texts]
+            if PAUSE:
+                mx.clear_cache()
+                time.sleep(PAUSE)
             rate = self.tokens / (time.time() - self.start)
             print(f"  {i+len(prompts)}/{len(conversations)} ({rate:.0f} tok/s)", flush=True)
         return out
@@ -89,6 +101,9 @@ def stage(name, jobs, run):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     mx.random.seed(SEED)
+    if MEMORY_GB:
+        mx.set_memory_limit(int(MEMORY_GB * 2**30))
+        mx.set_cache_limit(int(MEMORY_GB * 2**30) // 4)
     rng = random.Random(SEED)
     teacher = Teacher(sys.argv[1])
 

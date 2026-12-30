@@ -18,6 +18,29 @@ checking or confirming a result, picking a choice), the model declines and
 insists they reason it through, pointing at what to think about first. This
 is learned from training data, backed by the structural masks above.
 
+**2026-12-29, user decision on layering and API.** Generation always uses a
+required language pack (`AILANG`) holding general English and conversation.
+Subject packs are smaller experts on top of it and never run alone. Core
+heuristics stay built into the library and run in every mode. The API becomes
+`ai_Init(options)` (context buffer, size, mode CHAT, JSON or FILE, subject
+pack), `ai_SetDirections(text)` for a standing pre-prompt, applied
+automatically from the pack header at init, and `ai_Request(input, output,
+output_size)`. Calling `ai_Init` again starts a fresh session.
+`ai_SaveContext`/`ai_LoadContext` keep a conversation in an AppVar.
+Directions are model input and never change capability restrictions. Only
+a signed pack's capability flags do. With only the language pack open and
+the input not flagged as a problem, output may contain digits. See API.md.
+This supersedes "Keep ai_Prompt for the core" below.
+
+**2026-12-29, user decision on pack size.** A pack may span up to 4 AppVars
+(one main plus 3 parts) when that makes it better, for example a larger
+language model or a next-token memory table. The main AppVar lists every
+part, and all must be present to load. Hidden width is capped at 192, so
+extra AppVars go to memory tables and subject experts, not a wider model. See
+PACKFORMAT.md. A reasoning level in `ai_Init` options selects MINIMAL (the
+built-in engine, no language pack), NORMAL (one layer) or HIGH (a second
+layer trained on top of the frozen first). See API.md.
+
 The original hint-only rules apply to the core and all educational packs.
 Community authors may create educational packs. Only developer packs signed
 by a trusted publisher may give direct developer answers. The permission
@@ -239,8 +262,9 @@ or prompt. Document that unsaved progress can be lost on abrupt exit.
 
 Initial engineering targets, to be measured on the calculator:
 
-- At most 16 KiB for resident library code and constants including embedded
-  weights, 8 KiB additional working RAM and 512 bytes additional stack.
+- At most 32 KiB for resident library code and constants including embedded
+  weights (raised from 16 KiB by the author on 2026-12-29 for the generative
+  engine), 8 KiB additional working RAM and 512 bytes additional stack.
 - At most 64 bytes for the session payload. No per-token heap allocation.
 - Aim for a reply within 250 ms for a bounded prompt. Record worst case and
   median, with input length and hardware details. If synchronous calls are

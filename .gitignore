@@ -7,6 +7,9 @@
 /proof/obj/
 /bench/bin/
 /bench/obj/
+/gentest/bin/
+/gentest/obj/
+/gentest/lib/
 
 # Calculator files built or copied in: ROMs, library bundles, CEmu dumps
 *.rom
@@ -53,3 +56,5 @@ __pycache__/
 
 # Local agent settings
 .claude/settings.local.json
+/cryptotest/bin/
+/cryptotest/obj/

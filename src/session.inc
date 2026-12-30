@@ -9,9 +9,11 @@ ring_start: dl 0
 ring_end: dl 0
 cursor: dl 0
 used_bytes: dl 0
-internal: rb 256
+; The built-in 256-byte buffer lives in the LCD cursor image RAM (see
+; libaice.asm); only NORMAL sessions put code there.
+internal := CURSOR_RAM+HOT_LIMIT-256
 
-ai_Init:
+old_Init:
     ld a,(session)
     inc a
     jr nz,already_open
@@ -19,7 +21,7 @@ ai_Init:
     ld de,256
     jr configure
 
-ai_InitEx:
+old_InitEx:
     pop bc
     pop hl
     pop de
@@ -65,13 +67,6 @@ bad_config:
 new_context:
     ld (ring_start),bc
     ld (ring_end),hl
-    ld hl,verified_at
-    ld b,3*(PACK_COUNT+1)
-    xor a,a
-.unverify:
-    ld (hl),a
-    inc hl
-    djnz .unverify
     ld hl,embeddings
     ld (model_base),hl
     call check_model
@@ -109,7 +104,7 @@ check_bytes_sum:
     jr nz,.sum
     ret
 
-ai_Forget:
+old_Forget:
     ld a,(session)
     inc a
     jr nz,reset_session
@@ -125,7 +120,18 @@ reset_session:
     ld (hints),a
     ret
 
-ai_Close:
+; Pack checks are cached by data address until Close, so ai_Init (a new
+; conversation) does not re-sum packs that were already checked.
+old_Close:
+    ld hl,verified_at
+    ld b,3*(PACK_COUNT+1)
+    xor a,a
+.unverify:
+    ld (hl),a
+    inc hl
+    djnz .unverify
+; Ends the session, keeping the pack check cache.
+old_End:
     ld a,255
     ld (session),a
     ld hl,0

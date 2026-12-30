@@ -1,25 +1,45 @@
+; LCD cursor image RAM, 1024 bytes: NORMAL copies hot code (gen.inc) into the
+; first 1015, MINIMAL keeps its built-in 256-byte buffer at 759 instead; the
+; last 9 are per-call scratch (api_buf) for both.
+CURSOR_RAM := $E30800
+HOT_LIMIT := 1015
 include 'library.inc'
 include 'include_library.inc'
 library LIBAICE, 1
 include_library 'fileioc.lib'
 
     export ai_Init
-    export ai_Prompt
+    export ai_SetDirections
+    export ai_Request
     export ai_Forget
     export ai_Close
-    export ai_InitEx
-    export ai_PromptEx
+    export ai_SaveContext
+    export ai_LoadContext
+; Test builds only (gentest): the generative engine's hidden state.
+if defined GEN_TEST
+    export ai_GenState
+    export ai_Shake
+    export ai_MlDsaVerify
+    export ai_TestKey
+end if
+if defined GEN_PROFILE
+    export ai_GenProfile
+end if
 
+include 'api.inc'
 include 'session.inc'
 include 'pack.inc'
+include 'gen.inc'
+include 'sha3.inc'
+include 'mldsa.inc'
 
 ; IX-80..-57 hidden units, -13 token count, -26 built-in feature count, -14 word count, -15 past
 ; operation, -16 question, -17..-32 scoring scratch, -48..-33 feature IDs.
 ; IX-304..-144 holds lowercase input including NUL.
-ai_PromptEx:
+old_PromptEx:
     ld a,1
     jr prompt_start
-ai_Prompt:
+old_Prompt:
     xor a,a
 prompt_start:
     ld (domain),a
