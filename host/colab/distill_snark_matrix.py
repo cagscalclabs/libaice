@@ -451,18 +451,33 @@ def generate_synthetic_dataset(bank, n_rows=2800, seed=11):
 # Google Colab vLLM Expansion + Multi-Label Teacher Annotation
 # ---------------------------------------------------------------------------
 def colab_vllm_generate(args):
+    import torch
     from vllm import LLM, SamplingParams
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     bank = build_base_bank()
 
-    print(f"Loading vLLM {args.model}...", flush=True)
+    vram_gb = (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)) if torch.cuda.is_available() else 0.0
+    model_name = args.model
+    max_len = args.max_model_len
+    enforce_eager = args.enforce_eager
+    if vram_gb and vram_gb < 28.0 and "32b" in model_name.lower():
+        if not args.force_32b:
+            print(f"Detected {vram_gb:.1f} GiB VRAM (<28 GiB); switching to Qwen/Qwen3-14B-AWQ for fast, OOM-free L4 execution.", flush=True)
+            model_name = "Qwen/Qwen3-14B-AWQ"
+        else:
+            enforce_eager = True
+            max_len = min(max_len, 768)
+
+    print(f"Loading vLLM {model_name} (VRAM={vram_gb:.1f} GiB, max_len={max_len}, eager={enforce_eager})...", flush=True)
     llm = LLM(
-        model=args.model,
-        max_model_len=args.max_model_len,
+        model=model_name,
+        max_model_len=max_len,
+        max_num_batched_tokens=2048 if vram_gb < 28.0 else 8192,
         gpu_memory_utilization=args.gpu_util,
-        dtype="half" if "awq" in args.model.lower() else "auto",
+        dtype="half" if "awq" in model_name.lower() else "auto",
+        enforce_eager=enforce_eager,
         trust_remote_code=True,
     )
     tok = llm.get_tokenizer()
@@ -618,8 +633,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--model", default="Qwen/Qwen3-32B-AWQ")
     ap.add_argument("--batch", type=int, default=64)
-    ap.add_argument("--max-model-len", type=int, default=1536)
+    ap.add_argument("--max-model-len", type=int, default=768)
     ap.add_argument("--gpu-util", type=float, default=0.90)
+    ap.add_argument("--enforce-eager", action="store_true")
+    ap.add_argument("--force-32b", action="store_true", help="Keep 32B-AWQ even on 24GB L4 with enforce_eager")
     ap.add_argument("--seed-only", action="store_true", help="Build synthetic bank/data locally without GPU")
     args = ap.parse_args()
 
