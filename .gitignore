@@ -28,7 +28,6 @@
 *.rgba
 *.tar.gz
 failure_hash*_dump.bin
-/training/colab/libaice_colab_src.zip
 
 *.key
 *.p8
