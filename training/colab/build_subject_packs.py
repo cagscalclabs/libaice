@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate individual subfield & character LAIP v4 AppVar packs (.8xg) for libaice.
+"""Generate individual subfield & character LAIP v4/v5 AppVar packs (.8xg) for libaice.
 
 Packs:
   - SNARK   : Matt Smith 11th-Doctor sarcastic calculator persona (from training/data/snark/)
@@ -16,8 +16,8 @@ Packs:
   - CYBER   : Cybersecurity (memory safety, fuzzing, cryptography, web/appsec)
 
 Modes:
-  1) Local (default): Extracts subfield-matched Q&A from data/v5_qwen3/verified_dialogues.jsonl.xz
-     + host/lm/fact_cards.py + curated subfield cards and trains HyperNet on CPU/GPU.
+  1) Local (default): Compile archived subject JSONL to compact v5 packs.
+     SNARK uses the original v4 HyperNet trainer or checkpoint.
   2) Colab Qwen3 vLLM (--vllm): Expands each subfield with dozens/hundreds of Qwen3 Q&A pairs,
      producing rich multi-AppVar chained .8xg packs!
 """
@@ -290,7 +290,7 @@ def vllm_expand_subfield(llm, pack_name: str, topics: list[str], target_per_topi
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Build subfield & character LAIP v4 AppVar packs (.8xg)")
+    ap = argparse.ArgumentParser(description="Build subfield & character LAIP v4/v5 AppVar packs (.8xg)")
     ap.add_argument("--out", default="training/out", help="Output directory for .8xg packs")
     ap.add_argument("--subjects", nargs="*", default=list(SUBFIELD_META.keys()),
                     help=f"Subfields to build ({' '.join(SUBFIELD_META.keys())})")
@@ -306,22 +306,20 @@ def main():
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    tmp_dir = out_dir / "_tmp"
-    tmp_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Snark character pack
     if args.snark_ckpt:
         import torch
         ckpt = torch.load(args.snark_ckpt, map_location="cpu", weights_only=False)
         stream = pack_builder.serialize_stream(ckpt, "Snark (11th Doc)", "Sarcastic 48MHz Time Lord")
-        xg, xvs = pack_builder.pack_laip4_chain(stream, "SNARK", out_dir, enable_math=True, max_part_bytes=args.max_part_bytes)
+        xg, xvs = pack_builder.pack_chain(stream, "SNARK", out_dir, enable_math=True, max_part_bytes=args.max_part_bytes)
         print(f"[SNARK  ] packed from ckpt -> {xg} ({len(xvs)} AppVar(s), {len(stream):,} B stream)")
     elif args.snark_bank and args.snark_data:
         bank = json.loads(Path(args.snark_bank).read_text())
         rows = [json.loads(l) for l in Path(args.snark_data).read_text().splitlines() if l.strip()]
         ckpt = pack_builder.train_hypernet(bank, rows, epochs=max(args.epochs, 70), h_dim=args.h_dim)
         stream = pack_builder.serialize_stream(ckpt, "Snark (11th Doc)", "Sarcastic 48MHz Time Lord")
-        xg, xvs = pack_builder.pack_laip4_chain(stream, "SNARK", out_dir, enable_math=True, max_part_bytes=args.max_part_bytes)
+        xg, xvs = pack_builder.pack_chain(stream, "SNARK", out_dir, enable_math=True, max_part_bytes=args.max_part_bytes)
         print(f"[SNARK  ] trained & packed -> {xg} ({len(xvs)} AppVar(s), {len(stream):,} B stream)")
 
     llm = None
@@ -339,24 +337,18 @@ def main():
     for name in args.subjects:
         meta = SUBFIELD_META[name]
         print(f"\n=== Building {name} ({meta['title']}) ===")
-        pairs = load_subfield_qa(name)
+        archive = ROOT / "training" / "data" / "subfields" / f"{name}.jsonl"
+        pairs = pack_builder.read_pairs(archive) if archive.exists() else load_subfield_qa(name)
         if llm is not None:
             v_pairs = vllm_expand_subfield(llm, name, meta["vllm_topics"])
             print(f"  vLLM distilled +{len(v_pairs)} Q&A pairs")
             pairs.extend(v_pairs)
 
-        jsonl_tmp = tmp_dir / f"{name}.jsonl"
-        with jsonl_tmp.open("w", encoding="utf-8") as f:
-            for q, a in pairs:
-                f.write(json.dumps({"prompt": q, "response": a}) + "\n")
-
-        bank, rows = pack_builder.parse_user_dataset(jsonl_tmp, max_cores=1200, title=meta["title"])
-        ckpt = pack_builder.train_hypernet(bank, rows, epochs=args.epochs, h_dim=args.h_dim)
-        stream = pack_builder.serialize_stream(ckpt, meta["title"], meta["desc"])
-        xg, xvs = pack_builder.pack_laip4_chain(
-            stream, name, out_dir, enable_math=meta["math_flag"], max_part_bytes=args.max_part_bytes
+        stream, count = pack_builder.compile_qa(pairs, meta["title"], meta["desc"])
+        xg, xvs = pack_builder.pack_chain(
+            stream, name, out_dir, version=5, enable_math=meta["math_flag"], max_part_bytes=args.max_part_bytes
         )
-        print(f"[{name:7s}] {len(bank['cores'])} cores, {len(stream):,} B stream -> {xg} ({len(xvs)} AppVar(s): {', '.join(p.stem for p in xvs)})")
+        print(f"[{name:7s}] {count} cores, {len(stream):,} B stream -> {xg} ({len(xvs)} AppVar(s): {', '.join(p.stem for p in xvs)})")
 
 
 if __name__ == "__main__":

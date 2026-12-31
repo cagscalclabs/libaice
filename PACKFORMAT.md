@@ -1,3 +1,32 @@
+See [LAIP v6](SEMANTIC.md) for the semantic extension to this format.
+
+# LAIP v5 compact subject packs
+
+Use the v4 chain link layout below with version 5 on every link. All integers
+are unsigned little endian. Offsets refer to the logical stream without links.
+
+| Offset | Contents |
+|---|---|
+| 0 | Title and description, 24 and 40 bytes, NUL padded |
+| 64 | Four u16 values giving vocabulary size, query count, reserved zero and unique answer count |
+| 72 | 128 two-byte expansion rules for symbols 128 through 255 |
+| 328 | Vocabulary entries in ID order starting at 1 |
+| After vocabulary | Query records |
+| After queries | Compressed answer pool |
+
+Each vocabulary entry has a byte length (1–23), a byte weight (1–15)
+and lowercase ASCII bytes. Weight is 1 plus the integer part of
+log2(query count / occurrences), capped at 15. Each query starts with
+a byte holding intent in the high nibble (0 default, 1 how, 2 why, 3 when,
+4 where) and token count in the low nibble (1–12). A three-byte offset
+relative to the answer pool follows, then one u16 ID per token.
+
+Each reply ends with zero. Codes 1–127 are literals. Higher codes expand
+to two smaller nonzero codes. The compiler merges frequent byte pairs
+across answers without merging across reply boundaries. Only the selected
+reply expands at runtime. The decoder reuses the v4 exponential table
+and row scratch space. The first shard must include the 328-byte prefix.
+
 # Model Pack Format (`LAIP` v4 Chained AppVar Groups)
 
 `libaice` reads HyperNet weights and phrase/knowledge banks directly out of

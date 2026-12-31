@@ -3,7 +3,7 @@
  * Uses dynamic LAIP v4 chained AppVar packs (SNARK, AIMATH, AISCI, AICDEV,
  * AIEZ80, AICYBER, or any user-converted .8xg pack) via LibLoad LIBAICE.8xv.
  *
- * Dependencies: LibLoad, FILEIOC, LIBAICE.8xv + at least one LAIP v4 .8xg pack.
+ * Dependencies: LibLoad, FILEIOC, LIBAICE.8xv + at least one LAIP v4 pack.
  *
  * Controls:
  *   Typing      : Defaults to lowercase alpha (abc). Press ALPHA or TRACE to
@@ -623,13 +623,15 @@ static void send_prompt(void) {
 }
 
 int main(void) {
-    os_DisableCursor();
-
-    /* Switch PL111 LCD to 8bpp palettized mode (0xD40000..0xD52BFF = 76,800 B),
-     * freeing 0xD52C00..0xD657FF (76,800 B) for libAICE's KV cache & LUTs! */
+    /* Save PL111 LCD state & palette before entering 8bpp palettized mode. */
+    uint16_t saved_pal[16];
+    memcpy(saved_pal, lcd_Palette, sizeof saved_pal);
+    uint24_t saved_upbase = lcd_UpBase;
     uint24_t saved_ctrl = lcd_Control;
+
     memset(FB, COL_BG, (size_t)LCD_WIDTH * LCD_HEIGHT);
     memcpy(lcd_Palette, PALETTE_14, sizeof PALETTE_14);
+    lcd_UpBase = (uint24_t)FB;
     lcd_Control = (saved_ctrl & ~(uint24_t)0x0Eu) | 0x06u;
 
     strcpy(status_msg, "Scanning packs...");
@@ -742,10 +744,13 @@ int main(void) {
     }
 
     ai_Close();
-    /* Clear full 16bpp VRAM to white before restoring TI-OS 16bpp LCD mode */
+    /* Clear full 16bpp VRAM and restore PL111 LCD/palette state cleanly
+     * before returning to crt0 (which calls ti.ClrLCDFull + HomeUp + ret).
+     * Never touch lcd_CrsrImage (0xE30800..0xE30BFF): LibLoad and Cesium
+     * keep resident state / return data there. */
     memset(lcd_Ram, 0xFF, LCD_SIZE);
+    memcpy(lcd_Palette, saved_pal, sizeof saved_pal);
+    lcd_UpBase = saved_upbase;
     lcd_Control = saved_ctrl;
-    os_ClrHome();
-    os_EnableCursor();
     return 0;
 }

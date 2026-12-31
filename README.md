@@ -1,17 +1,47 @@
 # libaice
 
-Offline prompt-modulated HyperNet AI library (`LIBAICE.8xv`), interactive chat
-client (`AICHAT.8xp`), and user training-pack converter for the TI-84 Plus CE.
+Offline knowledge packs and a conversational HyperNet for the TI-84 Plus CE.
 
-Instead of hardcoding a single heavyweight Flash App, `libaice` separates a
-compact **`27 KiB` LibLoad runtime engine** (`LIBAICE.8xv`, built from C via
-`ce-libify`) from **installable, multi-AppVar chained weight packs (`.8xg`)**.
-Install `SNARK.8xg` for the 11th-Doctor sarcastic calculator persona, install
-individual subfield packs (`ALGEBRA`, `GEOM`, `TRIG`, `CALC`, `STATS`,
-`PHYSICS`, `CHEM`, `BIOLOGY`, `CLANG`, `EZ80`, `CYBER`), or convert your own
-JSONL/CSV Q&A data into custom `.8xg` AppVar chains in seconds.
+## LAIP v6 semantic packs
 
-## Architecture Highlights
+Run `make bundle-v6` to build and test the semantic packs, package the
+calculator files in `bin/libaice-v6.zip` and create `bin/v6-training.zip`
+for [the Colab notebook](training/colab/semantic_v6.ipynb). The v6 runtime
+combines indexed questions with a sparse per-pack classifier. The pilot
+adds Qwen-derived paraphrases and reviewed follow-up fields to 18 concepts.
+See [SEMANTIC.md](SEMANTIC.md) for installation, limits and custom data.
+
+## Compact factual packs (LAIP v5)
+
+Install the updated `bin/LIBAICE.8xv` and replace the desired subject packs
+with the matching `training/out/*.8xg` files. Existing v4 packs still run
+their original inference path. A v4 subject pack needs rebuilding to use v5.
+The chat API and LibLoad version are unchanged.
+
+Run `make subjects` to compile the 11 archived subject datasets locally.
+The converter still imports NumPy and PyTorch for legacy support. No GPU,
+training or download of model weights is needed for v5. Use `make test-qa`
+to replay the compiled subject packs with the host C reader and FILEIOC shim.
+
+A JSONL row can include alternate questions that share one compressed answer.
+
+```json
+{"prompt":"What is a firewall?","aliases":["network firewall","firewalls"],"response":"A firewall allows or blocks network traffic according to rules."}
+```
+
+Use concise questions and add aliases for abbreviations and paraphrases.
+The first answer wins for repeated questions after case, whitespace, articles
+and trailing punctuation are normalized. Answers must fit 383 ASCII bytes.
+The converter transliterates common math symbols and replaces unsupported
+characters with `?`. Check the resulting text when importing Unicode.
+For packs too large for a TI group, send **all** files listed by the
+converter under `shards/<NAME>/` together. The chain holds up to 16 parts
+of 64,000 payload bytes by default.
+
+See [the v5 layout](PACKFORMAT.md) and [retrieval rules](INFERENCE.md).
+Use `--legacy` with `--input` to train v4 Q&A. SNARK uses v4.
+
+## Legacy HyperNet and shared runtime
 
 - **Prompt-to-Bias Multiplicative HyperNetwork (`matrix_featurize` + `matrix_compose`):**
   - 128-dim signed word/trigram/bigram + structural cue featurizer

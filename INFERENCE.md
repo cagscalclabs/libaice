@@ -1,3 +1,26 @@
+See [LAIP v6](SEMANTIC.md) for the semantic extension to this format.
+
+# LAIP v5 factual inference
+
+A v5 request uses deterministic retrieval. A math-enabled pack can route a
+standalone calculation to the symbolic solver first. The C reader scans
+the vocabulary and question records directly from the chain. Its working
+memory stays bounded as the pack grows, while lookup time scales with
+vocabulary and query count.
+
+The tokenizer retains the first 12 content terms, including repeats and
+common math operators. Exact dictionary matches win. Otherwise both words
+must be at least five characters long and exactly one dictionary entry
+must be one insertion, deletion, substitution or adjacent swap away.
+Unknown or ambiguous terms stop retrieval.
+
+Candidates need two thirds of the request and half of the indexed query.
+A one-term request requires a one-term entry. The score adds 64 per hit,
+the matched term weights, 8 for matching intent and 4 for exact sequence.
+Each unmatched indexed term costs 12. Equal best scores for different
+answers request clarification. Unmatched requests get a fixed fallback.
+Sampling, recency and feedback do not change factual answers.
+
 # On-Device Inference Architecture (`LAIP` v4 HyperNet)
 
 `libaice` (`LIBAICE.8xv`, `30,464 B`) runs a **multiplicative prompt-modulated

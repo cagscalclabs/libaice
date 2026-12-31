@@ -8,6 +8,8 @@
 #define LAIP_MAGIC_1 'A'
 #define LAIP_MAGIC_2 'I'
 #define LAIP_MAGIC_3 'P'
+#define LAIP_VER_6   6u
+#define LAIP_VER_5   5u
 #define LAIP_VER_4   4u
 
 #define LAIP_KIND_HEAD 0u

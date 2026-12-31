@@ -238,7 +238,7 @@
 {"prompt": "What is a Merkle tree?", "response": "A Merkle tree is a type of hash tree used to efficiently verify the integrity of large data sets."}
 {"prompt": "What is a cryptographic sponge function?", "response": "A cryptographic sponge function is a construction for building hash functions that uses a fixed-size state."}
 {"prompt": "What is a common method for securely transmitting data over the web?", "response": "HTTPS encrypts data between the browser and server using SSL/TLS protocols."}
-{"prompt": "What is the purpose of a web application firewall (WAF)?", "response": "A WAF filters and monitors HTTP traffic to protect web apps from attacks like SQL injection and XSS."}
+{"prompt": "What is the purpose of a web application firewall (WAF)?", "aliases": ["web application firewall", "WAF"], "response": "A WAF filters and monitors HTTP traffic to protect web apps from attacks like SQL injection and XSS."}
 {"prompt": "What is a vulnerability disclosure policy?", "response": "It outlines how organizations receive, evaluate, and respond to security vulnerability reports."}
 {"prompt": "What is responsible disclosure in cybersecurity?", "response": "It involves reporting security flaws to the affected party privately before public disclosure."}
 {"prompt": "What is the role of a security researcher in responsible disclosure?", "response": "They identify vulnerabilities and report them to the affected organization to allow for fixes."}
@@ -268,7 +268,7 @@
 {"prompt": "What is a threat model?", "response": "A structured approach to identifying, evaluating, and mitigating potential security threats."}
 {"prompt": "What is a data leakage vulnerability?", "response": "A flaw that allows unauthorized access to sensitive data stored or transmitted by an application."}
 {"prompt": "How can data leakage be prevented?", "response": "Implementing access controls, encryption, and data validation reduces the risk of data leakage."}
-{"prompt": "What is a web application firewall (WAF) rule?", "response": "A rule in a WAF that defines conditions for filtering or blocking HTTP traffic."}
+{"prompt": "What is a web application firewall (WAF) rule?", "aliases": ["WAF rule", "web application firewall rule"], "response": "A rule in a WAF that defines conditions for filtering or blocking HTTP traffic."}
 {"prompt": "What is a cookie-based session management system?", "response": "A system that uses cookies to maintain user sessions on a web application."}
 {"prompt": "What is a secure random number generator?", "response": "A cryptographic function that generates unpredictable random numbers for secure operations."}
 {"prompt": "What is a digital certificate?", "response": "A document that verifies the identity of a website and enables secure communication via HTTPS."}
@@ -280,3 +280,4 @@
 {"prompt": "What is a JSON Web Token (JWT)?", "response": "A compact, URL-safe token used to securely transmit information between parties as a JSON object."}
 {"prompt": "What is a token lifetime?", "response": "The duration for which a token remains valid before it expires and needs to be renewed."}
 {"prompt": "What is a token refresh mechanism?", "response": "A process that allows users to obtain a new token without re-authenticating, improving usability and security."}
+{"prompt": "What is a firewall?", "aliases": ["network firewall", "firewalls", "what does a firewall do"], "response": "A firewall monitors incoming and outgoing network traffic and allows or blocks it according to security rules."}

@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """Convert user training data (JSONL/CSV/TSV) or SnarkHyperNet checkpoints into
-chained TI-84+ CE LAIP v4 AppVar packs (.8xg group + .8xv shards).
+chained TI-84+ CE LAIP v4/v5 AppVar packs (.8xg group + .8xv shards).
 
 Usage examples:
   1) Convert user Q&A JSONL or CSV flashcards into an installable .8xg pack:
-       python3 host/pack_builder.py --input my_bio.jsonl --name BIO101 \
+       python3 training/converter.py --input my_bio.jsonl --name BIO101 \
            --title "Biology 101" --desc "Cells, genetics & ecology" --out bin/packs
 
   2) Train & pack from a phrase_bank.json + training JSONL:
-       python3 host/pack_builder.py --bank phrase_bank.json --data train.jsonl \
+       python3 training/converter.py --bank phrase_bank.json --data train.jsonl \
            --name SNARK --title "Snark (11th Doc)" --desc "48MHz Time Lord" --math --out bin/packs
 
   3) Re-pack an existing snark_matrix_ckpt.pt directly (no retraining):
-       python3 host/pack_builder.py --ckpt snark_matrix_ckpt.pt \
+       python3 training/converter.py --ckpt snark_matrix_ckpt.pt \
            --name SNARK --title "Snark (11th Doc)" --desc "48MHz Time Lord" --math --out bin/packs
 """
 import argparse
+from collections import Counter
+import unicodedata
 import csv
 import gzip
 import json
@@ -309,6 +311,10 @@ def _extract_obj_pairs(obj: dict, pairs: list):
     ).strip()
     if q and a:
         pairs.append((q, a))
+        aliases = norm.get("aliases", [])
+        if not isinstance(aliases, list) or not all(isinstance(x, str) for x in aliases):
+            raise ValueError("aliases must be a list of questions")
+        pairs.extend((alias, a) for alias in aliases)
 
 
 def _open_text(path: Path):
@@ -320,7 +326,7 @@ def _open_text(path: Path):
     return path.open("r", encoding="utf-8", errors="replace", newline="")
 
 
-def parse_user_dataset(path: Path, max_cores: int = 800, title: str = ""):
+def read_pairs(path: Path):
     """Load JSONL/JSON/CSV/TSV/Markdown/Text/Parquet Q&A into a phrase_bank + training rows."""
     pairs = []
     name_low = path.name.lower()
@@ -421,6 +427,11 @@ def parse_user_dataset(path: Path, max_cores: int = 800, title: str = ""):
     if not pairs:
         raise ValueError(f"No valid Q&A pairs found in {path}")
 
+    return pairs
+
+
+def parse_user_dataset(path: Path, max_cores: int = 800, title: str = ""):
+    pairs = read_pairs(path)
     # Deduplicate responses into Cores (keeping <= 220 ASCII printable chars per core)
     ans_to_prompts = {}
     for q, a in pairs:
@@ -752,6 +763,94 @@ def serialize_stream(ckpt: dict, title: str, desc: str) -> bytes:
     return b"".join(chunks)
 
 
+
+# Keep normalization in sync with lib/knowledge.h.
+QA_STOP = set("""a an the is are was were be do does did can could would should will
+about of in on to for with tell me explain define give what how why who where when
+which and or it this that please i hi hello hey yo sup hiya greetings""".split())
+ASCII_MAP = str.maketrans(dict(zip("°±·½×̄ΣΩαδεθλμπσ⁻→√∞∩∪∫≅≈≠≤≥",
+    "deg +/- * 1/2 * - sum ohm alpha delta epsilon theta lambda mu pi sigma - -> sqrt infinity intersect union integral ~= ~= != <= >=".split())))
+
+
+def qa_ascii(text):
+    return unicodedata.normalize("NFKD", " ".join(text.split()).translate(ASCII_MAP)).encode("ascii", "replace")
+
+
+def canonical_question(question):
+    words = qa_ascii(question).lower().rstrip(b"?.!").split()
+    return b" ".join(w for w in words if w not in (b"the", b"an", b"a"))
+
+
+def qa_key(question):
+    words = re.findall(r"[a-z0-9]+|[+*/^=<>|\-]", qa_ascii(question).decode().lower())
+    intent = next(({"how": 1, "why": 2, "when": 3, "where": 4}[w]
+                   for w in words if w in ("how", "why", "when", "where")), 0)
+    return intent, tuple(w[:23] for w in words if w not in QA_STOP)[:12]
+
+
+def compress_answers(answers):
+    # Each merge references earlier symbols only. A zero terminates each reply.
+    pairs = bytearray(256)
+    for symbol in range(128, 256):
+        counts = Counter((a, b) for text in answers for a, b in zip(text, text[1:]))
+        if not counts:
+            break
+        pair, count = counts.most_common(1)[0]
+        if count < 3:
+            break
+        pairs[2 * (symbol - 128):2 * (symbol - 127)] = bytes(pair)
+        answers = [text.replace(bytes(pair), bytes([symbol])) for text in answers]
+    return pairs, answers
+
+
+def compile_qa(pairs, title, desc, max_cores=65535, *, model=None):
+    answers, rows, seen = {}, {}, set()
+    for question, answer in pairs:
+        text = qa_ascii(answer)
+        if not text or len(text) > 383 or b"\0" in text:
+            raise ValueError(f"Expected a 1..383 byte answer for {question!r}")
+        key = qa_key(question)
+        if not key[1]:
+            raise ValueError(f"No searchable words in {question!r}")
+        # Repeated source questions prefer the first (curated) reply.
+        canonical = canonical_question(question)
+        if canonical in seen:
+            continue
+        seen.add(canonical)
+        cid = answers.setdefault(text, len(answers))
+        rows[key, cid] = None
+    if not answers or len(answers) > min(max_cores, 65535) or len(rows) > 65535:
+        raise ValueError("Check answer and query counts against pack limits")
+    freq = Counter(w for (_, terms), _ in rows for w in terms)
+    vocab = {w: i for i, w in enumerate(sorted(freq), 1)}
+    if len(vocab) > 65535:
+        raise ValueError("Too many distinct terms")
+    # Preserve v4 display metadata and n_core offset for pack discovery.
+    header = struct.pack("<24s40sHHHH", qa_ascii(title)[:23], qa_ascii(desc)[:39],
+                         len(vocab), len(rows), 0, len(answers))
+    texts = list(answers)
+    if model is not None:
+        model.fit(pairs, answers, texts)
+    table, compressed = compress_answers(texts)
+    pool, offsets = bytearray(), []
+    for text in compressed:
+        offsets.append(len(pool).to_bytes(3, "little"))
+        pool.extend(text + b"\0")
+    index = bytearray()
+    for w in vocab:
+        weight = min(15, 1 + int(math.log2(len(rows) / freq[w])))
+        index.extend(bytes([len(w), weight]) + w.encode())
+    for (intent, terms), cid in rows:
+        index.append(intent << 4 | len(terms))
+        index.extend(offsets[cid])
+        for w in terms:
+            index.extend(vocab[w].to_bytes(2, "little"))
+    stream = header + table + index + pool
+    if model is not None:
+        stream += model.encode(offsets) + struct.pack("<I", len(stream))
+    return stream, len(answers)
+
+
 def build_var_entry(name: str, payload: bytes, archived: bool = True) -> bytes:
     name_b = name.encode("ascii").ljust(8, b"\0")
     flag = 0x80 if archived else 0x00
@@ -766,9 +865,9 @@ def wrap_ti8x(entries: list[bytes], comment: str = "libaice LAIPv4 pack") -> byt
     return hdr + struct.pack("<H", len(body) & 0xFFFF) + body + struct.pack("<H", chk)
 
 
-def pack_laip4_chain(stream: bytes, head_name: str, out_dir: Path,
+def pack_chain(stream: bytes, head_name: str, out_dir: Path,
                      enable_math: bool = False, max_part_bytes: int = 64000,
-                     also_shards: bool = True, emit_8xg: bool = True) -> tuple[Path | None, list[Path]]:
+                     also_shards: bool = True, emit_8xg: bool = True, version: int = 4) -> tuple[Path | None, list[Path]]:
     head_name = valid_var_name(head_name)
     if max_part_bytes < 512 or max_part_bytes > 65000:
         raise ValueError("max_part_bytes must be in 512..65000")
@@ -780,6 +879,8 @@ def pack_laip4_chain(stream: bytes, head_name: str, out_dir: Path,
         raise ValueError(f"Chain needs {len(slices)} AppVars (runtime LAIP_MAX_CHAIN=16, max ~1 MiB)")
 
     names = [shard_name(head_name, i) for i in range(len(slices))]
+    if len(set(names)) != len(names):
+        raise ValueError("Shard names collide. Choose a shorter head name.")
     raw_vars = [b""] * len(slices)
 
     # Build tail -> head so next_crc32 is exact
@@ -789,7 +890,7 @@ def pack_laip4_chain(stream: bytes, head_name: str, out_dir: Path,
         kind = 0 if i == 0 else 1
         flags = 1 if (i == 0 and enable_math) else 0
         lh = LINK_HDR_STRUCT.pack(
-            b"LAIP", 4, kind, i,
+            b"LAIP", version, kind, i,
             next_name.encode("ascii").ljust(9, b"\0"),
             next_crc, len(slices[i]), flags,
         )
@@ -801,6 +902,10 @@ def pack_laip4_chain(stream: bytes, head_name: str, out_dir: Path,
     out_dir.mkdir(parents=True, exist_ok=True)
     entries = [build_var_entry(names[i], raw_vars[i], archived=True) for i in range(len(slices))]
     xg_path = None
+    # TI group data length is a uint16. Never wrap it for large chains.
+    if emit_8xg and sum(map(len, entries)) > 65535:
+        print(f"{head_name}: exceeds TI group limit, transfer all individual shards")
+        emit_8xg, also_shards = False, True
     if emit_8xg:
         xg_path = out_dir / f"{head_name}.8xg"
         xg_path.write_bytes(wrap_ti8x(entries, comment=f"libaice pack {head_name}"))
@@ -817,8 +922,12 @@ def pack_laip4_chain(stream: bytes, head_name: str, out_dir: Path,
     return xg_path, xv_paths
 
 
+# Compatibility for existing scripts and notebooks.
+pack_laip4_chain = pack_chain
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Convert training data into chained TI-84+ CE LAIP v4 AppVar packs (.8xg / .8xv)")
+    ap = argparse.ArgumentParser(description="Convert training data into chained TI-84+ CE LAIP v4/v5 AppVar packs (.8xg / .8xv)")
     ap.add_argument("--name", required=True, help="Head AppVar name (1-8 chars A-Z0-9, e.g. SNARK, BIO101)")
     ap.add_argument("--title", default="", help="Display title (<=23 chars)")
     ap.add_argument("--desc", default="", help="Short pack description (<=39 chars)")
@@ -830,7 +939,8 @@ def main():
     ap.add_argument("--input", default="", help="User Q&A (.jsonl/.json/.csv/.tsv/.md/.txt/.parquet) dataset")
     ap.add_argument("--epochs", type=int, default=65)
     ap.add_argument("--h-dim", type=int, default=24)
-    ap.add_argument("--max-cores", type=int, default=800)
+    ap.add_argument("--max-cores", type=int, default=65535)
+    ap.add_argument("--legacy", action="store_true", help="Train v4 Q&A instead of compiling v5")
     ap.add_argument("--max-part-bytes", type=int, default=64000, help="Split threshold per AppVar (default 64000)")
     ap.add_argument("--math", action="store_true", help="Enable built-in symbolic math solver for this pack")
     args = ap.parse_args()
@@ -839,7 +949,10 @@ def main():
     title = (args.title or head_name)[:23]
     desc = (args.desc or f"Custom pack ({head_name})")[:39]
 
-    if args.ckpt:
+    compact = args.input and not args.legacy and not (args.ckpt or args.bank)
+    if compact:
+        stream, count = compile_qa(read_pairs(Path(args.input)), title, desc, args.max_cores)
+    elif args.ckpt:
         ckpt = torch.load(args.ckpt, map_location="cpu", weights_only=False)
     elif args.bank:
         bank = json.loads(Path(args.bank).read_text())
@@ -853,15 +966,17 @@ def main():
     else:
         raise SystemExit("Specify one of --ckpt, --bank + --data, or --input")
 
-    stream = serialize_stream(ckpt, title=title, desc=desc)
-    xg_path, xv_paths = pack_laip4_chain(
+    if not compact:
+        stream = serialize_stream(ckpt, title=title, desc=desc)
+        count = len(ckpt["bank"]["cores"])
+    xg_path, xv_paths = pack_chain(
         stream, head_name=head_name, out_dir=Path(args.out),
-        enable_math=args.math, max_part_bytes=args.max_part_bytes,
+        version=5 if compact else 4, enable_math=args.math, max_part_bytes=args.max_part_bytes,
         also_shards=(args.format in ("both", "8xv")),
         emit_8xg=(args.format in ("both", "8xg")),
     )
     out_msg = str(xg_path) if xg_path else ", ".join(str(p) for p in xv_paths)
-    print(f"Packed {head_name}: {len(ckpt['bank']['cores'])} cores, {len(stream):,} B stream -> "
+    print(f"Packed {head_name}: {count} cores, {len(stream):,} B stream -> "
           f"{len(xv_paths) or 1} AppVar(s) -> {out_msg}")
 
 

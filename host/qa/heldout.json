@@ -1,0 +1,44 @@
+{
+  "What is a firewall?": [
+    "what decides if network packets are allowed through",
+    "which control can stop incoming connections",
+    "what monitors traffic between networks"
+  ],
+  "What is a password manager?": [
+    "what keeps login credentials in a vault",
+    "how can I keep track of all my different passwords",
+    "what app remembers passwords for websites"
+  ],
+  "What is a security patch?": [
+    "what fixes a known security flaw",
+    "what update can address a software vulnerability"
+  ],
+  "What is a certificate authority (CA)?": [
+    "which organization issues a website certificate",
+    "who confirms identities with digital certificates"
+  ],
+  "What is the purpose of input validation?": [
+    "what checks the format of user input",
+    "what makes sure submitted data meets expected rules"
+  ],
+  "What is a sandboxing technique?": [
+    "where could I run untrusted software in isolation",
+    "what restricts access to system resources for an app"
+  ],
+  "What is the purpose of a web application firewall (WAF)?": [
+    "which service blocks malicious HTTP requests",
+    "what can shield web applications from attacks"
+  ],
+  "unknown": [
+    "how do I fix my network printer",
+    "who controls internet traffic worldwide",
+    "how does a digital camera store photos",
+    "which browser uses the least memory",
+    "when is the next software update",
+    "what countries use digital currency",
+    "which company has the best customer service",
+    "will I need a passport for travel",
+    "how many login attempts do I have left",
+    "how long is my website certificate valid"
+  ]
+}

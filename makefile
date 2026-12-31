@@ -3,7 +3,7 @@ CE_LIBIFY ?= $(CEDEV_TOOLCHAIN)/bin/ce-libify
 FASMG ?= $(CEDEV_TOOLCHAIN)/bin/fasmg
 PYTHON ?= $(shell test -x /opt/homebrew/bin/python3.11 && echo /opt/homebrew/bin/python3.11 || echo python3)
 
-.PHONY: all lib clean install chat packs release test
+.PHONY: all lib clean install chat packs release test subjects test-qa semantic test-semantic bundle-v6
 
 # Default build:
 #   bin/LIBAICE.8xv - LibLoad LAIP v4 HyperNet engine (~28 KiB, uses FILEIOC)
@@ -13,7 +13,7 @@ all: lib chat
 
 lib: bin/LIBAICE.8xv bin/LIBAICE.lib
 
-bin/LIBAICE.8xv bin/LIBAICE.lib: src/libaice.h lib/aice_pack.h lib/hypernet.c lib/snark_math.c lib/exports.txt host/fix_libify_asm.py
+bin/LIBAICE.8xv bin/LIBAICE.lib: src/libaice.h lib/aice_pack.h lib/knowledge.h lib/semantic.h lib/hypernet.c lib/snark_math.c lib/exports.txt host/fix_libify_asm.py
 	mkdir -p bin obj/lib
 	"$(CE_LIBIFY)" build --name LIBAICE --lib-version 1 --src lib --headers src --exports lib/exports.txt --depend fileioc --bin bin --obj obj/lib
 	$(PYTHON) host/fix_libify_asm.py obj/lib/LIBAICE.asm
@@ -33,11 +33,26 @@ chat: install
 	mkdir -p bin
 	cp chat/bin/AICHAT.8xp bin/AICHAT.8xp
 
+bundle-v6: lib test-semantic
+	$(PYTHON) training/bundle_v6.py
+
+semantic:
+	$(PYTHON) training/semantic.py
+
+test-semantic: semantic
+	$(PYTHON) host/qa/check.py --v6
+
+subjects:
+	$(PYTHON) training/colab/build_subject_packs.py --out training/out
+
+test-qa: subjects
+	$(PYTHON) host/qa/check.py
+
 packs:
 	$(PYTHON) training/colab/build_subject_packs.py --snark-bank training/data/snark/phrase_bank.json --snark-data training/data/snark/snark_matrix_data.jsonl --out training/out
 	rm -rf training/out/_tmp
 
-release: all
+release: all subjects
 	test -f training/out/SNARK.8xg || $(MAKE) packs
 	$(RM) -r release
 	mkdir -p release/packs release/sdk/include release/sdk/lib/libload

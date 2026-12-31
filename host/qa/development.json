@@ -1,0 +1,44 @@
+{
+  "What is a firewall?": [
+    "which device blocks unwanted packets",
+    "what filters incoming traffic on a network",
+    "how can computers restrict outbound connections"
+  ],
+  "What is a password manager?": [
+    "which tool remembers my logins",
+    "where can I safely store passwords",
+    "what fills in passwords automatically"
+  ],
+  "What is a security patch?": [
+    "what kind of update fixes vulnerabilities",
+    "which software release repairs a security flaw"
+  ],
+  "What is a certificate authority (CA)?": [
+    "who issues digital certificates for websites",
+    "who verifies website identity"
+  ],
+  "What is the purpose of input validation?": [
+    "what checks user data before processing",
+    "what rejects incorrectly formatted input"
+  ],
+  "What is a sandboxing technique?": [
+    "what isolates programs from the system",
+    "how can software run in a restricted environment"
+  ],
+  "What is the purpose of a web application firewall (WAF)?": [
+    "what filters HTTP traffic for web applications",
+    "what protects web apps against malicious requests"
+  ],
+  "unknown": [
+    "how many planets orbit our sun",
+    "who invented the first computer",
+    "what is the weather tomorrow",
+    "how do I update a website theme",
+    "tell me about road traffic rules",
+    "which security software is cheapest",
+    "who sells digital cameras",
+    "how many passwords exist",
+    "what is my network speed",
+    "how to change my website password"
+  ]
+}

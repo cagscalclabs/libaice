@@ -1,8 +1,8 @@
-/* libaice: LAIP v4 Chained AppVar HyperNet Runtime Engine.
+/* libaice: LAIP v4-v6 chained AppVar runtime.
  *
  * Reads weights and phrase/knowledge banks directly from chained TI-84+ CE
  * AppVars in Flash/RAM via FILEIOC (ti_Open + ti_GetDataPtr), supporting
- * arbitrarily large datasets across N AppVars with < 2 KiB RAM overhead.
+ * up to LAIP_MAX_CHAIN segments with bounded working memory.
  */
 #include <fileioc.h>
 #include <stdbool.h>
@@ -114,7 +114,8 @@ static uint8_t row_scratch[LAIP_MAX_DIN];
 static topk_item_t g_topk[TOPK_CAP];
 static char g_reply_scratch[384];
 static char core_str_buf[240];
-static char prompt_kw[6][24];
+static char prompt_kw[12][24];
+static uint8_t pack_version;
 
 /* ------------------------------------------------------------------------- */
 /* Chained AppVar Reader                                                     */
@@ -125,7 +126,7 @@ static bool valid_link(const uint8_t *raw, uint16_t fsz, uint8_t expected_kind, 
     const laip_link_hdr_t *lh = (const laip_link_hdr_t *)raw;
     if (lh->magic[0] != LAIP_MAGIC_0 || lh->magic[1] != LAIP_MAGIC_1 ||
         lh->magic[2] != LAIP_MAGIC_2 || lh->magic[3] != LAIP_MAGIC_3) return false;
-    if (lh->version != LAIP_VER_4) return false;
+    if (lh->version != LAIP_VER_4 && lh->version != LAIP_VER_5 && lh->version != LAIP_VER_6) return false;
     if (lh->kind != expected_kind || lh->seq_idx != expected_seq) return false;
     if ((uint32_t)sizeof(laip_link_hdr_t) + (uint32_t)lh->part_bytes > (uint32_t)fsz) return false;
     return true;
@@ -151,7 +152,13 @@ static bool resolve_chain(const char *head_name) {
             return false;
         }
         const laip_link_hdr_t *lh = (const laip_link_hdr_t *)raw;
-        if (g_n_segs == 0) g_pack_flags = lh->flags;
+        if (g_n_segs == 0) {
+            g_pack_flags = lh->flags;
+            pack_version = lh->version;
+        } else if (lh->version != pack_version) {
+            ti_Close(h);
+            return false;
+        }
 
         chain_seg_t *seg = &g_segs[g_n_segs];
         memcpy(seg->name, cur, 9);
@@ -230,6 +237,10 @@ static uint8_t chain_u8(uint32_t off) {
 }
 
 static bool compute_offsets(void) {
+    if (pack_version >= LAIP_VER_5) {
+        return g_total_bytes > 328 && chain_read(0, &g_hdr, 72) &&
+               g_hdr.n_core && chain_read(72, g_hdr.exp_lut, 256);
+    }
     if (g_total_bytes < sizeof g_hdr) return false;
     if (!chain_read(0, &g_hdr, sizeof g_hdr)) return false;
     if (g_hdr.d_in != LAIP_MAX_DIN || g_hdr.n_cue != LAIP_MAX_CUE ||
@@ -719,8 +730,11 @@ static void apply_feedback_step(const char *prompt, uint8_t h_dim) {
     g_pref_dirty = true;
 }
 
+static uint8_t qa_intent, qa_detail;
 static uint8_t extract_prompt_kws(const char *prompt, bool *is_greet_out) {
     *is_greet_out = false;
+    qa_intent = qa_detail = 0;
+    bool compact = pack_version >= LAIP_VER_5;
     uint8_t n_kw = 0;
     uint8_t nw = 0;
     bool has_greet = false;
@@ -730,7 +744,13 @@ static uint8_t extract_prompt_kws(const char *prompt, bool *is_greet_out) {
         char w[24];
         uint8_t wl = 0;
         while (*p) {
-            char c = *p++;
+            char c = *p;
+            if (compact && (c == '+' || c == '-' || c == '*' || c == '/' ||
+                            c == '^' || c == '=' || c == '<' || c == '>' || c == '|')) {
+                if (!wl) w[wl++] = *p++;
+                break;
+            }
+            ++p;
             if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
             if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
                 if (wl < 23) w[wl++] = c;
@@ -742,10 +762,27 @@ static uint8_t extract_prompt_kws(const char *prompt, bool *is_greet_out) {
         w[wl] = '\0';
         ++nw;
         if (word_in_list(w, W_KW_GREET)) has_greet = true;
-        if (wl >= 2 && !word_in_list(w, W_KW_STOP) && !word_in_list(w, W_KW_GREET) && n_kw < 6) {
+        if (compact) {
+            if (!qa_intent) {
+                if (str_eq(w,"how")) qa_intent = 1;
+                else if (str_eq(w,"why")) qa_intent = 2;
+                else if (str_eq(w,"when")) qa_intent = 3;
+                else if (str_eq(w,"where")) qa_intent = 4;
+            }
+            if (pack_version == LAIP_VER_6) {
+                if (str_eq(w,"example") || str_eq(w,"examples")) qa_detail = 3;
+                if (str_eq(w,"summary")) qa_detail = 5;
+                if (str_eq(w,"related")) qa_detail = 4;
+                if (str_eq(w,"purpose")) qa_detail = 1;
+                if (str_eq(w,"work") || str_eq(w,"works")) qa_detail = 2;
+            }
+            if (str_eq(w,"please") || str_eq(w,"i")) continue;
+        }
+        if ((compact || wl >= 2) && !word_in_list(w, W_KW_STOP) &&
+            !word_in_list(w, W_KW_GREET) && n_kw < (compact ? 12 : 6)) {
             bool dup = false;
             for (uint8_t k = 0; k < n_kw; ++k) {
-                if (str_eq(prompt_kw[k], w)) { dup = true; break; }
+                if (!compact && str_eq(prompt_kw[k], w)) { dup = true; break; }
             }
             if (!dup) {
                 memcpy(prompt_kw[n_kw], w, wl + 1u);
@@ -756,6 +793,8 @@ static uint8_t extract_prompt_kws(const char *prompt, bool *is_greet_out) {
     if (has_greet && nw <= 3 && n_kw == 0) *is_greet_out = true;
     return n_kw;
 }
+
+#include "knowledge.h"
 
 static int24_t score_core_keywords(uint16_t j, uint8_t n_kw, bool is_greet, uint8_t *hits_out) {
     *hits_out = 0;
@@ -1055,7 +1094,7 @@ static uint8_t count_chain_parts(const char *head_name, uint16_t *n_cores_out,
         }
         const laip_link_hdr_t *lh = (const laip_link_hdr_t *)raw;
         if (parts == 0) {
-            if (lh->part_bytes < sizeof(laip_pack_hdr_t)) { ti_Close(h); return 0; }
+            if (lh->part_bytes < (lh->version >= LAIP_VER_5 ? 72 : sizeof(laip_pack_hdr_t))) { ti_Close(h); return 0; }
             const laip_pack_hdr_t *ph = (const laip_pack_hdr_t *)(raw + sizeof(laip_link_hdr_t));
             if (n_cores_out) *n_cores_out = ph->n_core;
             if (title_out) { memcpy(title_out, ph->title, 24); title_out[23] = '\0'; }
@@ -1076,7 +1115,7 @@ uint8_t ai_ScanPacks(ai_pack_info_t *out, uint8_t max_packs) {
     if (g_busy) return 0;
     if (!out || max_packs == 0) return 0;
 
-    static const char det[] = { LAIP_MAGIC_0, LAIP_MAGIC_1, LAIP_MAGIC_2, LAIP_MAGIC_3, LAIP_VER_4, '\0' };
+    static const char det[] = { LAIP_MAGIC_0, LAIP_MAGIC_1, LAIP_MAGIC_2, LAIP_MAGIC_3, '\0' };
     void *vat = NULL;
     char *vname;
     uint8_t found = 0;
@@ -1206,6 +1245,7 @@ uint8_t ai_Init(const ai_options_t *options) {
     if (!compute_offsets()) return AI_ERR_MODEL;
 
     memcpy(g_head_name, chosen, 9);
+    previous_fact = NO_FACT;
     g_turn = 0;
     g_recent_n = 0;
     g_directions[0] = '\0';
@@ -1259,11 +1299,18 @@ uint8_t ai_Request(const char *input, char *output, size_t output_size,
 
     g_reply_scratch[0] = '\0';
     size_t mlen = 0;
-    if (g_pack_flags & LAIP_FLAG_MATH) {
+    if ((g_pack_flags & LAIP_FLAG_MATH) &&
+        (pack_version == LAIP_VER_4 || qa_calculation(input))) {
         mlen = aice_match_math(input, g_reply_scratch, sizeof g_reply_scratch, g_turn);
     }
+    if (mlen) previous_fact = NO_FACT;
     if (mlen == 0) {
-        matrix_compose(input, g_reply_scratch, sizeof g_reply_scratch);
+        if (pack_version >= LAIP_VER_5) {
+            if (!knowledge_reply(input)) {
+                g_busy = false;
+                return AI_ERR_MODEL;
+            }
+        } else matrix_compose(input, g_reply_scratch, sizeof g_reply_scratch);
     }
     ++g_turn;
 
@@ -1293,6 +1340,7 @@ uint8_t ai_Forget(void) {
     if (g_busy) return AI_ERR_BUSY;
     if (!g_open) return AI_ERR_NOT_INITIALIZED;
     g_recent_n = 0;
+    previous_fact = NO_FACT;
     g_turn = 0;
     reset_pref_memory();
     return AI_OK;
@@ -1350,6 +1398,7 @@ uint8_t ai_LoadContext(const char *name) {
         }
         memcpy(g_head_name, sv.pack_name, 9);
     }
+    previous_fact = NO_FACT;
     g_turn = sv.turn_counter;
     g_recent_n = (sv.recent_n <= 6) ? sv.recent_n : 6;
     memcpy(g_recent_cores, sv.recent_cores, sizeof g_recent_cores);
