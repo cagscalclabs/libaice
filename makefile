@@ -6,19 +6,20 @@ CONVBIN ?= $(CEDEV_TOOLCHAIN)/bin/convbin
 .PHONY: all toaster app installer stub clean install chat test
 MINIMAL_PACKS = obj/minimal/AIWORDS.8xv obj/minimal/AIRED.8xv obj/minimal/AIMATH.8xv obj/minimal/AISCI.8xv obj/minimal/AIEZ80.8xv obj/minimal/AIBLUE.8xv
 
-# Single-file standalone TOASTER.8xp build (zx0-compressed, archived, zero AppVars):
-all: toaster
+# Single-file standalone GERONIMO.8xp build (zx0-compressed, archived, zero AppVars):
+all: bin/GERONIMO.8xp
 
-toaster: toaster/src/main.c toaster/src/snark_math.c toaster/src/toaster_matrix.h toaster/makefile
+bin/GERONIMO.8xp: toaster/src/main.c toaster/src/snark_math.c toaster/src/toaster_matrix.h toaster/makefile
 	$(MAKE) -C toaster
 	mkdir -p bin
-	cp toaster/bin/TOASTER.8xp bin/TOASTER.8xp
+	rm -f bin/TOASTER.8xp
+	cp toaster/bin/GERONIMO.8xp bin/GERONIMO.8xp
 
 build/snark_engine.bin: src/snark_standalone.asm src/api.inc src/gen.inc src/math.inc host/lm/snark/AILANG_SINGLE.bin
 	mkdir -p build
 	INCLUDE="$(LIBAICE_INCLUDE);$(CEDEV_TOOLCHAIN)/include/fasmg" "$(FASMG)" -n src/snark_standalone.asm build/snark_engine.bin
 
-bin/GERONIMO.8xp: build/snark_engine.bin chat/src/main.c chat/src/engine_blob.s chat/makefile
+geronimo-gru: build/snark_engine.bin chat/src/main.c chat/src/engine_blob.s chat/makefile
 	$(MAKE) -C chat
 	mkdir -p bin
 	cp chat/bin/GERONIMO.8xp bin/GERONIMO.8xp

@@ -186,7 +186,7 @@ static void append_wrapped(uint8_t role, const char *prefix, const char *text) {
 
 static void draw_header(void) {
     fill_rect(0, 0, LCD_WIDTH, HDR_H, COL_HDR_BG);
-    draw_text("TOASTER // 11th-Doc Matrix", 6, 5, COL_HDR_FG, COL_HDR_BG);
+    draw_text("GERONIMO // 11th-Doc AI", 6, 5, COL_HDR_FG, COL_HDR_BG);
     const char *tag = "[BowTie]";
     uint16_t tw = (uint16_t)(strlen(tag) * CHAR_W);
     fill_rect((uint16_t)(LCD_WIDTH - tw - 10), 2, (uint16_t)(tw + 6), 14, COL_BADGE);
@@ -598,7 +598,7 @@ static void handle_prompt(void) {
     }
     ++turn_counter;
 
-    append_wrapped(ROLE_AI, "Toaster: ", reply_buf);
+    append_wrapped(ROLE_AI, "Doc: ", reply_buf);
     draw_chat();
     draw_input();
 }
@@ -610,8 +610,8 @@ int main(void) {
     memcpy(lcd_Palette, PALETTE_11, sizeof PALETTE_11);
     lcd_Control = (saved_ctrl & ~(uint24_t)0x0Eu) | 0x06u;
 
-    append_wrapped(ROLE_SYS, "", "Geronimo! I'm Toaster - 48 MHz of Matt Smith snark.");
-    append_wrapped(ROLE_SYS, "", "Type banter or algebra. Zero lag, zero drift.");
+    append_wrapped(ROLE_SYS, "", "Geronimo! 48 MHz of 11th-Doctor snark, zero drift.");
+    append_wrapped(ROLE_SYS, "", "Type banter or algebra. Type 'help' anytime.");
     draw_all();
 
     for (;;) {

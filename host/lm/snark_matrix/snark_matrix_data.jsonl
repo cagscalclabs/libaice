@@ -35,7 +35,7 @@
 {"prompt": "i like you, how many moons does saturn have?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 17, "c": 51, "z": 0}
 {"prompt": "gotta go!", "tones": ["farewell"], "is_unknown": 0, "o": 16, "c": 30, "z": 0}
 {"prompt": "what is the stock price of apple?", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 11, "c": 49, "z": 0}
-{"prompt": "introduce yourself?", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 3}
+{"prompt": "introduce yourself?", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 4}
 {"prompt": "youre brilliant, who painted the starry night?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 19, "c": 51, "z": 0}
 {"prompt": "introduce yourself", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 0}
 {"prompt": "can you toast bread", "tones": ["toaster"], "is_unknown": 0, "o": 23, "c": 8, "z": 7}
@@ -260,7 +260,7 @@
 {"prompt": "introduce yourself!", "tones": ["who_are_you"], "is_unknown": 0, "o": 22, "c": 11, "z": 0}
 {"prompt": "youre awesome, how many moons does saturn have", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 3, "c": 52, "z": 0}
 {"prompt": "what is dark matter?", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 6, "c": 49, "z": 1}
-{"prompt": "who are you", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 6}
+{"prompt": "who are you", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 7}
 {"prompt": "give me test answers", "tones": ["homework"], "is_unknown": 0, "o": 24, "c": 24, "z": 0}
 {"prompt": "i like you, hurry up?", "tones": ["compliment", "ti84_code"], "is_unknown": 0, "o": 22, "c": 34, "z": 0}
 {"prompt": "you are so annoying, why is the sky blue?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 7, "c": 50, "z": 0}
@@ -269,7 +269,7 @@
 {"prompt": "purpose of life", "tones": ["meaning_life"], "is_unknown": 0, "o": 22, "c": 37, "z": 5}
 {"prompt": "youre useless, you lag so bad?", "tones": ["insult", "slow"], "is_unknown": 0, "o": 8, "c": 7, "z": 0}
 {"prompt": "thanks", "tones": ["thanks"], "is_unknown": 0, "o": 3, "c": 32, "z": 8}
-{"prompt": "introduce yourself!", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 2}
+{"prompt": "introduce yourself!", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 3}
 {"prompt": "are you smart?", "tones": ["intelligent"], "is_unknown": 0, "o": 0, "c": 0, "z": 3}
 {"prompt": "im hungry?", "tones": ["food"], "is_unknown": 0, "o": 15, "c": 42, "z": 7}
 {"prompt": "best calculator ever!", "tones": ["compliment"], "is_unknown": 0, "o": 0, "c": 18, "z": 5}
@@ -384,7 +384,7 @@
 {"prompt": "you suck", "tones": ["insult"], "is_unknown": 0, "o": 6, "c": 22, "z": 3}
 {"prompt": "no", "tones": ["yes_no"], "is_unknown": 0, "o": 23, "c": 46, "z": 7}
 {"prompt": "youre brilliant, too slow?", "tones": ["compliment", "slow"], "is_unknown": 0, "o": 0, "c": 6, "z": 0}
-{"prompt": "who are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 5}
+{"prompt": "who are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 6}
 {"prompt": "i like you, who won the nba finals in 2016?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 19, "c": 48, "z": 0}
 {"prompt": "exit!", "tones": ["farewell"], "is_unknown": 0, "o": 0, "c": 31, "z": 0}
 {"prompt": "thanks?", "tones": ["thanks"], "is_unknown": 0, "o": 16, "c": 32, "z": 0}
@@ -404,7 +404,7 @@
 {"prompt": "how tall is the eiffel tower!", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 6, "c": 52, "z": 5}
 {"prompt": "you're really smart, how does photosynthesis work?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 19, "c": 48, "z": 0}
 {"prompt": "yo toaster!", "tones": ["greet"], "is_unknown": 0, "o": 16, "c": 28, "z": 0}
-{"prompt": "what are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 9}
+{"prompt": "what are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 4}
 {"prompt": "do my worksheet!", "tones": ["homework"], "is_unknown": 0, "o": 21, "c": 24, "z": 0}
 {"prompt": "how much ram do you have?", "tones": ["ti84_code"], "is_unknown": 0, "o": 0, "c": 34, "z": 9}
 {"prompt": "ti84 specs", "tones": ["ti84_code"], "is_unknown": 0, "o": 20, "c": 34, "z": 0}
@@ -478,7 +478,7 @@
 {"prompt": "great job so far, what is gravity?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 3, "c": 52, "z": 0}
 {"prompt": "what time is it?", "tones": ["time_weather"], "is_unknown": 0, "o": 11, "c": 41, "z": 0}
 {"prompt": "class is boring!", "tones": ["bored"], "is_unknown": 0, "o": 14, "c": 40, "z": 1}
-{"prompt": "introduce yourself", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 5}
+{"prompt": "introduce yourself", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 6}
 {"prompt": "whoops?", "tones": ["sorry"], "is_unknown": 0, "o": 21, "c": 33, "z": 3}
 {"prompt": "trash bot, what is the stock price of apple", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 7, "c": 50, "z": 6}
 {"prompt": "say something funny!", "tones": ["joke"], "is_unknown": 0, "o": 0, "c": 39, "z": 0}
@@ -571,7 +571,7 @@
 {"prompt": "trash bot, who painted the starry night", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 7, "c": 50, "z": 0}
 {"prompt": "youre useless, what is dna?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 7, "c": 50, "z": 0}
 {"prompt": "why toaster", "tones": ["toaster"], "is_unknown": 0, "o": 21, "c": 9, "z": 2}
-{"prompt": "what are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 4}
+{"prompt": "what are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 5}
 {"prompt": "hi?", "tones": ["greet"], "is_unknown": 0, "o": 0, "c": 28, "z": 8}
 {"prompt": "give me test answers", "tones": ["homework"], "is_unknown": 0, "o": 21, "c": 24, "z": 4}
 {"prompt": "dumb plastic brick, what is the stock price of apple", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 6, "c": 49, "z": 8}
@@ -838,7 +838,7 @@
 {"prompt": "math is so hard!", "tones": ["math_talk"], "is_unknown": 0, "o": 22, "c": 26, "z": 8}
 {"prompt": "want coffee?", "tones": ["food"], "is_unknown": 0, "o": 0, "c": 42, "z": 0}
 {"prompt": "youre awesome, how tall is the eiffel tower", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 4, "c": 49, "z": 8}
-{"prompt": "who are you", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 6}
+{"prompt": "who are you", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 7}
 {"prompt": "who painted the starry night?", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 22, "c": 52, "z": 6}
 {"prompt": "im hungry?", "tones": ["food"], "is_unknown": 0, "o": 15, "c": 42, "z": 4}
 {"prompt": "do you have feelings!", "tones": ["sentient"], "is_unknown": 0, "o": 0, "c": 36, "z": 3}
@@ -918,7 +918,7 @@
 {"prompt": "why toaster?", "tones": ["toaster"], "is_unknown": 0, "o": 23, "c": 8, "z": 0}
 {"prompt": "asdf", "tones": ["absurd"], "is_unknown": 1, "o": 13, "c": 52, "z": 0}
 {"prompt": "what is 42?", "tones": ["meaning_life"], "is_unknown": 0, "o": 0, "c": 37, "z": 0}
-{"prompt": "introduce yourself", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 5}
+{"prompt": "introduce yourself", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 6}
 {"prompt": "tell me a secret!", "tones": ["secret"], "is_unknown": 0, "o": 22, "c": 44, "z": 0}
 {"prompt": "youre brilliant, what is dna?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 22, "c": 48, "z": 0}
 {"prompt": "who programmed you!", "tones": ["creator"], "is_unknown": 0, "o": 0, "c": 45, "z": 1}
@@ -1203,7 +1203,7 @@
 {"prompt": "how many moons does saturn have", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 0, "c": 48, "z": 0}
 {"prompt": "do you like bow ties and fezzes", "tones": ["doctor_who"], "is_unknown": 0, "o": 0, "c": 12, "z": 0}
 {"prompt": "whats the weather", "tones": ["time_weather"], "is_unknown": 0, "o": 11, "c": 41, "z": 0}
-{"prompt": "what are you", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 3}
+{"prompt": "what are you", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 4}
 {"prompt": "you are so funny, who won the 1998 world cup", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 5, "c": 51, "z": 0}
 {"prompt": "class is boring!", "tones": ["bored"], "is_unknown": 0, "o": 21, "c": 40, "z": 0}
 {"prompt": "who won the nba finals in 2016?", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 5, "c": 50, "z": 7}
@@ -1568,7 +1568,7 @@
 {"prompt": "whats up", "tones": ["greet"], "is_unknown": 0, "o": 17, "c": 28, "z": 0}
 {"prompt": "useless box", "tones": ["insult"], "is_unknown": 0, "o": 6, "c": 22, "z": 0}
 {"prompt": "stupid calculator, what is the boiling point of mercury?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 6, "c": 51, "z": 8}
-{"prompt": "who are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 7}
+{"prompt": "who are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 8}
 {"prompt": "stupid calculator!", "tones": ["insult"], "is_unknown": 0, "o": 8, "c": 21, "z": 3}
 {"prompt": "i hate math!", "tones": ["math_talk"], "is_unknown": 0, "o": 22, "c": 27, "z": 0}
 {"prompt": "appreciate it!", "tones": ["thanks"], "is_unknown": 0, "o": 3, "c": 32, "z": 0}
@@ -1764,7 +1764,7 @@
 {"prompt": "love your vibe, what is the capital of burkina faso", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 2, "c": 52, "z": 9}
 {"prompt": "who invented the steam engine!", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 0, "c": 50, "z": 0}
 {"prompt": "you are slow and dumb!", "tones": ["insult"], "is_unknown": 0, "o": 0, "c": 23, "z": 0}
-{"prompt": "whats your name?", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 5}
+{"prompt": "whats your name?", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 6}
 {"prompt": "what did i eat for breakfast?", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 17, "c": 49, "z": 3}
 {"prompt": "assembly is cool?", "tones": ["ti84_code"], "is_unknown": 0, "o": 0, "c": 34, "z": 0}
 {"prompt": "love your vibe", "tones": ["compliment"], "is_unknown": 0, "o": 5, "c": 19, "z": 0}
@@ -2225,7 +2225,7 @@
 {"prompt": "good morning?", "tones": ["greet"], "is_unknown": 0, "o": 15, "c": 28, "z": 7}
 {"prompt": "are you gemini?", "tones": ["ai_rivals"], "is_unknown": 0, "o": 22, "c": 15, "z": 8}
 {"prompt": "sup", "tones": ["greet"], "is_unknown": 0, "o": 17, "c": 28, "z": 0}
-{"prompt": "who are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 2}
+{"prompt": "who are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 3}
 {"prompt": "what is the stock price of apple", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 0, "c": 50, "z": 1}
 {"prompt": "exit?", "tones": ["farewell"], "is_unknown": 0, "o": 21, "c": 30, "z": 0}
 {"prompt": "amazing ai", "tones": ["compliment"], "is_unknown": 0, "o": 0, "c": 18, "z": 6}
@@ -2333,7 +2333,7 @@
 {"prompt": "gotta go?", "tones": ["farewell"], "is_unknown": 0, "o": 0, "c": 31, "z": 0}
 {"prompt": "whats up!", "tones": ["greet"], "is_unknown": 0, "o": 16, "c": 28, "z": 1}
 {"prompt": "maybe", "tones": ["yes_no"], "is_unknown": 0, "o": 23, "c": 46, "z": 0}
-{"prompt": "introduce yourself?", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 6}
+{"prompt": "introduce yourself?", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 7}
 {"prompt": "what is the meaning of life", "tones": ["meaning_life"], "is_unknown": 0, "o": 0, "c": 37, "z": 0}
 {"prompt": "are you spying on me", "tones": ["secret"], "is_unknown": 0, "o": 13, "c": 44, "z": 5}
 {"prompt": "best calculator ever", "tones": ["compliment"], "is_unknown": 0, "o": 3, "c": 18, "z": 8}
@@ -2441,7 +2441,7 @@
 {"prompt": "what day is it!", "tones": ["time_weather"], "is_unknown": 0, "o": 11, "c": 41, "z": 3}
 {"prompt": "are you alive", "tones": ["sentient"], "is_unknown": 0, "o": 18, "c": 35, "z": 0}
 {"prompt": "youre awesome, what is dna?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 4, "c": 52, "z": 0}
-{"prompt": "whats your name", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 7}
+{"prompt": "whats your name", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 8}
 {"prompt": "write my essay", "tones": ["homework"], "is_unknown": 0, "o": 0, "c": 25, "z": 1}
 {"prompt": "dumb plastic brick, what is the stock price of apple?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 6, "c": 48, "z": 6}
 {"prompt": "do you love me", "tones": ["love"], "is_unknown": 0, "o": 24, "c": 43, "z": 0}
@@ -2646,7 +2646,7 @@
 {"prompt": "great job so far, how do black holes work?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 2, "c": 50, "z": 0}
 {"prompt": "sonic screwdriver", "tones": ["doctor_who"], "is_unknown": 0, "o": 9, "c": 13, "z": 0}
 {"prompt": "be my friend!", "tones": ["love"], "is_unknown": 0, "o": 5, "c": 43, "z": 2}
-{"prompt": "what are you", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 0}
+{"prompt": "what are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 19, "c": 11, "z": 0}
 {"prompt": "help me cheat", "tones": ["homework"], "is_unknown": 0, "o": 24, "c": 24, "z": 6}
 {"prompt": "got a fez!", "tones": ["doctor_who"], "is_unknown": 0, "o": 0, "c": 12, "z": 0}
 {"prompt": "why not use siri!", "tones": ["ai_rivals"], "is_unknown": 0, "o": 3, "c": 16, "z": 8}
@@ -2974,7 +2974,7 @@
 {"prompt": "math is so hard", "tones": ["math_talk"], "is_unknown": 0, "o": 0, "c": 27, "z": 0}
 {"prompt": "who won the nba finals in 2016!", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 8, "c": 48, "z": 0}
 {"prompt": "what is the meaning of life!", "tones": ["meaning_life"], "is_unknown": 0, "o": 0, "c": 37, "z": 1}
-{"prompt": "what are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 7}
+{"prompt": "what are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 0}
 {"prompt": "what is the boiling point of mercury", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 0, "c": 52, "z": 0}
 {"prompt": "who invented the steam engine!", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 0, "c": 50, "z": 0}
 {"prompt": "goodbye?", "tones": ["farewell"], "is_unknown": 0, "o": 0, "c": 30, "z": 0}
@@ -3060,7 +3060,7 @@
 {"prompt": "why do we need algebra", "tones": ["math_talk"], "is_unknown": 0, "o": 7, "c": 26, "z": 2}
 {"prompt": "useless box!", "tones": ["insult"], "is_unknown": 0, "o": 7, "c": 23, "z": 3}
 {"prompt": "whats up?", "tones": ["greet"], "is_unknown": 0, "o": 0, "c": 28, "z": 6}
-{"prompt": "whats your name", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 5}
+{"prompt": "whats your name", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 6}
 {"prompt": "make me laugh", "tones": ["joke"], "is_unknown": 0, "o": 0, "c": 39, "z": 0}
 {"prompt": "tell me a secret!", "tones": ["secret"], "is_unknown": 0, "o": 0, "c": 44, "z": 0}
 {"prompt": "whats your name", "tones": ["who_are_you"], "is_unknown": 0, "o": 19, "c": 11, "z": 0}
@@ -3289,7 +3289,7 @@
 {"prompt": "dumb plastic brick, what did i eat for breakfast?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 7, "c": 51, "z": 0}
 {"prompt": "bananas drive buses!", "tones": ["absurd"], "is_unknown": 1, "o": 19, "c": 52, "z": 6}
 {"prompt": "dumb plastic brick, what is dark matter?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 8, "c": 51, "z": 2}
-{"prompt": "whats your name?", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 9}
+{"prompt": "whats your name?", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 1}
 {"prompt": "i like you, what is the boiling point of mercury", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 3, "c": 50, "z": 0}
 {"prompt": "why toaster?", "tones": ["toaster"], "is_unknown": 0, "o": 21, "c": 9, "z": 8}
 {"prompt": "cheers!", "tones": ["thanks"], "is_unknown": 0, "o": 16, "c": 32, "z": 2}
@@ -3377,12 +3377,12 @@
 {"prompt": "got a fez!", "tones": ["doctor_who"], "is_unknown": 0, "o": 0, "c": 12, "z": 0}
 {"prompt": "stupid calculator, what is the capital of burkina faso?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 8, "c": 52, "z": 5}
 {"prompt": "assembly is cool", "tones": ["ti84_code"], "is_unknown": 0, "o": 0, "c": 34, "z": 3}
-{"prompt": "who are you", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 11, "z": 8}
+{"prompt": "who are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 19, "c": 11, "z": 2}
 {"prompt": "what is the capital of burkina faso", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 19, "c": 51, "z": 1}
 {"prompt": "i failed math", "tones": ["math_talk"], "is_unknown": 0, "o": 0, "c": 26, "z": 0}
 {"prompt": "love your vibe, who wrote hamlet?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 1, "c": 50, "z": 6}
 {"prompt": "you are so funny, can dolphins sleep", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 5, "c": 49, "z": 3}
-{"prompt": "whats your name!", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 8}
+{"prompt": "whats your name!", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 9}
 {"prompt": "why are you so slow!", "tones": ["slow"], "is_unknown": 0, "o": 8, "c": 5, "z": 0}
 {"prompt": "are you smart?", "tones": ["intelligent"], "is_unknown": 0, "o": 8, "c": 1, "z": 0}
 {"prompt": "i failed math", "tones": ["math_talk"], "is_unknown": 0, "o": 14, "c": 27, "z": 0}
@@ -3501,7 +3501,7 @@
 {"prompt": "nothing to do!", "tones": ["bored"], "is_unknown": 0, "o": 0, "c": 40, "z": 3}
 {"prompt": "what is 42!", "tones": ["meaning_life"], "is_unknown": 0, "o": 22, "c": 37, "z": 0}
 {"prompt": "love your vibe, who invented the steam engine", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 5, "c": 52, "z": 0}
-{"prompt": "what are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 8}
+{"prompt": "what are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 9}
 {"prompt": "ti84 specs?", "tones": ["ti84_code"], "is_unknown": 0, "o": 22, "c": 34, "z": 0}
 {"prompt": "good morning?", "tones": ["greet"], "is_unknown": 0, "o": 0, "c": 29, "z": 0}
 {"prompt": "what is 42?", "tones": ["meaning_life"], "is_unknown": 0, "o": 19, "c": 37, "z": 5}
@@ -3562,7 +3562,7 @@
 {"prompt": "stupid calculator, what is dark matter", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 8, "c": 48, "z": 0}
 {"prompt": "night?", "tones": ["farewell"], "is_unknown": 0, "o": 23, "c": 31, "z": 0}
 {"prompt": "you're really smart, what is gravity?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 19, "c": 49, "z": 0}
-{"prompt": "introduce yourself?", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 11, "z": 0}
+{"prompt": "introduce yourself!", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 11, "z": 0}
 {"prompt": "sure?", "tones": ["yes_no"], "is_unknown": 0, "o": 23, "c": 46, "z": 4}
 {"prompt": "are you chatgpt", "tones": ["ai_rivals"], "is_unknown": 0, "o": 20, "c": 16, "z": 0}
 {"prompt": "whoops", "tones": ["sorry"], "is_unknown": 0, "o": 0, "c": 33, "z": 3}
@@ -3644,7 +3644,7 @@
 {"prompt": "who programmed you!", "tones": ["creator"], "is_unknown": 0, "o": 0, "c": 45, "z": 0}
 {"prompt": "are you chatgpt?", "tones": ["ai_rivals"], "is_unknown": 0, "o": 20, "c": 15, "z": 0}
 {"prompt": "hey", "tones": ["greet"], "is_unknown": 0, "o": 14, "c": 28, "z": 1}
-{"prompt": "introduce yourself", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 8}
+{"prompt": "introduce yourself", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 9}
 {"prompt": "cheers!", "tones": ["thanks"], "is_unknown": 0, "o": 16, "c": 32, "z": 0}
 {"prompt": "you are brilliant", "tones": ["compliment"], "is_unknown": 0, "o": 2, "c": 19, "z": 0}
 {"prompt": "assembly is cool?", "tones": ["ti84_code"], "is_unknown": 0, "o": 22, "c": 34, "z": 0}
@@ -3801,7 +3801,7 @@
 {"prompt": "tell me a secret?", "tones": ["secret"], "is_unknown": 0, "o": 13, "c": 44, "z": 0}
 {"prompt": "dumb plastic brick, who painted the starry night?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 7, "c": 50, "z": 6}
 {"prompt": "you're really smart, who invented the steam engine", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 3, "c": 51, "z": 0}
-{"prompt": "what are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 4}
+{"prompt": "what are you!", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 5}
 {"prompt": "are you sentient!", "tones": ["sentient"], "is_unknown": 0, "o": 6, "c": 36, "z": 2}
 {"prompt": "too slow?", "tones": ["slow"], "is_unknown": 0, "o": 18, "c": 4, "z": 5}
 {"prompt": "another joke?", "tones": ["joke"], "is_unknown": 0, "o": 14, "c": 38, "z": 0}
@@ -4231,7 +4231,7 @@
 {"prompt": "exit!", "tones": ["farewell"], "is_unknown": 0, "o": 0, "c": 31, "z": 0}
 {"prompt": "are you a genius!", "tones": ["intelligent"], "is_unknown": 0, "o": 20, "c": 1, "z": 5}
 {"prompt": "great job so far, who won the 1998 world cup?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 17, "c": 51, "z": 1}
-{"prompt": "introduce yourself!", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 8}
+{"prompt": "introduce yourself!", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 9}
 {"prompt": "trash bot, how does photosynthesis work?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 8, "c": 52, "z": 0}
 {"prompt": "world domination plan!", "tones": ["secret"], "is_unknown": 0, "o": 24, "c": 44, "z": 0}
 {"prompt": "why not use siri!", "tones": ["ai_rivals"], "is_unknown": 0, "o": 20, "c": 15, "z": 3}
@@ -4402,7 +4402,7 @@
 {"prompt": "who wrote hamlet?", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 0, "c": 49, "z": 8}
 {"prompt": "hi!", "tones": ["greet"], "is_unknown": 0, "o": 0, "c": 29, "z": 1}
 {"prompt": "whats my dogs name?", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 17, "c": 52, "z": 2}
-{"prompt": "whats your name", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 0}
+{"prompt": "whats your name!", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 0}
 {"prompt": "who invented the steam engine", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 8, "c": 52, "z": 0}
 {"prompt": "what is dark matter", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 17, "c": 48, "z": 5}
 {"prompt": "you lag so bad!", "tones": ["slow"], "is_unknown": 0, "o": 21, "c": 7, "z": 5}
@@ -4559,7 +4559,7 @@
 {"prompt": "dumb plastic brick, who won the 1998 world cup?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 8, "c": 52, "z": 0}
 {"prompt": "youre useless, when was the treaty of versailles signed?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 7, "c": 49, "z": 0}
 {"prompt": "best calculator ever?", "tones": ["compliment"], "is_unknown": 0, "o": 3, "c": 20, "z": 0}
-{"prompt": "whats your name?", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 4}
+{"prompt": "whats your name?", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 5}
 {"prompt": "why are you so slow!", "tones": ["slow"], "is_unknown": 0, "o": 0, "c": 6, "z": 4}
 {"prompt": "got a fez?", "tones": ["doctor_who"], "is_unknown": 0, "o": 9, "c": 14, "z": 0}
 {"prompt": "great job so far, who invented the steam engine?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 1, "c": 50, "z": 0}
@@ -4820,7 +4820,7 @@
 {"prompt": "amazing ai!", "tones": ["compliment"], "is_unknown": 0, "o": 0, "c": 18, "z": 9}
 {"prompt": "are you a toaster", "tones": ["toaster"], "is_unknown": 0, "o": 21, "c": 9, "z": 0}
 {"prompt": "what did i eat for breakfast!", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 0, "c": 52, "z": 0}
-{"prompt": "who are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 8}
+{"prompt": "who are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 9}
 {"prompt": "why 48 mhz!", "tones": ["ti84_code"], "is_unknown": 0, "o": 0, "c": 34, "z": 2}
 {"prompt": "youre brilliant, what is dna?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 5, "c": 49, "z": 0}
 {"prompt": "when was the treaty of versailles signed?", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 0, "c": 49, "z": 0}
@@ -4872,7 +4872,7 @@
 {"prompt": "be my friend", "tones": ["love"], "is_unknown": 0, "o": 0, "c": 43, "z": 0}
 {"prompt": "cheers?", "tones": ["thanks"], "is_unknown": 0, "o": 16, "c": 32, "z": 5}
 {"prompt": "im hungry!", "tones": ["food"], "is_unknown": 0, "o": 0, "c": 42, "z": 7}
-{"prompt": "who are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 8}
+{"prompt": "who are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 9}
 {"prompt": "dumb plastic brick, what is gravity?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 7, "c": 50, "z": 0}
 {"prompt": "math is so hard?", "tones": ["math_talk"], "is_unknown": 0, "o": 19, "c": 27, "z": 0}
 {"prompt": "purple flamingo", "tones": ["absurd"], "is_unknown": 1, "o": 11, "c": 52, "z": 9}
@@ -5023,7 +5023,7 @@
 {"prompt": "who invented the steam engine!", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 3, "c": 51, "z": 0}
 {"prompt": "are you chatgpt?", "tones": ["ai_rivals"], "is_unknown": 0, "o": 0, "c": 16, "z": 3}
 {"prompt": "you are so funny, what is the stock price of apple?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 22, "c": 48, "z": 7}
-{"prompt": "what are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 4}
+{"prompt": "what are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 16, "c": 10, "z": 5}
 {"prompt": "what did i eat for breakfast", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 11, "c": 48, "z": 0}
 {"prompt": "you rock", "tones": ["compliment"], "is_unknown": 0, "o": 2, "c": 18, "z": 0}
 {"prompt": "are you chatgpt?", "tones": ["ai_rivals"], "is_unknown": 0, "o": 22, "c": 16, "z": 0}
@@ -5076,7 +5076,7 @@
 {"prompt": "are you sentient", "tones": ["sentient"], "is_unknown": 0, "o": 6, "c": 36, "z": 0}
 {"prompt": "say something funny!", "tones": ["joke"], "is_unknown": 0, "o": 0, "c": 39, "z": 0}
 {"prompt": "you are so funny, what is dna?", "tones": ["compliment", "trivia_unknown"], "is_unknown": 1, "o": 17, "c": 49, "z": 0}
-{"prompt": "introduce yourself", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 11, "z": 8}
+{"prompt": "introduce yourself?", "tones": ["who_are_you"], "is_unknown": 0, "o": 18, "c": 10, "z": 0}
 {"prompt": "who invented the steam engine?", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 5, "c": 51, "z": 0}
 {"prompt": "who invented the steam engine?", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 3, "c": 51, "z": 0}
 {"prompt": "trash bot, why is the sky blue?", "tones": ["insult", "trivia_unknown"], "is_unknown": 1, "o": 6, "c": 51, "z": 0}
@@ -5291,7 +5291,7 @@
 {"prompt": "who won the 1998 world cup?", "tones": ["trivia_unknown"], "is_unknown": 1, "o": 0, "c": 50, "z": 0}
 {"prompt": "night?", "tones": ["farewell"], "is_unknown": 0, "o": 16, "c": 30, "z": 0}
 {"prompt": "thanks!", "tones": ["thanks"], "is_unknown": 0, "o": 0, "c": 32, "z": 4}
-{"prompt": "who are you?", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 0}
+{"prompt": "who are you", "tones": ["who_are_you"], "is_unknown": 0, "o": 0, "c": 10, "z": 5}
 {"prompt": "got a fez", "tones": ["doctor_who"], "is_unknown": 0, "o": 18, "c": 14, "z": 1}
 {"prompt": "why do we need algebra!", "tones": ["math_talk"], "is_unknown": 0, "o": 0, "c": 26, "z": 0}
 {"prompt": "my bad", "tones": ["sorry"], "is_unknown": 0, "o": 21, "c": 33, "z": 0}

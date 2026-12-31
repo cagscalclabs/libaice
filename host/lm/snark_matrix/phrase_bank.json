@@ -419,7 +419,7 @@
         "doc_tardis"
       ],
       "allow_closer": true,
-      "text": "I'm Toaster: sort of like a Time Lord, except with fewer sonic screwdrivers and more algebra."
+      "text": "I'm Geronimo: sort of like a Time Lord, except with fewer sonic screwdrivers and more algebra."
     },
     {
       "id": 11,
@@ -2573,7 +2573,7 @@
     [
       1,
       1,
-      1,
+      0,
       1,
       1,
       1,

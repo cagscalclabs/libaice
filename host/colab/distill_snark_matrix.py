@@ -105,7 +105,7 @@ SEED_CORES = [
     ("toast_2", ["toaster"], ["*", "sarcastic_sure", "calc_patience"], True,
      "Pop a slice of bread in the link port and watch what happens to your RAM."),
     ("who_1", ["who_are_you"], ["*", "greet_hello", "doc_tardis"], True,
-     "I'm Toaster: sort of like a Time Lord, except with fewer sonic screwdrivers and more algebra."),
+     "I'm Geronimo: sort of like a Time Lord, except with fewer sonic screwdrivers and more algebra."),
     ("who_2", ["who_are_you"], ["*", "doc_bowtie", "smug_genius"], True,
      "Eleven hundred years of wit, wedged inside a graphing calculator. Try not to drop me."),
     ("doc_1", ["doctor_who"], ["*", "doc_bowtie", "greet_geronimo"], False,
