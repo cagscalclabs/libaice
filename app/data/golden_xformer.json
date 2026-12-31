@@ -1,0 +1,82 @@
+[
+  {
+    "q": "hey there. whats up",
+    "tag": "NONE",
+    "a": "Hey! Not much, just running offline on your TI-84 Plus CE. What's up with you?"
+  },
+  {
+    "q": "how is your day",
+    "tag": "NONE",
+    "a": "My day is going great! What are you working on today?"
+  },
+  {
+    "q": "HOW MANY VARIABLES IN THE EQUATION 9x+7y",
+    "tag": "MATH",
+    "a": "2 variables (x, y) in 9x+7y. Note: without '=', it is an expression."
+  },
+  {
+    "q": "solve 3x+4=19",
+    "tag": "MATH",
+    "a": "3x+4=19 -> 3x=15 -> x=5."
+  },
+  {
+    "q": "derivative of 3x^2 + 5x - 7",
+    "tag": "MATH",
+    "a": "d/dx(3x^2+5x-7) = 6x+5."
+  },
+  {
+    "q": "what is the sun",
+    "tag": "KB 10.4",
+    "a": "The Sun is a G-type main-sequence star at the center of our solar system."
+  },
+  {
+    "q": "how hot is the sun?",
+    "tag": "KB 22.6",
+    "a": "The Sun makes energy by fusing hydrogen into helium, with a hot 5500 C surface 150 million km from Earth."
+  },
+  {
+    "q": "why is the sky blue",
+    "tag": "KB 28.8",
+    "a": "The sky looks blue because Earth's atmosphere scattering short blue light much more strongly than red."
+  },
+  {
+    "q": "what is a sinkhole",
+    "tag": "KB 14.4",
+    "a": "A sinkhole is a hole or depression in the ground formed when acidic groundwater dissolves underground limestone rock until the surface collapses."
+  },
+  {
+    "q": "why does ice float",
+    "tag": "KB 23.1",
+    "a": "Ice floats on liquid water because freezing locks water molecules into an open hexagonal crystal lattice, making ice about 9 percent less dense than liquids."
+  },
+  {
+    "q": "what is a black hole",
+    "tag": "KB 27.5",
+    "a": "A black hole is a region of spacetime where gravity is so strong that nothing, not even light, can escape past its event horizon."
+  },
+  {
+    "q": "what is a function",
+    "tag": "KB 12.2",
+    "a": "A function is a mathematical rule assigning each input in its domain to exactly one output in the vertical line test."
+  },
+  {
+    "q": "what is an eigenvalue",
+    "tag": "KB 12.2",
+    "a": "An eigenvalue is a scalar lambda where multiplying a nonzero eigie det(A - lamstda*v, solved v"
+  },
+  {
+    "q": "what does djnz do",
+    "tag": "KB 12.2",
+    "a": "In eZ80 assembly, DJNZ decrements register B by 1 and jumps relative by -128 to +127 bytes if B is not zero."
+  },
+  {
+    "q": "explain gravity simply",
+    "tag": "KB 11.1",
+    "a": "Gravity is the attractive force between objects with mass (F = G*m1*m2/r^2), accelerating falling objects near Earth at 9.81 m/s"
+  },
+  {
+    "q": "who won the 1998 world cup?",
+    "tag": "NONE",
+    "a": "I don't have information on that in my knowledge bank."
+  }
+]

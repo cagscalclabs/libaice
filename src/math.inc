@@ -35,14 +35,6 @@ gen_math_solve:
     or a,a
     jp z,.fail
 
-    ; Tutoring guard: yield to fact cards / neural tutor when asking to just give answer.
-    ld hl,mt_s_tell
-    call mt_has
-    jp z,.fail
-    ld hl,mt_s_give
-    call mt_has
-    jp z,.fail
-
     ; Intent flags.
     xor a,a
     ld (mt_flags),a

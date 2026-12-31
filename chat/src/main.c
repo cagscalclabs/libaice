@@ -1,6 +1,10 @@
-/* AICHAT: Interactive offline AI chat client for the TI-84 Plus CE using libaice.
+/* AICHAT: Interactive offline AI chat client for the TI-84 Plus CE using libAICE v8.
  *
- * Dependencies: LibLoad, FILEIOC, LIBAICE only (no GRAPHX/KEYPADC needed).
+ * Uses 8bpp LCD mode (320x240 @ 0xD40000 = 76,800 B), giving the spare second
+ * half of zero-wait-state VRAM (0xD52C00..0xD657FF, 76,800 B) directly to libAICE
+ * for the 2-bit Lloyd-Max LUTs, 5-layer KV cache, logits, and activations!
+ *
+ * Dependencies: LibLoad, FILEIOC, LIBAICE stub + libAICE Flash App only.
  *
  * Controls:
  *   Typing      : Defaults to lowercase alpha (abc). Press ALPHA or TRACE to
@@ -8,71 +12,92 @@
  *   ENTER       : Send prompt
  *   DEL         : Backspace
  *   UP / DOWN   : Scroll chat history
- *   Y= or MODE  : Open Subject Pack switcher (enable / disable packs)
+ *   Y= or MODE  : Open Subject Focus menu (biases Weighted Knowledge Bank)
  *   WINDOW      : Load saved chat (AICHATSV)
  *   ZOOM        : Save current chat (AICHATSV)
  *   GRAPH       : New chat (ai_Forget)
  *   CLEAR       : Cancel streaming reply / clear input / exit when input empty
  */
-#include <fileioc.h>
 #include <libaice.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/lcd.h>
+#include <sys/power.h>
 #include <tice.h>
+#include "font5x7.h"
 
-/* 16-bit BGR565 colors (TI-OS native LCD format). */
-#define BGR565(r, g, b) ((uint16_t)((((b) & 0x1Fu) << 11) | (((g) & 0x3Fu) << 5) | ((r) & 0x1Fu)))
-#define COL_BG      BGR565(31, 63, 31) /* white */
-#define COL_HDR_BG  BGR565( 4, 16, 18) /* deep navy */
-#define COL_HDR_FG  BGR565(31, 63, 31) /* white */
-#define COL_FTR_BG  BGR565( 7, 15, 11) /* dark slate */
-#define COL_FTR_FG  BGR565(31, 63, 31) /* white */
-#define COL_USER    BGR565( 2, 18, 22) /* blue */
-#define COL_AI      BGR565( 3,  6,  3) /* near black */
-#define COL_SYS     BGR565(13, 27, 14) /* muted gray */
-#define COL_ERR     BGR565(24,  6,  4) /* crimson */
-#define COL_INPUT   BGR565(28, 57, 29) /* soft gray */
-#define COL_BORDER  BGR565(20, 42, 22) /* light border */
-#define COL_SEL_BG  BGR565( 5, 28, 26) /* highlight blue */
-#define COL_SEL_FG  BGR565(31, 63, 31) /* white */
-#define COL_OK      BGR565( 3, 36,  8) /* green */
+/* 8bpp palette indices */
+enum {
+    COL_BG     = 0,  /* crisp white */
+    COL_HDR_BG = 1,  /* deep navy */
+    COL_HDR_FG = 2,  /* white */
+    COL_FTR_BG = 3,  /* dark slate */
+    COL_FTR_FG = 4,  /* white */
+    COL_USER   = 5,  /* royal blue */
+    COL_AI     = 6,  /* near black */
+    COL_SYS    = 7,  /* muted slate gray */
+    COL_ERR    = 8,  /* crimson */
+    COL_INPUT  = 9,  /* soft light gray */
+    COL_BORDER = 10, /* medium border gray */
+    COL_SEL_BG = 11, /* highlight blue */
+    COL_SEL_FG = 12, /* white */
+    COL_OK     = 13, /* forest green */
+};
 
-/* Layout constants (320 x 240 LCD, TI-OS small font ~12px high). */
-#define HDR_H        20
-#define CHAT_TOP     23
-#define CHAT_ROWS    12
-#define LINE_H       14
-#define MAX_PX_W    304
-#define MAX_CHARS    60
-#define MAX_LINES    84
-#define INPUT_Y     194
-#define INPUT_H      24
+/* PL111 8bpp BGR1555 palette entry (TI-OS keeps BGR=1: bits 14..10=B, 9..5=G, 4..0=R). */
+#define BGR1555(r, g, b) ((uint16_t)((((b) & 31u) << 10) | (((g) & 31u) << 5) | ((r) & 31u)))
+
+static const uint16_t PALETTE_14[14] = {
+    BGR1555(31, 31, 31), /* 0  COL_BG     */
+    BGR1555( 4,  8, 18), /* 1  COL_HDR_BG */
+    BGR1555(31, 31, 31), /* 2  COL_HDR_FG */
+    BGR1555( 6,  7, 10), /* 3  COL_FTR_BG */
+    BGR1555(31, 31, 31), /* 4  COL_FTR_FG */
+    BGR1555( 2,  9, 23), /* 5  COL_USER   */
+    BGR1555( 3,  3,  4), /* 6  COL_AI     */
+    BGR1555(12, 13, 15), /* 7  COL_SYS    */
+    BGR1555(25,  4,  4), /* 8  COL_ERR    */
+    BGR1555(28, 28, 29), /* 9  COL_INPUT  */
+    BGR1555(19, 20, 22), /* 10 COL_BORDER */
+    BGR1555( 5, 14, 26), /* 11 COL_SEL_BG */
+    BGR1555(31, 31, 31), /* 12 COL_SEL_FG */
+    BGR1555( 3, 18,  7), /* 13 COL_OK     */
+};
+
+/* Layout constants (320 x 240 8bpp LCD, 6x8 fixed-width font = 51 chars/line). */
+#define HDR_H        18
+#define CHAT_TOP     21
+#define CHAT_ROWS    15
+#define LINE_H       11
+#define CHAR_W        6
+#define MAX_CHARS    50
+#define MAX_LINES    90
+#define INPUT_Y     192
+#define INPUT_H      26
 #define FTR_Y       220
 #define SAVE_NAME   "AICHATSV"
 
 typedef struct {
-    const char *appvar;   /* NULL = General (AILANG only) */
+    const char *pack;
     const char *label;
     const char *desc;
-} pack_entry_t;
+} subj_entry_t;
 
-static const pack_entry_t PACKS[] = {
-    { NULL,     "General", "AILANG only (no subject pack)" },
-    { "AIMATH", "Math",    "Algebra, Calc I-III, LinAlg"   },
-    { "AISCI",  "Science", "Physics, Chemistry, Biology"   },
-    { "AIEZ80", "eZ80",    "TI-84+ CE & eZ80 Assembly"     },
-    { "AIBLUE", "SecBlue", "CE Defensive Security"         },
-    { "AIRED",  "SecRed",  "CE Red Team & Fuzzing"         },
+static const subj_entry_t SUBJS[] = {
+    { NULL,     "General", "All subjects balanced (default)" },
+    { "AIMATH", "Math",    "Algebra, Calculus, Linear Algebra" },
+    { "AISCI",  "Science", "Physics, Chemistry, Biology, Space" },
+    { "AIEZ80", "eZ80",    "TI-84+ CE & eZ80 Assembly" },
+    { "AIBLUE", "SecBlue", "CE Defensive Security" },
+    { "AIRED",  "SecRed",  "CE Red Team & Fuzzing" },
 };
-#define NUM_PACKS ((uint8_t)(sizeof(PACKS) / sizeof(PACKS[0])))
+#define NUM_SUBJS ((uint8_t)(sizeof(SUBJS) / sizeof(SUBJS[0])))
 
 enum { ROLE_SYS = 0, ROLE_USER = 1, ROLE_AI = 2, ROLE_ERR = 3 };
 enum { MODE_LOWER = 0, MODE_UPPER = 1, MODE_NUM = 2 };
 
-static uint8_t ai_ram[AI_GEN_CONTEXT];
 static char reply_buf[AI_OUTPUT_CAPACITY];
 static char input_buf[AI_INPUT_MAX + 1];
 static uint8_t input_len = 0;
@@ -84,74 +109,80 @@ static uint8_t chat_roles[MAX_LINES];
 static uint8_t line_count = 0;
 static uint8_t scroll_top = 0;
 
-static uint8_t active_pack = 0;      /* index into PACKS[] */
-static bool using_minimal = false;   /* fallback if AILANG is missing */
-static bool pack_installed[NUM_PACKS];
-static char status_msg[48] = "";
+static uint8_t active_subj = 0;
+static bool session_ready = false;
+static char status_msg[52] = "";
 
-static void fill_rect(uint16_t x, uint8_t y, uint16_t w, uint8_t h, uint16_t color) {
+static bool stream_started = false;
+static uint8_t last_status_kind = 255;
+
+/* ------------------------------------------------------------------------- */
+/* 8bpp direct VRAM renderer (0xD40000..0xD52BFF — never touches 0xD52C00+!) */
+/* ------------------------------------------------------------------------- */
+
+static uint8_t *const FB = (uint8_t *)0xD40000u;
+
+static void fill_rect(uint16_t x, uint8_t y, uint16_t w, uint8_t h, uint8_t col) {
     if (w == 0 || h == 0) return;
-    uint16_t *fb = (uint16_t *)lcd_Ram + (uint24_t)y * LCD_WIDTH + x;
-    uint8_t lo = (uint8_t)(color & 0xFFu);
-    uint8_t hi = (uint8_t)(color >> 8);
-    if (lo == hi) {
-        if (w == LCD_WIDTH) {
-            memset(fb, lo, (size_t)LCD_WIDTH * h * 2u);
-            return;
-        }
-        size_t row_bytes = (size_t)w * 2u;
-        for (uint8_t row = 0; row < h; ++row) {
-            memset(fb, lo, row_bytes);
-            fb += LCD_WIDTH;
-        }
+    uint8_t *p = FB + (uint24_t)y * LCD_WIDTH + x;
+    if (w == LCD_WIDTH) {
+        memset(p, col, (size_t)LCD_WIDTH * h);
         return;
     }
-    uint16_t *first = fb;
-    for (uint16_t col = 0; col < w; ++col) {
-        first[col] = color;
-    }
-    size_t row_bytes = (size_t)w * 2u;
-    fb += LCD_WIDTH;
-    for (uint8_t row = 1; row < h; ++row) {
-        memcpy(fb, first, row_bytes);
-        fb += LCD_WIDTH;
+    for (uint8_t row = 0; row < h; ++row) {
+        memset(p, col, w);
+        p += LCD_WIDTH;
     }
 }
 
-static void draw_rect_border(uint16_t x, uint8_t y, uint16_t w, uint8_t h, uint16_t color) {
-    fill_rect(x, y, w, 1, color);
-    fill_rect(x, (uint8_t)(y + h - 1), w, 1, color);
-    fill_rect(x, y, 1, h, color);
-    fill_rect((uint16_t)(x + w - 1), y, 1, h, color);
+static void draw_rect_border(uint16_t x, uint8_t y, uint16_t w, uint8_t h, uint8_t col) {
+    fill_rect(x, y, w, 1, col);
+    fill_rect(x, (uint8_t)(y + h - 1), w, 1, col);
+    fill_rect(x, y, 1, h, col);
+    fill_rect((uint16_t)(x + w - 1), y, 1, h, col);
 }
 
-static void draw_text(const char *s, uint16_t x, uint8_t y, uint16_t fg, uint16_t bg) {
-    os_SetDrawFGColor(fg);
-    os_SetDrawBGColor(bg);
-    os_FontDrawText(s, x, y);
+static void draw_char(char ch, uint16_t x, uint8_t y, uint8_t fg, uint8_t bg) {
+    if (x + CHAR_W > LCD_WIDTH || y + 8 > LCD_HEIGHT) return;
+    uint8_t idx = (ch >= 32 && ch <= 126) ? (uint8_t)(ch - 32) : 0u;
+    const uint8_t *glyph = FONT5X7[idx];
+    uint8_t *base = FB + (uint24_t)y * LCD_WIDTH + x;
+    for (uint8_t row = 0; row < 7; ++row) {
+        uint8_t mask = (uint8_t)(1u << row);
+        base[0] = (glyph[0] & mask) ? fg : bg;
+        base[1] = (glyph[1] & mask) ? fg : bg;
+        base[2] = (glyph[2] & mask) ? fg : bg;
+        base[3] = (glyph[3] & mask) ? fg : bg;
+        base[4] = (glyph[4] & mask) ? fg : bg;
+        base[5] = bg;
+        base += LCD_WIDTH;
+    }
+    memset(base, bg, 6);
 }
 
-/* Check if an AppVar exists in RAM or Archive. */
-static bool appvar_exists(const char *name) {
-    uint8_t h = ti_Open(name, "r");
-    if (!h) return false;
-    ti_Close(h);
-    return true;
-}
-
-static void refresh_installed(void) {
-    pack_installed[0] = true;
-    for (uint8_t i = 1; i < NUM_PACKS; ++i) {
-        pack_installed[i] = appvar_exists(PACKS[i].appvar);
+static void draw_text(const char *s, uint16_t x, uint8_t y, uint8_t fg, uint8_t bg) {
+    while (*s && x + CHAR_W <= LCD_WIDTH) {
+        draw_char(*s++, x, y, fg, bg);
+        x = (uint16_t)(x + CHAR_W);
     }
 }
+
+static uint8_t role_color(uint8_t role) {
+    switch (role) {
+        case ROLE_USER: return COL_USER;
+        case ROLE_AI:   return COL_AI;
+        case ROLE_ERR:  return COL_ERR;
+        default:        return COL_SYS;
+    }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Chat line buffer + incremental zero-flicker streaming                     */
+/* ------------------------------------------------------------------------- */
 
 static void snap_bottom(void) {
-    if (line_count > CHAT_ROWS) {
-        scroll_top = line_count - CHAT_ROWS;
-    } else {
-        scroll_top = 0;
-    }
+    if (line_count > CHAT_ROWS) scroll_top = (uint8_t)(line_count - CHAT_ROWS);
+    else scroll_top = 0;
 }
 
 static void push_raw_line(uint8_t role, const char *src, uint8_t len) {
@@ -168,7 +199,6 @@ static void push_raw_line(uint8_t role, const char *src, uint8_t len) {
     snap_bottom();
 }
 
-/* Pixel-accurate word-wrap using TI-OS small font width. */
 static void append_wrapped(uint8_t role, const char *prefix, const char *text) {
     char line[MAX_CHARS + 1];
     uint8_t pos = 0;
@@ -191,22 +221,14 @@ static void append_wrapped(uint8_t role, const char *prefix, const char *text) {
         uint8_t wlen = (uint8_t)(p - w);
         uint8_t need_sp = (pos > 0 && line[pos - 1] != ' ') ? 1 : 0;
 
-        char trial[MAX_CHARS + 1];
         if (pos + need_sp + wlen <= MAX_CHARS) {
-            memcpy(trial, line, pos);
-            uint8_t tpos = pos;
-            if (need_sp) trial[tpos++] = ' ';
-            memcpy(trial + tpos, w, wlen);
-            tpos += wlen;
-            trial[tpos] = '\0';
-            if (os_FontGetWidth(trial) <= MAX_PX_W) {
-                memcpy(line, trial, tpos + 1);
-                pos = tpos;
-                if (*p == ' ') ++p;
-                continue;
-            }
+            if (need_sp) line[pos++] = ' ';
+            memcpy(line + pos, w, wlen);
+            pos = (uint8_t)(pos + wlen);
+            line[pos] = '\0';
+            if (*p == ' ') ++p;
+            continue;
         }
-
         if (pos > 0) {
             push_raw_line(role, line, pos);
             pos = 0;
@@ -214,12 +236,6 @@ static void append_wrapped(uint8_t role, const char *prefix, const char *text) {
         }
         while (wlen > 0) {
             uint8_t chunk = (wlen > MAX_CHARS) ? MAX_CHARS : wlen;
-            while (chunk > 1) {
-                memcpy(trial, w, chunk);
-                trial[chunk] = '\0';
-                if (os_FontGetWidth(trial) <= MAX_PX_W) break;
-                --chunk;
-            }
             if (chunk == wlen) {
                 memcpy(line, w, chunk);
                 pos = chunk;
@@ -228,26 +244,11 @@ static void append_wrapped(uint8_t role, const char *prefix, const char *text) {
             }
             push_raw_line(role, w, chunk);
             w += chunk;
-            wlen -= chunk;
+            wlen = (uint8_t)(wlen - chunk);
         }
         if (*p == ' ') ++p;
     }
-    if (pos > 0) {
-        push_raw_line(role, line, pos);
-    }
-}
-
-static bool stream_started = false;
-static uint16_t stream_x = 6;
-static uint8_t last_status_kind = 255;
-
-static uint16_t role_color(uint8_t role) {
-    switch (role) {
-        case ROLE_USER: return COL_USER;
-        case ROLE_AI:   return COL_AI;
-        case ROLE_ERR:  return COL_ERR;
-        default:        return COL_SYS;
-    }
+    if (pos > 0) push_raw_line(role, line, pos);
 }
 
 static void draw_scrollbar(void) {
@@ -262,26 +263,22 @@ static void draw_scrollbar(void) {
     }
 }
 
-/* Draw a single newly pushed line incrementally, scrolling VRAM up 1 row if needed. */
 static void draw_new_bottom_line(uint8_t old_scroll, bool wrapped_ring) {
     uint8_t delta = wrapped_ring ? 1 : ((scroll_top > old_scroll) ? (uint8_t)(scroll_top - old_scroll) : 0);
     if (delta > 0 && delta < CHAT_ROWS) {
-        uint16_t *dst = (uint16_t *)lcd_Ram + (uint24_t)CHAT_TOP * LCD_WIDTH;
-        uint16_t *src = dst + (uint24_t)(delta * LINE_H) * LCD_WIDTH;
-        size_t keep_bytes = (size_t)(CHAT_ROWS - delta) * LINE_H * LCD_WIDTH * 2u;
+        uint8_t *dst = FB + (uint24_t)CHAT_TOP * LCD_WIDTH;
+        uint8_t *src = dst + (uint24_t)(delta * LINE_H) * LCD_WIDTH;
+        size_t keep_bytes = (size_t)(CHAT_ROWS - delta) * LINE_H * LCD_WIDTH;
         memmove(dst, src, keep_bytes);
     }
     uint8_t idx = (uint8_t)(line_count - 1);
     uint8_t row = (uint8_t)(idx - scroll_top);
     uint8_t y = (uint8_t)(CHAT_TOP + row * LINE_H);
     fill_rect(0, y, LCD_WIDTH - 4, LINE_H, COL_BG);
-    draw_text(chat_lines[idx], 6, y, role_color(chat_roles[idx]), COL_BG);
-    if (line_count > CHAT_ROWS) {
-        draw_scrollbar();
-    }
+    draw_text(chat_lines[idx], 6, (uint8_t)(y + 1), role_color(chat_roles[idx]), COL_BG);
+    if (line_count > CHAT_ROWS) draw_scrollbar();
 }
 
-/* Append newly streamed characters without clearing or redrawing previous lines. */
 static void stream_append_text(const char *chunk, uint8_t len) {
     if (len == 0) return;
 
@@ -290,17 +287,14 @@ static void stream_append_text(const char *chunk, uint8_t len) {
         bool ring = (line_count >= MAX_LINES);
         push_raw_line(ROLE_AI, "AI: ", 4);
         draw_new_bottom_line(old_s, ring);
-        stream_x = (uint16_t)(6 + os_FontGetWidth("AI: "));
         stream_started = true;
     }
 
-    char buf[64];
     uint8_t off = 0;
     while (off < len) {
         uint8_t n = (uint8_t)(len - off);
-        if (n > 60) n = 60;
-        memcpy(buf, chunk + off, n);
-        buf[n] = '\0';
+        if (n > MAX_CHARS) n = MAX_CHARS;
+        const char *sub = chunk + off;
         off = (uint8_t)(off + n);
 
         uint8_t idx = (uint8_t)(line_count - 1);
@@ -308,76 +302,62 @@ static void stream_append_text(const char *chunk, uint8_t len) {
         uint8_t row = (uint8_t)(idx - scroll_top);
         uint8_t y = (uint8_t)(CHAT_TOP + row * LINE_H);
 
-        /* Try appending directly onto the current line with zero clear/flicker. */
         if (cur_len + n <= MAX_CHARS) {
-            char trial[MAX_CHARS + 1];
-            memcpy(trial, chat_lines[idx], cur_len);
-            memcpy(trial + cur_len, buf, n + 1);
-            uint24_t new_w = os_FontGetWidth(trial);
-            if (new_w <= MAX_PX_W) {
-                memcpy(chat_lines[idx] + cur_len, buf, n + 1);
-                draw_text(buf, stream_x, y, COL_AI, COL_BG);
-                stream_x = (uint16_t)(6 + new_w);
-                continue;
+            uint16_t sx = (uint16_t)(6 + cur_len * CHAR_W);
+            memcpy(chat_lines[idx] + cur_len, sub, n);
+            chat_lines[idx][cur_len + n] = '\0';
+            for (uint8_t k = 0; k < n; ++k) {
+                draw_char(sub[k], (uint16_t)(sx + k * CHAR_W), (uint8_t)(y + 1), COL_AI, COL_BG);
             }
+            continue;
         }
 
-        /* Does not fit on current line: wrap to a new line (strip leading space). */
-        const char *w = buf;
+        const char *w = sub;
         uint8_t wlen = n;
-        if (wlen > 0 && *w == ' ') {
-            ++w;
-            --wlen;
-        }
+        if (wlen > 0 && *w == ' ') { ++w; --wlen; }
         if (wlen == 0) continue;
 
         uint8_t old_s = scroll_top;
         bool ring = (line_count >= MAX_LINES);
         push_raw_line(ROLE_AI, w, wlen);
         draw_new_bottom_line(old_s, ring);
-        stream_x = (uint16_t)(6 + os_FontGetWidth(chat_lines[line_count - 1]));
     }
 }
+
+/* ------------------------------------------------------------------------- */
+/* UI Chrome                                                                 */
+/* ------------------------------------------------------------------------- */
 
 static void draw_header(void) {
     fill_rect(0, 0, LCD_WIDTH, HDR_H, COL_HDR_BG);
-    draw_text("libaice Chat", 6, 4, COL_HDR_FG, COL_HDR_BG);
+    draw_text("libAICE v8 Chat", 6, 5, COL_HDR_FG, COL_HDR_BG);
 
     char badge[24];
-    if (using_minimal) {
-        strcpy(badge, "(MINIMAL)");
-    } else if (PACKS[active_pack].appvar) {
-        snprintf(badge, sizeof badge, "(%s)", PACKS[active_pack].appvar);
-    } else {
-        strcpy(badge, "(General)");
-    }
-    uint24_t bw = os_FontGetWidth(badge);
-    draw_text(badge, (uint16_t)(LCD_WIDTH - bw - 6), 4, COL_HDR_FG, COL_HDR_BG);
+    snprintf(badge, sizeof badge, "[%s]", SUBJS[active_subj].label);
+    uint16_t bw = (uint16_t)(strlen(badge) * CHAR_W);
+    draw_text(badge, (uint16_t)(LCD_WIDTH - bw - 6), 5, COL_HDR_FG, COL_HDR_BG);
 }
 
 static void draw_chat_area(void) {
-    /* Clear top 3px margin once, then draw row-by-row to avoid full-screen flicker. */
     fill_rect(0, HDR_H, LCD_WIDTH, CHAT_TOP - HDR_H, COL_BG);
     for (uint8_t r = 0; r < CHAT_ROWS; ++r) {
         uint8_t y = (uint8_t)(CHAT_TOP + r * LINE_H);
         fill_rect(0, y, LCD_WIDTH, LINE_H, COL_BG);
-        uint8_t idx = scroll_top + r;
+        uint8_t idx = (uint8_t)(scroll_top + r);
         if (idx < line_count) {
-            draw_text(chat_lines[idx], 6, y, role_color(chat_roles[idx]), COL_BG);
+            draw_text(chat_lines[idx], 6, (uint8_t)(y + 1), role_color(chat_roles[idx]), COL_BG);
         }
     }
     uint8_t bottom_y = (uint8_t)(CHAT_TOP + CHAT_ROWS * LINE_H);
     if (bottom_y < INPUT_Y) {
         fill_rect(0, bottom_y, LCD_WIDTH, (uint8_t)(INPUT_Y - bottom_y), COL_BG);
     }
-
     draw_scrollbar();
 }
 
-/* Lightweight status text update inside the input bar (avoids full bar redraw). */
 static void draw_status_only(const char *msg) {
-    fill_rect(6, INPUT_Y + 4, LCD_WIDTH - 12, 16, COL_INPUT);
-    draw_text(msg, 6, INPUT_Y + 6, COL_USER, COL_INPUT);
+    fill_rect(6, INPUT_Y + 6, LCD_WIDTH - 12, 14, COL_INPUT);
+    draw_text(msg, 6, INPUT_Y + 9, COL_USER, COL_INPUT);
 }
 
 static void draw_input_bar(void) {
@@ -385,52 +365,82 @@ static void draw_input_bar(void) {
     fill_rect(0, INPUT_Y, LCD_WIDTH, 1, COL_BORDER);
 
     if (status_msg[0]) {
-        draw_text(status_msg, 6, INPUT_Y + 6, COL_USER, COL_INPUT);
-    } else {
-        const char *mtag = second_shift ? "2ND" :
-                           (key_mode == MODE_LOWER ? "abc" :
-                            key_mode == MODE_UPPER ? "ABC" : "123");
-        uint16_t mbg = second_shift ? COL_ERR : COL_HDR_BG;
-        fill_rect(4, INPUT_Y + 4, 30, 16, mbg);
-        draw_text(mtag, 7, INPUT_Y + 6, COL_HDR_FG, mbg);
-
-        /* Show visible tail of input_buf + cursor '_' fitting within 274px. */
-        const char *vis = input_buf;
-        char disp[AI_INPUT_MAX + 2];
-        while (*vis) {
-            snprintf(disp, sizeof disp, "%s_", vis);
-            if (os_FontGetWidth(disp) <= 274) break;
-            ++vis;
-        }
-        if (!*vis) {
-            strcpy(disp, "_");
-        }
-        draw_text(disp, 38, INPUT_Y + 6, COL_AI, COL_INPUT);
+        draw_text(status_msg, 6, INPUT_Y + 9, COL_USER, COL_INPUT);
+        return;
     }
+
+    const char *mtag = second_shift ? "2ND" :
+                       (key_mode == MODE_LOWER ? "abc" :
+                        key_mode == MODE_UPPER ? "ABC" : "123");
+    uint8_t mbg = second_shift ? COL_ERR : COL_HDR_BG;
+    fill_rect(4, INPUT_Y + 5, 24, 15, mbg);
+    draw_text(mtag, 7, INPUT_Y + 9, COL_HDR_FG, mbg);
+
+    /* Show trailing 45 chars of input_buf + '_' */
+    uint8_t max_vis = 44;
+    const char *vis = (input_len > max_vis) ? (input_buf + (input_len - max_vis)) : input_buf;
+    char disp[50];
+    snprintf(disp, sizeof disp, "%s_", vis);
+    draw_text(disp, 34, INPUT_Y + 9, COL_AI, COL_INPUT);
 }
 
 static void draw_footer(const char *text) {
     fill_rect(0, FTR_Y, LCD_WIDTH, LCD_HEIGHT - FTR_Y, COL_FTR_BG);
-    draw_text(text, 6, FTR_Y + 4, COL_FTR_FG, COL_FTR_BG);
+    draw_text(text, 6, FTR_Y + 6, COL_FTR_FG, COL_FTR_BG);
 }
 
 static void draw_main(void) {
     draw_header();
     draw_chat_area();
     draw_input_bar();
-    draw_footer("Y=:Packs  WIN:Load  ZM:Save  TR:Key  GR:New");
+    draw_footer("Y=:Focus  WIN:Load  ZM:Save  TR:Key  GR:New");
+}
+
+/* ------------------------------------------------------------------------- */
+/* libAICE integration                                                       */
+/* ------------------------------------------------------------------------- */
+
+static const char *err_name(uint8_t code) {
+    switch (code) {
+        case AI_ERR_ARGUMENT:    return "Bad argument";
+        case AI_ERR_CAPACITY:    return "Buffer too small";
+        case AI_ERR_MODEL:       return "Bad libAICE app";
+        case AI_ERR_STORAGE:     return "Save missing/bad";
+        case AI_ERR_NO_LANGUAGE: return "Install libAICE app!";
+        case AI_ERR_MODE:        return "Mode unsupported";
+        case AI_ERR_CANCELLED:   return "Cancelled";
+        default:                 return "Error";
+    }
+}
+
+static bool init_session(uint8_t subj_idx) {
+    ai_options_t opt;
+    opt.size = sizeof opt;
+    opt.mode = AI_MODE_CHAT;
+    opt.context = AI_VRAM_CONTEXT; /* Second half of 8bpp VRAM: 0xD52C00 (76,800 B) */
+    opt.context_size = AI_GEN_CONTEXT;
+    opt.pack = SUBJS[subj_idx].pack;
+    opt.reasoning = AI_REASONING_NORMAL;
+    opt.seed = 0;
+
+    uint8_t rc = ai_Init(&opt);
+    if (rc == AI_OK) {
+        active_subj = subj_idx;
+        session_ready = true;
+        return true;
+    }
+
+    session_ready = false;
+    char msg[56];
+    snprintf(msg, sizeof msg, "Init failed: %s (code %u)", err_name(rc), (unsigned)rc);
+    append_wrapped(ROLE_ERR, "", msg);
+    return false;
 }
 
 static uint8_t on_progress(const ai_progress_t *p, void *user) {
     (void)user;
-    if (p->status == AI_STATUS_DIRECTIONS) {
-        if (last_status_kind != AI_STATUS_DIRECTIONS) {
-            last_status_kind = AI_STATUS_DIRECTIONS;
-            strcpy(status_msg, "Loading directions... (CLEAR=Stop)");
-            draw_status_only(status_msg);
-        }
-    } else if (p->status == AI_STATUS_INPUT) {
-        if (last_status_kind != AI_STATUS_INPUT || (p->tokens_in & 1u) == 0 ||
+    if (p->status == AI_STATUS_INPUT) {
+        if (last_status_kind != AI_STATUS_INPUT || (p->tokens_in & 3u) == 0 ||
             p->tokens_in == p->tokens_in_total) {
             last_status_kind = AI_STATUS_INPUT;
             snprintf(status_msg, sizeof status_msg, "Reading %u/%u... (CLEAR=Stop)",
@@ -454,143 +464,59 @@ static uint8_t on_progress(const ai_progress_t *p, void *user) {
         draw_input_bar();
     }
 
-    if (os_GetCSC() == sk_Clear) {
-        return 1;
-    }
+    if (os_GetCSC() == sk_Clear) return 1;
     return 0;
 }
 
-static const char *err_name(uint8_t code) {
-    switch (code) {
-        case AI_ERR_ARGUMENT:    return "Bad argument";
-        case AI_ERR_CAPACITY:    return "Buffer too small";
-        case AI_ERR_PACK:        return "Pack missing/mismatch";
-        case AI_ERR_STORAGE:     return "Save missing/mismatch";
-        case AI_ERR_NO_LANGUAGE: return "AILANG/part missing";
-        case AI_ERR_MODE:        return "Mode unsupported";
-        case AI_ERR_CANCELLED:   return "Cancelled";
-        default:                 return "Error";
-    }
-}
+/* ------------------------------------------------------------------------- */
+/* Subject Focus Menu (biases Weighted Knowledge Bank inside libAICE app)    */
+/* ------------------------------------------------------------------------- */
 
-static bool init_session(uint8_t pack_idx) {
-    ai_options_t opt;
-    opt.size = sizeof opt;
-    opt.mode = AI_MODE_CHAT;
-    opt.context = ai_ram;
-    opt.context_size = sizeof ai_ram;
-    opt.pack = PACKS[pack_idx].appvar;
-    opt.reasoning = AI_REASONING_NORMAL;
-    opt.seed = 0;
-
-    uint8_t rc = ai_Init(&opt);
-    if (rc == AI_OK) {
-        active_pack = pack_idx;
-        using_minimal = false;
-        return true;
-    }
-
-    if (pack_idx != 0) {
-        opt.pack = NULL;
-        if (ai_Init(&opt) == AI_OK) {
-            active_pack = 0;
-            using_minimal = false;
-            char msg[56];
-            snprintf(msg, sizeof msg, "%s failed (%s). Using General.",
-                     PACKS[pack_idx].appvar, err_name(rc));
-            append_wrapped(ROLE_ERR, "", msg);
-            return false;
-        }
-    }
-
-    if (ai_Init(NULL) == AI_OK) {
-        active_pack = 0;
-        using_minimal = true;
-        append_wrapped(ROLE_ERR, "", "AILANG1-3 not found. Using MINIMAL mode.");
-        return false;
-    }
-
-    append_wrapped(ROLE_ERR, "", "Failed to initialize libaice.");
-    return false;
-}
-
-static void draw_pack_menu(uint8_t cursor) {
+static void draw_subj_menu(uint8_t cursor) {
     fill_rect(0, 0, LCD_WIDTH, LCD_HEIGHT, COL_BG);
     fill_rect(0, 0, LCD_WIDTH, HDR_H, COL_HDR_BG);
-    draw_text("Subject Packs (Enable / Disable)", 6, 4, COL_HDR_FG, COL_HDR_BG);
-    draw_text("ENTER: Enable pack (or disable active pack)", 8, 24, COL_SYS, COL_BG);
+    draw_text("Knowledge Bank Focus", 6, 5, COL_HDR_FG, COL_HDR_BG);
+    draw_text("Select subject bias (all built into libAICE):", 8, 22, COL_SYS, COL_BG);
 
-    for (uint8_t i = 0; i < NUM_PACKS; ++i) {
-        uint8_t y = (uint8_t)(38 + i * 30);
+    for (uint8_t i = 0; i < NUM_SUBJS; ++i) {
+        uint8_t y = (uint8_t)(36 + i * 29);
         bool sel = (i == cursor);
-        bool on = (!using_minimal && active_pack == i);
-        uint16_t bg = sel ? COL_SEL_BG : COL_INPUT;
-        uint16_t fg = sel ? COL_SEL_FG : COL_AI;
+        bool on = (session_ready && active_subj == i);
+        uint8_t bg = sel ? COL_SEL_BG : COL_INPUT;
+        uint8_t fg = sel ? COL_SEL_FG : COL_AI;
 
-        fill_rect(8, y, LCD_WIDTH - 16, 27, bg);
-        draw_rect_border(8, y, LCD_WIDTH - 16, 27, COL_BORDER);
+        fill_rect(8, y, LCD_WIDTH - 16, 26, bg);
+        draw_rect_border(8, y, LCD_WIDTH - 16, 26, COL_BORDER);
 
-        char title[28];
-        if (PACKS[i].appvar) {
-            snprintf(title, sizeof title, "%s (%s)", PACKS[i].label, PACKS[i].appvar);
-        } else {
-            strcpy(title, "None (General)");
-        }
-        draw_text(title, 14, (uint8_t)(y + 2), fg, bg);
-
-        const char *st = on ? "ON" : (pack_installed[i] ? "OFF" : "MISSING");
-        uint16_t stcol = sel ? COL_SEL_FG : (on ? COL_OK : (pack_installed[i] ? COL_SYS : COL_ERR));
-        uint24_t sw = os_FontGetWidth(st);
-        draw_text(st, (uint16_t)(LCD_WIDTH - sw - 14), (uint8_t)(y + 2), stcol, bg);
-
-        draw_text(PACKS[i].desc, 14, (uint8_t)(y + 14), sel ? COL_SEL_FG : COL_SYS, bg);
+        draw_text(SUBJS[i].label, 14, (uint8_t)(y + 4), fg, bg);
+        const char *st = on ? "ACTIVE" : "READY";
+        uint8_t stcol = sel ? COL_SEL_FG : (on ? COL_OK : COL_SYS);
+        draw_text(st, (uint16_t)(LCD_WIDTH - (uint16_t)strlen(st) * CHAR_W - 14),
+                  (uint8_t)(y + 4), stcol, bg);
+        draw_text(SUBJS[i].desc, 14, (uint8_t)(y + 15), sel ? COL_SEL_FG : COL_SYS, bg);
     }
-
-    draw_footer("UP/DN:Move   ENTER:Toggle   CLEAR:Back");
+    draw_footer("UP/DN:Move   ENTER:Select   CLEAR:Back");
 }
 
-static void run_pack_menu(void) {
-    refresh_installed();
-    uint8_t cursor = active_pack;
-    draw_pack_menu(cursor);
+static void run_subj_menu(void) {
+    uint8_t cursor = active_subj;
+    draw_subj_menu(cursor);
 
     for (;;) {
         uint8_t k = os_GetCSC();
         if (!k) continue;
-
         if (k == sk_Up) {
-            cursor = (cursor == 0) ? (NUM_PACKS - 1) : (cursor - 1);
-            draw_pack_menu(cursor);
+            cursor = (cursor == 0) ? (uint8_t)(NUM_SUBJS - 1) : (uint8_t)(cursor - 1);
+            draw_subj_menu(cursor);
         } else if (k == sk_Down) {
-            cursor = (cursor + 1) % NUM_PACKS;
-            draw_pack_menu(cursor);
-        } else if (k == sk_0 || k == sk_1 || k == sk_2 || k == sk_3 || k == sk_4 || k == sk_5) {
-            uint8_t idx = (k == sk_0) ? 0 : (k == sk_1) ? 1 : (k == sk_2) ? 2 :
-                          (k == sk_3) ? 3 : (k == sk_4) ? 4 : 5;
-            if (idx < NUM_PACKS) {
-                cursor = idx;
-                draw_pack_menu(cursor);
-            }
+            cursor = (uint8_t)((cursor + 1) % NUM_SUBJS);
+            draw_subj_menu(cursor);
         } else if (k == sk_Clear || k == sk_Yequ || k == sk_Mode) {
             return;
         } else if (k == sk_Enter) {
-            uint8_t target = (!using_minimal && cursor == active_pack && cursor != 0) ? 0 : cursor;
-            if (!pack_installed[target]) {
-                continue;
-            }
-            snprintf(status_msg, sizeof status_msg, "Loading %s...", PACKS[target].label);
-            draw_main();
-            status_msg[0] = '\0';
-            if (init_session(target)) {
-                line_count = 0;
-                scroll_top = 0;
-                char msg[56];
-                if (PACKS[target].appvar) {
-                    snprintf(msg, sizeof msg, "Enabled %s (%s). New chat started.",
-                             PACKS[target].label, PACKS[target].appvar);
-                } else {
-                    strcpy(msg, "Subject packs disabled (General).");
-                }
+            if (init_session(cursor)) {
+                char msg[52];
+                snprintf(msg, sizeof msg, "Focus set to %s.", SUBJS[cursor].label);
                 append_wrapped(ROLE_SYS, "", msg);
             }
             return;
@@ -598,7 +524,10 @@ static void run_pack_menu(void) {
     }
 }
 
-/* Translate TI-84 Plus CE os_GetCSC() scan code to printable ASCII, or 0. */
+/* ------------------------------------------------------------------------- */
+/* Keyboard decoder                                                          */
+/* ------------------------------------------------------------------------- */
+
 static char decode_key(uint8_t k) {
     if (second_shift) {
         second_shift = false;
@@ -708,7 +637,7 @@ static char decode_key(uint8_t k) {
 }
 
 static void send_prompt(void) {
-    if (input_len == 0) return;
+    if (input_len == 0 || !session_ready) return;
 
     char prompt_copy[AI_INPUT_MAX + 1];
     memcpy(prompt_copy, input_buf, input_len + 1);
@@ -716,20 +645,16 @@ static void send_prompt(void) {
     input_buf[0] = '\0';
 
     append_wrapped(ROLE_USER, "You: ", prompt_copy);
-    if (line_count >= MAX_LINES - 2) {
-        memmove(chat_lines[0], chat_lines[4], (MAX_LINES - 4) * (MAX_CHARS + 1));
-        memmove(&chat_roles[0], &chat_roles[4], MAX_LINES - 4);
-        line_count -= 4;
-    }
     stream_started = false;
-    stream_x = 6;
     last_status_kind = 255;
     reply_buf[0] = '\0';
     strcpy(status_msg, "Thinking...");
     draw_chat_area();
     draw_input_bar();
 
+    os_DisableAPD();
     uint8_t rc = ai_Request(prompt_copy, reply_buf, sizeof reply_buf, on_progress, NULL);
+    os_EnableAPD();
     status_msg[0] = '\0';
 
     if (rc == AI_OK) {
@@ -749,23 +674,26 @@ static void send_prompt(void) {
         append_wrapped(ROLE_ERR, "", msg);
         draw_chat_area();
     }
-
     draw_input_bar();
 }
 
 int main(void) {
     os_DisableCursor();
-    os_ClrLCDFull();
-    os_FontSelect(os_SmallFont);
 
-    refresh_installed();
-    strcpy(status_msg, "Loading libaice...");
+    /* Switch PL111 LCD to 8bpp palettized mode (0xD40000..0xD52BFF = 76,800 B),
+     * freeing 0xD52C00..0xD657FF (76,800 B) for libAICE's KV cache & LUTs! */
+    uint24_t saved_ctrl = lcd_Control;
+    memset(FB, COL_BG, (size_t)LCD_WIDTH * LCD_HEIGHT);
+    memcpy(lcd_Palette, PALETTE_14, sizeof PALETTE_14);
+    lcd_Control = (saved_ctrl & ~(uint24_t)0x0Eu) | 0x06u;
+
+    strcpy(status_msg, "Initializing libAICE...");
     draw_main();
     status_msg[0] = '\0';
 
     if (init_session(0)) {
-        append_wrapped(ROLE_SYS, "", "Ready! Type a message and press ENTER.");
-        append_wrapped(ROLE_SYS, "", "Press Y= or MODE to enable a subject pack.");
+        append_wrapped(ROLE_SYS, "", "Ready! Offline 1.48M Transformer + Math + KB.");
+        append_wrapped(ROLE_SYS, "", "Type a question and press ENTER (Y=:Focus).");
     }
     draw_main();
 
@@ -794,11 +722,11 @@ int main(void) {
             draw_input_bar();
         } else if (k == sk_Alpha || k == sk_Trace) {
             second_shift = false;
-            key_mode = (key_mode + 1) % 3;
+            key_mode = (uint8_t)((key_mode + 1) % 3);
             draw_input_bar();
         } else if (k == sk_Yequ || k == sk_Mode) {
             second_shift = false;
-            run_pack_menu();
+            run_subj_menu();
             draw_main();
         } else if (k == sk_Graph) {
             ai_Forget();
@@ -827,14 +755,10 @@ int main(void) {
             }
             draw_chat_area();
         } else if (k == sk_Up) {
-            if (scroll_top > 0) {
-                --scroll_top;
-                draw_chat_area();
-            }
+            if (scroll_top > 0) { --scroll_top; draw_chat_area(); }
         } else if (k == sk_Down) {
             if (line_count > CHAT_ROWS && scroll_top < line_count - CHAT_ROWS) {
-                ++scroll_top;
-                draw_chat_area();
+                ++scroll_top; draw_chat_area();
             }
         } else {
             char c = decode_key(k);
@@ -847,6 +771,9 @@ int main(void) {
     }
 
     ai_Close();
+    /* Clear full 16bpp VRAM to white before restoring TI-OS 16bpp LCD mode */
+    memset(lcd_Ram, 0xFF, LCD_SIZE);
+    lcd_Control = saved_ctrl;
     os_ClrHome();
     os_EnableCursor();
     return 0;

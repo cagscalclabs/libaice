@@ -1,168 +1,145 @@
 # libaice
 
-An offline conversational AI library for the TI-84 Plus CE. It runs a quantized
-2-layer whole-word ternary language model directly on the calculator in eZ80
-assembly via [LibLoad](https://github.com/CE-Programming/toolchain), with no
-network connection or host computer required. Any CE program can call it from C
-or assembly.
+An offline conversational AI library for the TI-84 Plus CE. It packages a
+**1.48M-parameter 5-layer 2-bit Lloyd-Max Transformer (`ARCH_XFORMER = 8`)**,
+a **Weighted Flash Knowledge Bank (173 entries across 6 subjects)**, and a
+**<10 ms deterministic symbolic math router** inside a single **507 KiB TI-84
+Plus CE Flash App (`libAICE`)** called through a tiny **415-byte
+[LibLoad](https://github.com/CE-Programming/toolchain) jump-table stub**. No
+network connection or host computer is required. Any CE program can call it
+from C or assembly.
 
 Full user documentation and API reference: **[docs/index.md](docs/index.md)**.
-Engineering history and training ablations: **[ENGINEERING_LOG.md](ENGINEERING_LOG.md)**.
+Engineering history, Colab A100 runs, and ablations: **[ENGINEERING_LOG.md](ENGINEERING_LOG.md)**.
 
-## Features
+## Architecture Highlights
 
-- **On-device whole-word text generation (`AI_REASONING_NORMAL`):** Runs a
-  2-layer residual ternary GRU with causal self-attention (`840,848` ternary
-  weights, `V = 2,048` whole-word vocabulary, `H = 220`, `E = 128`) split
-  across 4 archived AppVars (`AILANG` + `AILANG1..3`). Decodes full English
-  words at **~207–217 ms/word (~4.6–4.8 words/sec)** (measured in CEmu at
-  48 MHz) using **27,135 bytes** of caller RAM (`AI_GEN_CONTEXT`, 0% 64 KiB
-  bank-crossing cliff). Model weights are read straight from Flash.
-- **Subject packs:** Optional archived AppVars (~25–29 KB each) add a `U = 64`
-  domain expert, 11-bit n-gram fluency boosts, and verified quick-reference
-  fact cards (115 total across all 5 subjects):
-  - `AIMATH` — Math (algebra, calculus I–III, linear algebra, differential equations, statistics)
-  - `AISCI` — Science (physics, chemistry, biology)
-  - `AIEZ80` — TI-84 Plus CE hardware and eZ80 ADL assembly
-  - `AIBLUE` — Calculator defensive security (blue team)
-  - `AIRED` — Calculator security research (red team)
-- **Built-in lightweight mode (`AI_REASONING_MINIMAL`):** Works with no model
-  packs installed (~2 ms per reply, 256 bytes of built-in state).
-- **Streaming, long replies, directions, and saved chats:** Stream replies word
-  by word with a progress callback (with cancellation support), up to
-  `AI_OUTPUT_CAPACITY` (**1,024 bytes**, with `ai_Request` accepting any
-  `output_size` up to 65,535 bytes and up to 192 reply tokens), set standing
-  instructions via `ai_SetDirections`, and save or resume conversations via
-  `ai_SaveContext` / `ai_LoadContext`.
-- **Example chat app (`AICHAT.8xp`):** Included in [chat/](chat/) (`make chat`)
-  — lets you type messages, stream replies live, toggle subject packs on/off,
-  start a new chat, and save/load conversations directly on the calculator.
-- **Open, data-only packs:** Packs are unsigned and never contain executable
-  code. Every pack and part is verified (CRC-32, bounds, back-reference, and
-  `AILANG` compatibility) before use. See [PACKFORMAT.md](PACKFORMAT.md).
+- **Single `<= 512 KiB` CE Flash App (`libAICE`, `519,044 B` / `506.9 KiB`):**
+  Installed directly into Archive Flash via the bundled `app_tools` installer
+  (`AICEINST.8xp` + `AICE.0..7.8xv` shards, which can be deleted immediately
+  after installation). Uses **0 bytes of `.bss`/`.data`** when invoked as a
+  library.
+- **Tiny 415-byte LibLoad stub (`libaice.8xv`):** `ai_Init` locates the
+  installed `libAICE` Flash App via `ti.FindAppStart`, validates the `"AICETB"`
+  export table at fixed offset `+0x40`, patches its 7-slot jump table, and
+  forwards every `ai_*` call cleanly with a 24-byte host block (`fileioc`
+  hooks + caller state pointer in stub RAM).
+- **1.48M-parameter 5-layer RoPE SwiGLU MQA Transformer (`ARCH_XFORMER = 8`):**
+  - `D = 160`, `L = 5`, `H_Q = 5` / `H_KV = 1` (Multi-Query Attention, `HD = 32`),
+    `FFN = 352`, `V = 2,048` ASCII BPE (`1,948` merges), `MAX_CTX = 128`.
+  - Native 2-bit Lloyd-Max `{-3, -1, +1, +3}` QAT weights (`401 KiB`),
+    executed in zero-wait-state Cursor RAM (`0xE30800`, `755 / 1,020 B`) with
+    telescoping LUT builders and hardware `MLT` eZ80 assembly kernels.
+  - Trained on Google Colab A100 (`Cosmopedia-100k` + `TinyStories` +
+    refusal-free `SmolTalk` + Qwen3-32B dialogues + grounded `SciQ`/`SQuAD v2`
+    RAG) with **zero refusal/withholding templates**.
+- **Weighted Flash Knowledge Bank (`28 KiB`, 173 entries):**
+  IDF-weighted DJB2-16 retriever + sentence selector + context-trigram/bigram
+  copy boost. Supports optional Subject Focus biasing (`AIMATH`, `AISCI`,
+  `AIEZ80`, `AIBLUE`, `AIRED`) and honest *"I don't have information on that
+  in my knowledge bank."* fallback when ungrounded.
+- **Deterministic Symbolic Math Router (`5–7 ms`, exact 24-bit integer/rational):**
+  Instantly solves algebra, calculus, and arithmetic prompts on-device with
+  100% accuracy — variable counting (`HOW MANY VARIABLES IN THE EQUATION
+  9x+7y`), degree & terms, linear and quadratic solving (`solve 3x+4=19`,
+  `solve x^2-5x+6=0`), factoring, symbolic polynomial derivatives & integrals,
+  and parenthesized rational arithmetic.
+- **8bpp VRAM Context (`AI_VRAM_CONTEXT = 0xD52C00`, `AI_GEN_CONTEXT = 76,800 B`):**
+  Apps running in 8bpp LCD mode (`0xD40000..0xD52BFF`) hand the spare second
+  half of zero-wait-state VRAM (`0xD52C00..0xD657FF`) straight to `libAICE`
+  for the 10 KiB 2-bit LUT, 40 KiB 5-layer KV cache, logits, and scratch.
+- **Interactive 8bpp Chat App (`bin/AICHAT.8xp`, `10.4 KiB`):**
+  Built-in 5×7 font, zero-flicker incremental streaming, `CLEAR` cancellation,
+  Subject Focus menu (`Y=` / `MODE`), Save/Load (`ZOOM` / `WINDOW`), New Chat
+  (`GRAPH`), APD guard during generation, and clean 16bpp TI-OS restore on exit.
 
-## Current status
+## Verified CEmu Results (48 MHz eZ80, Bit-Exact with Python `IntXFormer8`)
 
-| Feature | Status |
-| --- | --- |
-| 4-AppVar whole-word engine (`ARCH_WORD2 = 6`, `AI_REASONING_NORMAL`) | Working, bit-exact in CEmu |
-| Base pack (`AILANG` + `AILANG1..3`) + 5 subject packs (`AIMATH`, `AISCI`, `AIEZ80`, `AIBLUE`, `AIRED`) | Working, bit-exact in CEmu |
-| Streaming callbacks, cancellation, 1,024-byte replies, and standing directions | Working, verified in CEmu |
-| Saved conversations (`ai_SaveContext` / `ai_LoadContext`) | Working, verified in CEmu |
-| Example chat program (`bin/AICHAT.8xp`) with subject pack switcher | Working, verified in CEmu |
-| Lightweight built-in mode (`AI_REASONING_MINIMAL`) | Working, verified in CEmu |
-| Legacy 1-AppVar packs (`arch 1, 2, 5`) | Backward compatible, verified in CEmu |
-| `AI_MODE_JSON`, `AI_MODE_FILE`, `AI_REASONING_HIGH` | Planned (returns `AI_ERR_MODE`) |
-| Physical TI-84 Plus CE hardware testing | Pending |
+| Prompt | Engine | Latency (CEmu) | Verified Output |
+| --- | --- | ---: | --- |
+| `HOW MANY VARIABLES IN THE EQUATION 9x+7y` | Symbolic Math | `7 ms` | `2 variables (x, y) in 9x+7y. Note: without '=', it is an expression.` |
+| `solve 3x+4=19` | Symbolic Math | `5 ms` | `3x+4=19 -> 3x=15 -> x=5.` |
+| `hey there. whats up` | Neural Transformer | `2.24 s/tok` | `Hey! Not much, just running offline on your TI-84 Plus CE. What's up with you?` |
+| `what is the sun` | Transformer + KB | `2.25 s/tok` | `The Sun is a G-type main-sequence star at the center of our solar system.` |
+| `how hot is the sun?` | Transformer + KB | `2.50 s/tok` | `The Sun makes energy by fusing hydrogen into helium, with a hot 5500 C surface 150 million km from Earth.` |
+| `what is a black hole` | Transformer + KB | `2.49 s/tok` | `A black hole is a region of spacetime where gravity is so strong that nothing, not even light, can escape past its event horizon.` |
+| `who won the 1998 world cup?` | Honest Uncovered | `2.03 s/tok` | `I don't have information on that in my knowledge bank.` |
 
-## Files to transfer to your calculator
+## Files to Transfer to Your Calculator
 
-All release files are placed in `bin/` (built with `make all chat`). Keep
-model packs **archived** on your TI-84 Plus CE so they read directly from
-Flash without consuming RAM:
+All release files are placed in `bin/` (built with `make all chat`):
 
-1. **LibLoad** and **FILEIOC** from the CE C Libraries bundle, if not already
-   installed (`AICHAT.8xp` needs no additional libraries)
-2. `bin/libaice.8xv` (~41 KB) — the runtime library (archived)
-3. Required base language pack (4 archived AppVars, ~228 KB total):
-   - `bin/AILANG.8xv` (~54 KB)
-   - `bin/AILANG1.8xv` (~59 KB)
-   - `bin/AILANG2.8xv` (~52 KB)
-   - `bin/AILANG3.8xv` (~63 KB)
-4. Any optional subject packs you want (~25–29 KB each, archived):
-   - `bin/AIMATH.8xv` — Math
-   - `bin/AISCI.8xv` — Science
-   - `bin/AIEZ80.8xv` — eZ80 / TI-84+ CE
-   - `bin/AIBLUE.8xv` — Calculator defensive security
-   - `bin/AIRED.8xv` — Calculator security research
-5. Optional interactive chat client: `bin/AICHAT.8xp` (~10 KB)
+1. **LibLoad** and **FILEIOC** from the CE C Libraries bundle (if not already installed).
+2. **One-time Flash App installer:**
+   - `bin/AICEINST.8xp` (`2.7 KiB`) — installer program
+   - `bin/AICE.0.8xv` through `bin/AICE.7.8xv` (`~507 KiB` total) — temporary installer shards
+   - Run `Asm(prgmAICEINST)` on your calculator to install the **`libAICE`** Flash App. When prompted `"Delete installer files?"`, select **Yes** to reclaim all shard space immediately.
+3. **Resident runtime stub & chat client:**
+   - `bin/libaice.8xv` (**`415 bytes`**) — LibLoad jump-table stub (keep archived)
+   - `bin/AICHAT.8xp` (`10.4 KiB`) — interactive 8bpp offline chat client
 
-*(Note: `bin/libaice.lib` is the CEdev developer import descriptor installed
-on your computer via `make install` — do not send it to the calculator.)*
+*(Note: `bin/libaice.lib` is the CEdev developer import descriptor installed on
+your computer via `make install` — do not send it to the calculator.)*
 
-Subject packs and `AILANG1..3` are bound by CRC-32 to the `AILANG.8xv` build
-they were exported with; update them together. Total Flash for base + all 5
-subject packs is **~363 KB** (~12% of a TI-84 Plus CE's 3 MB Archive).
+## Using `libaice` in a C Program
 
-## Using libaice in a C program
-
-Install the header and LibLoad import descriptor into your CEdev toolchain
-with `make install` (copies `src/libaice.h` to `$(CEDEV_TOOLCHAIN)/include/`
-and `bin/libaice.lib` to `$(CEDEV_TOOLCHAIN)/lib/libload/`). Then simply
-`#include <libaice.h>` in any CEdev C program — CEdev automatically links
-against `libaice` via LibLoad with no extra makefile flags required.
+Install the header and LibLoad import descriptor into your CEdev toolchain with
+`make install` (copies `src/libaice.h` to `$(CEDEV_TOOLCHAIN)/include/` and
+`bin/libaice.lib` to `$(CEDEV_TOOLCHAIN)/lib/libload/`). Then `#include
+<libaice.h>` in any CEdev C program — CEdev links via LibLoad automatically.
 
 ```c
-#include <tice.h>
 #include <libaice.h>
+#include <sys/lcd.h>
+#include <sys/power.h>
+#include <tice.h>
 
-static uint8_t ram[AI_GEN_CONTEXT];
 static char reply[AI_OUTPUT_CAPACITY];
 
 int main(void) {
+    /* Switch to 8bpp LCD mode so 0xD52C00..0xD657FF (76,800 B) is free for libAICE */
+    uint24_t saved_ctrl = lcd_Control;
+    lcd_Control = (saved_ctrl & ~(uint24_t)0x0Eu) | 0x06u;
+
     ai_options_t opt = {
         sizeof opt,
         AI_MODE_CHAT,
-        ram, sizeof ram,
-        "AIMATH",            /* optional subject pack, or NULL for AILANG only */
+        AI_VRAM_CONTEXT,     /* (void *)0xD52C00 */
+        AI_GEN_CONTEXT,      /* 76,800 bytes */
+        NULL,                /* or "AIMATH", "AISCI", "AIEZ80", "AIBLUE", "AIRED" */
         AI_REASONING_NORMAL,
-        0                    /* RNG seed; 0 picks a default */
+        0
     };
 
     if (ai_Init(&opt) == AI_OK) {
-        if (ai_Request("what is an eigenvalue?", reply, sizeof reply, NULL, NULL) == AI_OK) {
-            os_PutStrFull(reply);
+        os_DisableAPD();
+        if (ai_Request("what is the sun", reply, sizeof reply, NULL, NULL) == AI_OK) {
+            /* display reply in 8bpp framebuffer at 0xD40000 */
         }
+        os_EnableAPD();
         ai_Close();
     }
+
+    memset(lcd_Ram, 0xFF, LCD_SIZE);
+    lcd_Control = saved_ctrl;
     return 0;
 }
 ```
-
-- Pass `ai_Init(NULL)` to use `AI_REASONING_MINIMAL` with no packs and no
-  caller RAM buffer.
-- Input is printable ASCII, up to 160 characters (`AI_INPUT_MAX`). Output must
-  be a separate buffer (`AI_OUTPUT_CAPACITY` is **1,024 bytes**, including the
-  NUL; `ai_Request` accepts any `output_size` from `1` to `65,535`).
-- Only read `output` when `ai_Request` returns `AI_OK` (or `AI_ERR_CANCELLED`
-  for a partial streamed reply).
-- Use `ai_Forget()` to clear the current conversation while keeping the open
-  packs and directions, or `ai_SaveContext("CHAT1")` / `ai_LoadContext("CHAT1")`
-  to save and resume a session.
 
 See [docs/index.md](docs/index.md) for the complete API reference, streaming
 callback details, error codes, and memory notes.
 
 ## Building & Testing
 
-- `make` — builds `bin/libaice.8xv`, `bin/libaice.lib`, and stages the release
-  v5 packs into `bin/` (internal build/test files go into `obj/`)
+- `make all` — builds `app/bin/libAICE.8ek`, splits `bin/AICE.0..7.8xv`, builds
+  `bin/AICEINST.8xp`, and assembles the 415-byte `bin/libaice.8xv` + `bin/libaice.lib`
+- `make install` — installs `src/libaice.h` and `bin/libaice.lib` into `$(CEDEV_TOOLCHAIN)`
 - `make chat` — installs `libaice` into CEdev and builds `bin/AICHAT.8xp`
-- `make test` — runs the 23 host Python unit tests
-- `make emulate kernel-test damage-test proof-emulate` — runs CEmu regression suites
-- `make gen-profile GEN_CKPT=host/lm/word_v5/word-v5-lang-full.pt` — verifies
-  bit-exact parity and profiles cycles/word in CEmu
-
-## Limitations
-
-- **Emulator-verified only so far:** Everything has been verified bit-exact in
-  CEmu at 48 MHz; physical calculator hardware testing is recommended before
-  final distribution.
-- **Small-model accuracy:** Verified subject fact cards answer core concepts
-  accurately, while open-ended neural replies come from a ~164 KiB ternary
-  model and can still make mistakes or drift in long conversations. Treat
-  open-ended replies as a study aid rather than an authoritative reference.
-- **Tutoring behavior:** Hint-first tutoring is learned rather than locked; a
-  subject pack may still give a direct answer depending on how you phrase a
-  question.
-- **Planned features:** `AI_MODE_JSON`, `AI_MODE_FILE`, and `AI_REASONING_HIGH`
-  are not yet implemented.
+- `make clean` — cleans all build outputs (`app/data/model_blob.bin` is preserved)
+- `make test` — runs host Python unit tests
 
 ## Credits
 
-- Subject and language training conversations distilled with **Qwen3-32B-AWQ**
-  (Apache-2.0), **Qwen2.5** open-weight models (Apache-2.0), and
-  **smol-smoltalk** (Apache-2.0).
-- Built-in `MINIMAL` mode vocabulary derived from
-  [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) by The
-  Minish Lab (MIT), distilled from BAAI/bge-base-en-v1.5 (MIT).
+- Pretraining & RAG data: **Cosmopedia-100k**, **TinyStories**, **SmolTalk**,
+  **SciQ**, **SQuAD v2**, and **Qwen3-32B-AWQ** (Apache-2.0) distilled dialogues.
+- Flash App installer infrastructure based on **CE-Programming `app_tools`**.

@@ -137,11 +137,10 @@ def main():
         math_ans = math_tool.match_math(p)
         card = None if math_ans is not None else m.match_fact(p)
         text, out, h, state = m.reply(h, p, True, state, mem=mem, capacity=CAP)
-        if math_ans is None:
+        if math_ans is None and card is None:
             n_in = len(m.encode(p, True)) + 2
             steps += n_in + len(out) + 1
-            if card is None:
-                logits += min(len(out) + 1, m.max_reply)
+            logits += min(len(out) + 1, m.max_reply)
         prompts.append(c_string(p))
         replies.append(c_string(text))
         states.append("{" + ",".join(str(v) for v in h) + "}")

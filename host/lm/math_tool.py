@@ -539,8 +539,6 @@ def match_math(text):
     s = normalize(text, True)
     if not s:
         return None
-    if "tell me the answer" in s or "give me the answer" in s:
-        return None
 
     flags = 0
     if "variable" in s or "unknown" in s:

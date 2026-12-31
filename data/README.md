@@ -72,3 +72,31 @@ publishing.
   them carry the same attribution.
 - The old engine's word table comes from potion-base-8M (MIT); see the main
   README.
+
+
+## v5 / v8 Qwen3-32B-AWQ Distilled Corpus (`data/v5_qwen3/`)
+
+Generated on Google Colab A100 using `Qwen/Qwen3-32B-AWQ` (Apache-2.0) via
+`host/colab/distill_vllm.py` (`5.67M` generated tokens, hybrid thinking mode +
+self-verification pass):
+
+| File | Description |
+| --- | --- |
+| `v5_qwen3/subtopics.jsonl.xz` | 70 expanded subtopics (incl. college-level math) |
+| `v5_qwen3/messages.jsonl.xz` | 3,342 opening prompts across 6 subjects |
+| `v5_qwen3/dialogues.jsonl.xz` | 6,102 raw Qwen3-32B dialogues |
+| `v5_qwen3/verdicts.jsonl.xz` | 1,211 Qwen3 self-verification verdicts on `ez80` & `math` |
+| `v5_qwen3/verified_dialogues.jsonl.xz` | 6,020 verified dialogues (`98.7%` pass rate) |
+| `v5_qwen3/directed.jsonl.xz` | 1,444 directed dialogues across 60 instruction paraphrases |
+| `v5_qwen3/SHA256SUMS` | SHA-256 checksums for compressed & uncompressed files |
+
+### v8 Transformer (`xformer_v8_rag2.pt`) Public Datasets
+
+Streamed directly on Colab A100 via `host/colab/train_xformer.py` and
+`host/colab/train_xformer_rag2.py` (not redistributed here):
+
+- `HuggingFaceTB/cosmopedia-100k` (Apache-2.0) — educational textbooks & RAG passages
+- `roneneldan/TinyStories` (CDLA-Sharing-1.0) — clean English fluency
+- `HuggingFaceTB/smoltalk` (Apache-2.0) — refusal-free chat & Q&A
+- `allenai/sciq` (CC BY-NC 3.0) — grounded full-sentence science QA
+- `rajpurkar/squad_v2` (CC BY-SA 4.0) — unanswerable questions for honest-IDK grounding

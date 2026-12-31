@@ -458,6 +458,8 @@ class Model:
         self.ngram_keys, self.ngram_slots = unpack_ngram(self.ngram_blob, word_bits=self.ngram_bits) if self.ngram_blob else ([], [])
         self.facts_blob = ck.get("facts") if facts_blob is None else facts_blob
         self.facts = unpack_facts(self.facts_blob) if self.facts_blob else []
+        self.lang_facts_blob = ck.get("lang_facts")
+        self.lang_facts = unpack_facts(self.lang_facts_blob) if self.lang_facts_blob else []
 
     def _lookup_word(self, w):
         if not w or len(w) > 16:
@@ -635,21 +637,26 @@ class Model:
                     L[tok] += boost
 
     def match_fact(self, prompt_text):
-        """Match best SEC_FACTS (section 16) card for prompt_text, or None."""
-        if not self.facts:
+        """Match best SEC_FACTS (section 16) card: active pack first, then AILANG fallback."""
+        if not self.facts and not self.lang_facts:
             return None
         from tokenizer import normalize
         norm = normalize(prompt_text, True)
         p_hashes = set(extract_prompt_hashes(norm))
         if not p_hashes:
             return None
-        best_score, best_text = 0, None
-        for kws, text in self.facts:
-            score = sum(w for h, w in kws if h in p_hashes)
-            if score > best_score:
-                best_score = score
-                best_text = text
-        return best_text if best_score >= FACTS_MIN_SCORE else None
+        for bank in (self.facts, self.lang_facts):
+            if not bank:
+                continue
+            best_score, best_text = 0, None
+            for kws, text in bank:
+                score = sum(w for h, w in kws if h in p_hashes)
+                if score > best_score:
+                    best_score = score
+                    best_text = text
+            if best_score >= FACTS_MIN_SCORE:
+                return best_text
+        return None
 
     def _ng_ban(self, out, banned):
         """Arch 5 & 6: tokens that would repeat a 3-gram in `out` (excluding already-banned specials)."""
@@ -746,19 +753,22 @@ class Model:
         return self.step(END, self.step(BOT, h))
 
     def reply(self, h, prompt, raw_numbers, state, mem=None, temp_q=None, limit=None, capacity=1024):
-        """Check deterministic symbolic math router first; else feed <user> prompt <bot>,
-        emit verified SEC_FACTS card verbatim if matched, or sample until <end>.
+        """Check deterministic symbolic math router (<2 ms) and verified SEC_FACTS (<3 ms)
+        first; otherwise feed <user> prompt <bot> and sample until <end>.
         Returns text, tokens, h, rng state. mem is updated in place."""
         import math_tool
         math_ans = math_tool.match_math(prompt)
         if math_ans is not None:
             return math_ans[:max(0, capacity - 1)], [], h, state
+        card = self.match_fact(prompt)
+        if card is not None:
+            text = card[:max(0, capacity - 1)]
+            return capitalize(text), [], h, state
         if temp_q is None:
             temp_q = WORD_TEMP_Q if self.word_level else 93
         if limit is None:
             limit = self.max_reply
         mem = [] if mem is None else mem
-        card = self.match_fact(prompt)
         h = self.step(USER, h)
         prompt_toks = self.encode(prompt, raw_numbers)
         for t in prompt_toks:
@@ -767,15 +777,6 @@ class Model:
                 if not self.word_level or t >= len(SPECIAL):
                     self.remember(mem, t, h, copyable=True)
         h = self.step(BOT, h)
-        if card is not None:
-            text = card[:max(0, capacity - 1)]
-            out = self.encode(text, True) if text else []
-            for t in out:
-                h = self.step(t, h)
-                if self.v2 and (not self.word_level or t >= len(SPECIAL)):
-                    self.remember(mem, t, h, copyable=False)
-            h = self.step(END, h)
-            return capitalize(text), out, h, state
         prev2 = prompt_toks[-1] if prompt_toks else USER
         prev1 = BOT
         banned = {PAD, USER, BOT, NUM}
@@ -845,6 +846,9 @@ class Model:
                                   for m in (self.key, self.query, self.ctx))
             if self.ngram_blob:
                 secs[NGRAM] = self.ngram_blob
+            lf = self.lang_facts_blob if self.lang_facts_blob is not None else (self.facts_blob if not self.expert else None)
+            if lf:
+                secs[FACTS] = lf
         elif self.attend:
             secs[ATTN] = b"".join(pack_codes(m.trits).tobytes() + m.params()
                                   for m in (self.key, self.query, self.ctx, self.copy))

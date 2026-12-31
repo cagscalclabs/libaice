@@ -26,10 +26,11 @@ extern "C" {
 #define AI_CONTEXT_MAX 32768u
 #define AI_INPUT_MAX 160
 #define AI_OUTPUT_CAPACITY 1024
-/* Caller RAM for NORMAL: the generative engine's 26,624 bytes (2-stripe
- * 5-trit LUTs supporting both 1L H=192 and 2L H=220 whole-word packs,
- * up to 192 reply tokens) plus up to 511 for its 512-byte alignment. */
-#define AI_GEN_CONTEXT 27135u
+/* Caller RAM for libAICE v8 (ARCH_XFORMER = 8): 76,800 bytes — fits cleanly
+ * inside the spare second half of 8bpp VRAM at (void*)0xD52C00 (0xD52C00..0xD657FF),
+ * holding the 10 KiB 2-bit Lloyd-Max LUT, 40 KiB 5-layer KV cache, logits, and scratch. */
+#define AI_GEN_CONTEXT  76800u
+#define AI_VRAM_CONTEXT ((void *)0xD52C00u)
 
 #define AI_MODE_CHAT 0
 #define AI_MODE_JSON 1          /* not yet: AI_ERR_MODE */

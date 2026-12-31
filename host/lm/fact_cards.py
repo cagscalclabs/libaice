@@ -324,26 +324,30 @@ CARDS = [
         (("circle", 2), ("circumference", 3), ("radius", 2), ("diameter", 2), ("pi", 2)),
         "A circle of radius r has circumference C = 2*pi*r and area A = pi*r^2, where diameter d = 2r.",
     ),
-    # Hint-first tutoring cards (4 cards)
     Card(
-        "math", "math_hint_solve",
-        (("solve", 2), ("answer", 1), ("tell", 1), ("isolate", 1), ("equation", 1), ("homework", 2)),
-        "Try working it step by step: which variable are you trying to isolate, and what inverse operation undoes the constant?",
+        "math", "math_triangle_area",
+        (("triangle", 2), ("area", 1), ("base", 1), ("height", 1), ("heron", 3)),
+        "Triangle area is A = (1/2)*base*height. Sum of interior angles is 180 degrees (pi radians).",
     ),
     Card(
-        "math", "math_hint_check",
-        (("check", 1), ("correct", 1), ("confirm", 2), ("right", 1), ("wrong", 1), ("verify", 1)),
-        "You can check your answer yourself by plugging your value back into the original equation to see if both sides match.",
+        "math", "math_volume_sphere",
+        (("sphere", 3), ("cylinder", 2), ("cone", 2), ("volume", 2)),
+        "Sphere: V=(4/3)pi*r^3, A=4*pi*r^2. Cylinder: V=pi*r^2*h. Cone: V=(1/3)pi*r^2*h.",
     ),
     Card(
-        "math", "math_hint_choice",
-        (("choice", 1), ("option", 1), ("multiple", 1), ("pick", 1), ("quiz", 1), ("test", 1)),
-        "Compare each option against the key rule or definition first. Which choices can you rule out, and why?",
+        "math", "math_logarithms",
+        (("log", 2), ("logarithm", 3), ("ln", 2), ("natural", 1), ("base", 1)),
+        "y = log_b(x) means b^y = x. Rules: log(ab)=log a+log b, log(a/b)=log a-log b, log(a^k)=k*log a.",
     ),
     Card(
-        "math", "math_hint_stuck",
-        (("stuck", 1), ("confused", 1), ("lost", 1), ("problem", 1), ("hint", 2)),
-        "Start by listing what information is given, what you need to find, and one rule or formula that connects them.",
+        "math", "math_complex",
+        (("complex", 2), ("imag", 2), ("euler", 2), ("conjugate", 2)),
+        "Complex numbers have form a + bi where i^2 = -1. Conjugate is a - bi; modulus is sqrt(a^2 + b^2).",
+    ),
+    Card(
+        "math", "math_unit_circle",
+        (("unit", 1), ("circle", 1), ("radian", 2), ("radians", 2), ("degrees", 2)),
+        "Convert degrees to radians by multiplying by pi/180. On the unit circle, (x, y) = (cos theta, sin theta).",
     ),
 
     # ==================== College Math: Calculus, Linear Algebra, Prob (15 cards) ====================
@@ -647,6 +651,382 @@ CARDS = [
         "red", "red_triage",
         (("crash", 2), ("triage", 3), ("shrink", 2), ("minimize", 2), ("repro", 2)),
         "When a fuzzer hits a crash or reset in CEmu, inspect PC/SP/registers and shrink the input to the smallest reproducer.",
+    ),
+
+    # ==================== General / Core Chat & Knowledge (AILANG SEC_FACTS) ====================
+    # Everyday conversation & greetings
+    Card(
+        "core", "core_greet",
+        (("hello", 2), ("hey", 2), ("hi", 2), ("greetings", 2), ("howdy", 2), ("yo", 2), ("sup", 2)),
+        "Hey! I am libaice, running offline on your TI-84 Plus CE. Ask me math, science, eZ80, or general questions.",
+    ),
+    Card(
+        "core", "core_howareyou",
+        (("how", 1), ("are", 1), ("you", 1), ("day", 2), ("doing", 2), ("weekend", 2), ("going", 1)),
+        "Doing great at 48 MHz! What would you like to chat about or solve today?",
+    ),
+    Card(
+        "core", "core_who",
+        (("who", 2), ("what", 1), ("you", 1), ("libaice", 3), ("yourself", 2), ("name", 2)),
+        "I am libaice, an offline AI library written in eZ80 assembly for the TI-84 Plus CE. No internet required.",
+    ),
+    Card(
+        "core", "core_capabilities",
+        (("help", 2), ("can", 1), ("you", 1), ("do", 1), ("features", 2), ("commands", 2)),
+        "I solve algebra/calculus/arithmetic instantly, answer science & eZ80 questions, and chat. Press Y= for subject packs.",
+    ),
+    Card(
+        "core", "core_thanks",
+        (("thanks", 2), ("thank", 2), ("thx", 2), ("appreciate", 2)),
+        "You're welcome! Let me know if you have another question.",
+    ),
+    Card(
+        "core", "core_bye",
+        (("bye", 2), ("goodbye", 2), ("cya", 2), ("later", 2), ("gn", 2)),
+        "See you later! Press CLEAR on an empty line whenever you want to exit.",
+    ),
+    Card(
+        "core", "core_joke",
+        (("joke", 3), ("funny", 2), ("laugh", 2), ("humor", 2)),
+        "Why was 6 afraid of 7? Because 7, 8, 9! (And on an eZ80, 255 + 1 wraps back to 0.)",
+    ),
+    Card(
+        "core", "core_stressed",
+        (("stressed", 2), ("tired", 2), ("overwhelmed", 2), ("anxious", 2), ("exam", 1), ("school", 1)),
+        "Take a quick breath and break the work into one small step at a time. Want to review a specific topic?",
+    ),
+    Card(
+        "core", "core_bored",
+        (("bored", 2), ("boring", 2), ("nothing", 1), ("fun", 2)),
+        "Try asking me to factor a quadratic, compute a derivative, explain a black hole, or tell a joke!",
+    ),
+    Card(
+        "core", "core_good_morning",
+        (("morning", 2), ("afternoon", 2), ("evening", 2), ("night", 2), ("good", 1)),
+        "Good to see you! Ready to help with questions, math, or studying whenever you are.",
+    ),
+    # Astronomy & Space
+    Card(
+        "core", "core_sun",
+        (("sun", 2), ("sunlight", 2), ("star", 1), ("solar", 1)),
+        "The Sun is a G-type main-sequence star at the center of our solar system, powered by fusing hydrogen into helium.",
+    ),
+    Card(
+        "core", "core_moon",
+        (("moon", 2), ("lunar", 2), ("tidal", 2), ("orbit", 1)),
+        "The Moon is Earth's only natural satellite (~384,400 km away). Its gravity is the main driver of ocean tides.",
+    ),
+    Card(
+        "core", "core_earth",
+        (("earth", 2), ("planet", 1), ("world", 1), ("globe", 2)),
+        "Earth is the third planet from the Sun, ~12,742 km wide, with liquid water, an oxygen-rich atmosphere, and 1 moon.",
+    ),
+    Card(
+        "core", "core_planets",
+        (("planets", 3), ("solar", 1), ("system", 1), ("mercury", 2), ("mars", 2), ("jupiter", 2), ("saturn", 2)),
+        "The 8 planets from the Sun: Mercury, Venus, Earth, Mars (rocky), Jupiter, Saturn (gas giants), Uranus, Neptune (ice).",
+    ),
+    Card(
+        "core", "core_mars",
+        (("mars", 3), ("red", 1), ("planet", 1), ("rover", 2)),
+        "Mars is the fourth planet from the Sun. Iron oxide dust gives it a red color; it has two tiny moons, Phobos and Deimos.",
+    ),
+    Card(
+        "core", "core_jupiter",
+        (("jupiter", 3), ("largest", 1), ("giant", 1), ("spot", 1)),
+        "Jupiter is the largest planet in the solar system, a gas giant mostly of hydrogen and helium with the Great Red Spot.",
+    ),
+    Card(
+        "core", "core_saturn",
+        (("saturn", 3), ("rings", 2)),
+        "Saturn is the sixth planet from the Sun, famous for its bright ring system made of ice and rock particles.",
+    ),
+    Card(
+        "core", "core_black_hole",
+        (("black", 1), ("hole", 2), ("holes", 2), ("singularity", 3), ("horizon", 2)),
+        "A black hole is a region where gravity is so strong that nothing, not even light, can escape past its event horizon.",
+    ),
+    Card(
+        "core", "core_galaxy",
+        (("galaxy", 3), ("milky", 2), ("way", 1), ("andromeda", 3)),
+        "A galaxy is a vast system of billions of stars, gas, and dark matter bound by gravity. Ours is the Milky Way.",
+    ),
+    Card(
+        "core", "core_light_speed",
+        (("speed", 1), ("light", 2), ("lightyear", 3), ("photon", 2), ("vacuum", 1)),
+        "Light travels at 299,792,458 m/s (~3e8 m/s) in vacuum. A light-year is the distance light covers in 1 yr (~9.46e12 km).",
+    ),
+    Card(
+        "core", "core_gravity",
+        (("gravity", 3), ("gravitational", 3), ("fall", 1), ("weight", 1)),
+        "Gravity attracts all masses: F = G*m1*m2/r^2. Near Earth's surface, objects accelerate downward at g = 9.81 m/s^2.",
+    ),
+    Card(
+        "core", "core_eclipse",
+        (("eclipse", 3), ("solar", 1), ("lunar", 1), ("shadow", 1)),
+        "A solar eclipse occurs when the Moon blocks the Sun; a lunar eclipse occurs when Earth casts its shadow on the Moon.",
+    ),
+    Card(
+        "core", "core_seasons",
+        (("seasons", 3), ("winter", 2), ("summer", 2), ("tilt", 2), ("axis", 1)),
+        "Earth's 23.5-degree axial tilt causes seasons by changing sunlight angle and day length as Earth orbits the Sun.",
+    ),
+    Card(
+        "core", "core_big_bang",
+        (("big", 1), ("bang", 2), ("universe", 2), ("cosmos", 2)),
+        "The Big Bang theory describes the universe expanding from a hot, dense state about 13.8 billion years ago.",
+    ),
+    # Earth, Weather & Nature
+    Card(
+        "core", "core_sky_blue",
+        (("sky", 2), ("blue", 2), ("sunset", 2), ("rayleigh", 3)),
+        "Rayleigh scattering makes the sky blue: air molecules scatter shorter blue wavelengths of sunlight much more than red.",
+    ),
+    Card(
+        "core", "core_water",
+        (("water", 2), ("h2o", 3), ("boil", 2), ("freeze", 2), ("boiling", 2)),
+        "Water (H2O) freezes at 0 C (32 F) and boils at 100 C (212 F) at 1 atm. Ice floats because solid water is less dense.",
+    ),
+    Card(
+        "core", "core_ice_float",
+        (("ice", 2), ("float", 2), ("floats", 2), ("density", 1)),
+        "Ice floats because hydrogen bonds lock water into an open hexagonal crystal that is less dense than liquid water.",
+    ),
+    Card(
+        "core", "core_sinkhole",
+        (("sinkhole", 3), ("sinkholes", 3), ("karst", 3), ("limestone", 2)),
+        "A sinkhole forms when acidic groundwater dissolves underground rock (like limestone) until the surface roof collapses.",
+    ),
+    Card(
+        "core", "core_volcano",
+        (("volcano", 3), ("volcanoes", 3), ("lava", 2), ("magma", 3), ("eruption", 2)),
+        "Volcanoes erupt when pressurized magma rises through Earth's crust. Viscous gas-rich magma explodes; runny magma flows.",
+    ),
+    Card(
+        "core", "core_earthquake",
+        (("earthquake", 3), ("earthquakes", 3), ("seismic", 3), ("tectonic", 2), ("plates", 1)),
+        "Earthquakes happen when tectonic plates suddenly slip along a fault, releasing stored elastic energy as seismic waves.",
+    ),
+    Card(
+        "core", "core_weather",
+        (("rain", 2), ("cloud", 2), ("clouds", 2), ("evaporation", 2), ("condensation", 2)),
+        "Water evaporates, rises, cools, and condenses on tiny dust particles to form clouds; droplets fall as rain when heavy.",
+    ),
+    Card(
+        "core", "core_lightning",
+        (("lightning", 3), ("thunder", 3), ("storm", 1)),
+        "Lightning is a massive static discharge between charged storm clouds and ground. Thunder is the rapid air shockwave.",
+    ),
+    Card(
+        "core", "core_rainbow",
+        (("rainbow", 3), ("prism", 2), ("spectrum", 2)),
+        "Rainbows form when sunlight refracts and reflects inside raindrops, dispersing into colors red to violet (ROYGBIV).",
+    ),
+    Card(
+        "core", "core_wind",
+        (("wind", 2), ("breeze", 2), ("hurricane", 3), ("tornado", 3)),
+        "Wind is air moving from high to low pressure, driven by uneven solar heating and deflected by Earth's rotation.",
+    ),
+    Card(
+        "core", "core_atmosphere",
+        (("atmosphere", 3), ("air", 2), ("nitrogen", 2), ("oxygen", 2), ("ozone", 3)),
+        "Earth's atmosphere is ~78% nitrogen, 21% oxygen, and 1% argon/CO2. The ozone layer absorbs harmful UV radiation.",
+    ),
+    Card(
+        "core", "core_greenhouse",
+        (("greenhouse", 3), ("climate", 2), ("warming", 2), ("co2", 2)),
+        "Greenhouse gases (CO2, methane, water vapor) let sunlight in but trap outgoing infrared heat, warming Earth's surface.",
+    ),
+    # Core Science & Biology
+    Card(
+        "core", "core_atom",
+        (("atom", 3), ("atoms", 3), ("proton", 2), ("neutron", 2), ("electron", 2)),
+        "An atom has a dense nucleus of positive protons and neutral neutrons, surrounded by negatively charged electrons.",
+    ),
+    Card(
+        "core", "core_dna",
+        (("dna", 3), ("rna", 2), ("gene", 2), ("genes", 2), ("genetics", 3)),
+        "DNA is a double-helix molecule encoding genetic instructions using four bases: A pairs with T, and C pairs with G.",
+    ),
+    Card(
+        "core", "core_photosynthesis",
+        (("photosynthesis", 3), ("chlorophyll", 3), ("plants", 2), ("green", 1)),
+        "Photosynthesis converts sunlight, water, and CO2 into glucose and O2: 6CO2 + 6H2O -> C6H12O6 + 6O2.",
+    ),
+    Card(
+        "core", "core_cell",
+        (("cell", 2), ("cells", 2), ("mitochondria", 3), ("nucleus", 2)),
+        "Cells are the basic units of life. Eukaryotic cells have a nucleus (DNA) and mitochondria (ATP energy production).",
+    ),
+    Card(
+        "core", "core_electricity",
+        (("electricity", 3), ("voltage", 2), ("current", 2), ("resistance", 2), ("ohm", 3)),
+        "Electricity is flowing charge. Ohm's Law links voltage, current, and resistance: V = I * R; Power P = V * I.",
+    ),
+    Card(
+        "core", "core_magnet",
+        (("magnet", 3), ("magnetic", 3), ("magnetism", 3), ("poles", 1)),
+        "Magnets have north and south poles: opposites attract, likes repel. Moving electric charges create magnetic fields.",
+    ),
+    Card(
+        "core", "core_sound",
+        (("sound", 2), ("decibel", 3), ("echo", 2), ("frequency", 1), ("pitch", 2)),
+        "Sound is a longitudinal pressure wave (~343 m/s in air, none in vacuum). Higher frequency produces higher pitch.",
+    ),
+    Card(
+        "core", "core_energy",
+        (("energy", 2), ("kinetic", 2), ("potential", 2), ("conservation", 2), ("joule", 2)),
+        "Energy cannot be created or destroyed, only transformed. Kinetic KE = (1/2)mv^2; gravitational potential PE = mgh.",
+    ),
+    Card(
+        "core", "core_relativity",
+        (("relativity", 3), ("einstein", 3), ("mc2", 3)),
+        "Einstein's relativity links mass and energy (E = mc^2) and shows time slows near light speed or strong gravity.",
+    ),
+    Card(
+        "core", "core_fire",
+        (("fire", 2), ("flame", 2), ("combustion", 3), ("burn", 2)),
+        "Fire is rapid exothermic oxidation (combustion) requiring three things: fuel, oxygen, and heat (the fire triangle).",
+    ),
+    # Computing, Tech & TI-84 Plus CE
+    Card(
+        "core", "core_ti84",
+        (("ti84", 3), ("calculator", 2), ("ce", 1), ("specs", 2), ("hardware", 2)),
+        "TI-84 Plus CE: 48 MHz eZ80 CPU, 256 KB SRAM (~154 KB user RAM), 4 MB Flash (~3 MB archive), 320x240 16-bit color LCD.",
+    ),
+    Card(
+        "core", "core_cpu",
+        (("cpu", 3), ("processor", 3), ("clock", 1), ("mhz", 2), ("ghz", 2)),
+        "A CPU fetches, decodes, and executes instructions from memory. Clock speed (MHz/GHz) is how many cycles run per second.",
+    ),
+    Card(
+        "core", "core_ram_flash",
+        (("ram", 2), ("flash", 2), ("memory", 2), ("storage", 2), ("archive", 2)),
+        "RAM is fast volatile working memory (lost without power). Flash/archive is non-volatile storage kept when turned off.",
+    ),
+    Card(
+        "core", "core_binary",
+        (("binary", 3), ("bits", 2), ("byte", 2), ("hex", 2), ("bytes", 2)),
+        "Computers store data in binary (base 2: 0 and 1). 1 byte = 8 bits (0..255). Hex (base 16: 0-9, A-F) packs 4 bits/digit.",
+    ),
+    Card(
+        "core", "core_ai",
+        (("ai", 2), ("neural", 2), ("llm", 3), ("machine", 1), ("learning", 1)),
+        "Neural nets learn patterns by tuning weights. libaice combines ternary weights, Flash facts, and symbolic math.",
+    ),
+    Card(
+        "core", "core_internet",
+        (("internet", 3), ("wifi", 3), ("http", 3), ("tcp", 3), ("ip", 2)),
+        "The Internet routes data packets between networks using IP addresses and protocols like TCP, HTTP, and DNS.",
+    ),
+    Card(
+        "core", "core_algorithm",
+        (("algorithm", 3), ("algorithms", 3), ("complexity", 2), ("sorting", 2)),
+        "An algorithm is a finite step-by-step procedure to solve a problem. Efficiency is measured in Big-O time and memory.",
+    ),
+    # Core Math & Reference
+    Card(
+        "core", "core_pi",
+        (("pi", 2), ("314", 3), ("circle", 1)),
+        "Pi (~3.14159265) is the irrational ratio of any circle's circumference to its diameter: C = pi*d, A = pi*r^2.",
+    ),
+    Card(
+        "core", "core_pythagoras",
+        (("pythagorean", 3), ("pythagoras", 3), ("hypotenuse", 3), ("right", 1), ("triangle", 1)),
+        "Pythagorean theorem for a right triangle with legs a, b and hypotenuse c: a^2 + b^2 = c^2.",
+    ),
+    Card(
+        "core", "core_quadratic",
+        (("quadratic", 3), ("formula", 2), ("parabola", 2)),
+        "Quadratic formula for ax^2 + bx + c = 0: x = (-b +/- sqrt(b^2 - 4ac)) / (2a). Tip: type 'solve x^2-5x+6=0'!",
+    ),
+    Card(
+        "core", "core_prime",
+        (("prime", 3), ("primes", 3), ("composite", 2)),
+        "A prime number is an integer > 1 divisible only by 1 and itself: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29...",
+    ),
+    Card(
+        "core", "core_fibonacci",
+        (("fibonacci", 3), ("golden", 2), ("phi", 2)),
+        "Fibonacci adds the two prior terms: 0, 1, 1, 2, 3, 5, 8, 13, 21... Ratios approach the golden ratio phi ~ 1.618.",
+    ),
+    Card(
+        "core", "core_temp_conv",
+        (("celsius", 3), ("fahrenheit", 3), ("kelvin", 3), ("temperature", 2)),
+        "Temperature conversions: F = (9/5)*C + 32, C = (5/9)*(F - 32), K = C + 273.15.",
+    ),
+    Card(
+        "core", "core_metric",
+        (("metric", 3), ("kilometer", 2), ("kilogram", 2), ("meter", 2), ("mile", 2)),
+        "Metric prefixes: kilo=10^3, centi=10^-2, milli=10^-3, micro=10^-6. 1 inch = 2.54 cm, 1 mile ~ 1.609 km, 1 kg ~ 2.205 lb.",
+    ),
+    # World Geography & History Basics
+    Card(
+        "core", "core_continents",
+        (("continents", 3), ("continent", 3), ("oceans", 2), ("ocean", 2)),
+        "7 continents: Asia, Africa, North America, South America, Antarctica, Europe, Australia. 5 oceans: Pacific is largest.",
+    ),
+    Card(
+        "core", "core_everest",
+        (("everest", 3), ("tallest", 2), ("highest", 2), ("mountain", 2)),
+        "Mount Everest in the Himalayas is Earth's highest mountain above sea level at 8,849 meters (29,032 feet).",
+    ),
+    Card(
+        "core", "core_rivers",
+        (("nile", 3), ("amazon", 3), ("longest", 2), ("river", 2)),
+        "The Nile (~6,650 km) and Amazon (~6,400 km) are Earth's longest rivers; the Amazon carries the most water by volume.",
+    ),
+    Card(
+        "core", "core_ww2",
+        (("ww2", 3), ("wwii", 3), ("world", 1), ("war", 2)),
+        "World War I ran 1914-1918; World War II ran 1939-1945, ending after Allied victory in Europe and the Pacific.",
+    ),
+    Card(
+        "core", "core_constitution",
+        (("constitution", 3), ("amendments", 2), ("rights", 1), ("1776", 3), ("independence", 2)),
+        "US Declaration of Independence: July 4, 1776. US Constitution: written in 1787 (Bill of Rights ratified 1791).",
+    ),
+
+    # ==================== Extra Science Cards (Astronomy & Everyday Physics) ====================
+    Card(
+        "science", "sci_sun",
+        (("sun", 2), ("star", 2), ("fusion", 2), ("solar", 1)),
+        "The Sun is a G-type main-sequence star powered by nuclear fusion converting ~600M tons of hydrogen to helium per second.",
+    ),
+    Card(
+        "science", "sci_black_hole",
+        (("black", 1), ("hole", 2), ("holes", 2), ("horizon", 2), ("singularity", 3)),
+        "A black hole forms when a massive star collapses so escape velocity exceeds light speed c at the event horizon.",
+    ),
+    Card(
+        "science", "sci_light_speed",
+        (("speed", 1), ("light", 2), ("photon", 2), ("wavelength", 2)),
+        "Light speed in vacuum is c = 2.998e8 m/s. Wave equation: c = lambda * f; photon energy E = h * f.",
+    ),
+    Card(
+        "science", "sci_tides",
+        (("moon", 2), ("tidal", 3), ("tide", 3), ("gravity", 1)),
+        "Ocean tides are caused mainly by the Moon's gravitational gradient across Earth (with a smaller pull from the Sun).",
+    ),
+    Card(
+        "science", "sci_seasons",
+        (("seasons", 3), ("tilt", 2), ("equinox", 3), ("solstice", 3)),
+        "Earth's 23.5-deg axial tilt changes solar elevation and day length over its orbit, creating summer and winter seasons.",
+    ),
+    Card(
+        "science", "sci_sky_blue",
+        (("sky", 2), ("blue", 2), ("rayleigh", 3), ("scatter", 2)),
+        "Rayleigh scattering scales as 1/wavelength^4, so short blue wavelengths scatter across the sky far more than red.",
+    ),
+    Card(
+        "science", "sci_doppler",
+        (("doppler", 3), ("pitch", 2), ("decibel", 3), ("wavelength", 1)),
+        "The Doppler effect shifts observed wave frequency/pitch higher when approaching and lower when moving away.",
+    ),
+    Card(
+        "science", "sci_electricity",
+        (("voltage", 2), ("current", 2), ("resistance", 2), ("ohm", 3), ("circuit", 2)),
+        "Ohm's Law: V = I * R. Electrical power: P = V * I = I^2 * R. Series adds R; parallel adds 1/R.",
     ),
 ]
 

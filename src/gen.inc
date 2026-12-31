@@ -361,15 +361,52 @@ ai_GenReply:
     or a,a
     jp nz,gen_reply_done
     ; Optional SEC_FACTS (section 16): match normalized prompt against verified
-    ; cards (read-only on T_TXT; emits verbatim after <bot> if score >= 2).
+    ; cards (subject pack first, then AILANG general cards). Returns in <3 ms!
     xor a,a
     ld (gf_best),a
     ld a,(gen_fonly)
     or a,a
     jr nz,.no_fact
-    ld hl,(gen_sec+3*SEC_FACTS)
+    call gen_fact_match
+    ld a,(gf_best)
+    cp a,FACTS_MINSCORE
+    jr c,.no_fact
+    ld hl,(ix+12)
+    dec hl                      ; HL = capacity - 1
+    ld de,0
+    ld a,(gf_blen)
+    ld e,a                      ; DE = card text_len (1..120)
+    or a,a
+    sbc hl,de
+    jr c,.fcap_fast
+    ex de,hl
+    jr .flen_fast
+.fcap_fast:
+    add hl,de
+.flen_fast:
+    ld (gen_tlen),hl
     call nonzero
-    call nz,gen_fact_match
+    jr z,.fterm_fast
+    push hl
+    pop bc
+    ld de,(ix+9)
+    ld hl,(gf_bptr)
+    ldir
+.fterm_fast:
+    ld hl,(ix+9)
+    ld de,(gen_tlen)
+    add hl,de
+    ld (hl),0
+    ld hl,(ix+9)
+    call gen_caps
+    ld hl,0
+    ld (api_prog+PG_INTOT),hl
+    ld (api_rep),hl
+    ld iy,(ix-3)
+    call gen_close
+    call api_last
+    xor a,a
+    jp gen_reply_done
 .no_fact:
     prof_in
     call gen_encode
@@ -4114,12 +4151,18 @@ gen_ngram:
     ret
 
 ; Optional SEC_FACTS (section 16): match normalized prompt in T_TXT against
-; Flash fact/hint cards using DJB2-16 word hashes (stored in dead T_GI, 64 B).
+; Flash fact cards using DJB2-16 word hashes (stored in dead T_GI, 64 B).
+; Checks subject pack's SEC_FACTS first (if open), then falls back to AILANG's SEC_FACTS.
 ; Sets gf_best, gf_bptr, gf_blen without modifying T_TXT, T_H, or T_MEM.
 gen_fact_match:
+    ; Quick exit if neither subject nor language pack has SEC_FACTS.
     ld hl,(gen_fcnt)
     call nonzero
+    jr nz,.has_any
+    ld hl,(gen_lfcnt)
+    call nonzero
     ret z
+.has_any:
     ; Step 1: extract up to 32 unique DJB2-16 hashes of [a-z0-9]{2,} from T_TXT -> T_GI.
     xor a,a
     ld (gf_nh),a
@@ -4224,14 +4267,36 @@ gen_fact_match:
     ret z
     xor a,a
     ld (gf_best),a
+    ; Try active SEC_FACTS (subject pack if open, else AILANG).
+    ld hl,(gen_fcnt)
+    call nonzero
+    jr z,.try_lang
     ld hl,(gen_sec+3*SEC_FACTS)
+    ld de,(gen_fcnt)
+    call .scan_bank
+    ld a,(gf_best)
+    cp a,FACTS_MINSCORE
+    ret nc
+.try_lang:
+    ; Fallback to AILANG's general SEC_FACTS if present and distinct.
+    ld hl,(gen_lfcnt)
+    call nonzero
+    ret z
+    ld hl,(gen_lfacts)
+    ld de,(gen_sec+3*SEC_FACTS)
+    or a,a
+    sbc hl,de
+    ret z
+    ld hl,(gen_lfacts)
+    ld de,(gen_lfcnt)
+.scan_bank:
+    ld (gf_bank),hl
     inc hl
     inc hl
     inc hl
     inc hl
     ld (gf_dir),hl
-    ld hl,(gen_fcnt)
-    ld (gf_rem),hl
+    ld (gf_rem),de
 .card:
     ld hl,(gf_rem)
     call nonzero
@@ -4252,7 +4317,7 @@ gen_fact_match:
     inc hl
     inc hl                      ; skip flags
     ld (gf_dir),hl
-    ld hl,(gen_sec+3*SEC_FACTS)
+    ld hl,(gf_bank)
     add hl,de
     ld (gf_cptr),hl
     xor a,a
@@ -5969,6 +6034,20 @@ gen_open:
     ld de,gen_lcrc
     ld bc,4
     ldir
+    ; Save AILANG's optional SEC_FACTS before opening any subject pack.
+    ld hl,0
+    ld (gen_lfacts),hl
+    ld (gen_lfcnt),hl
+    ld hl,(gen_sec+3*SEC_FACTS)
+    call nonzero
+    jr z,.no_lf
+    ld (gen_lfacts),hl
+    ld de,0
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    ld (gen_lfcnt),de
+.no_lf:
     ld a,(api_pack)
     or a,a
     jr z,gen_opt_counts
@@ -6374,11 +6453,9 @@ gen_parse:
     ld a,(gen_pm)
     or a,a
     jr nz,.xallow
-    ; AILANG: reject subject-only sections (SEC_XPERT, SEC_FACTS).
+    ; AILANG: reject subject-only section (SEC_XPERT); SEC_FACTS is allowed!
     ld a,c
     cp a,SEC_XPERT
-    jp z,gen_bad
-    cp a,SEC_FACTS
     jp z,gen_bad
     jr .sec_part
 .xallow:
@@ -7723,6 +7800,9 @@ gv_groups: db 0
 gen_xseen: db 0
 gen_ngcnt: dl 0
 gen_fcnt: dl 0
+gen_lfacts: dl 0
+gen_lfcnt: dl 0
+gf_bank: dl 0
 gen_prev2: dl 0
 gen_prev1: dl 0
 gn_key: dl 0

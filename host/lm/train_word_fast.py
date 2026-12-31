@@ -33,7 +33,7 @@ WORD_TOK_RE = re.compile(r"[a-z0-9]+(?:'[a-z]+)?|[.,?!:;()\-+=*/]")
 
 SUBJECT_SPECS = [
     ("math", 2, "AIMATH", "Math",
-     "Give a hint first. Guide the student step by step without giving away the final answer."),
+     "Answer math questions directly, accurately, and concisely."),
     ("science", 3, "AISCI", "Science",
      "Explain science concepts clearly and concisely using accurate physical and biological principles."),
     ("ez80", 4, "AIEZ80", "eZ80 / TI-84+ CE",
@@ -43,6 +43,22 @@ SUBJECT_SPECS = [
     ("red", 6, "AIRED", "CE Red Team",
      "Give authorized TI-84+ CE security testing guidance: fuzz in CEmu, respect scope, and disclose responsibly."),
 ]
+
+REFUSAL_PHRASES = (
+    "can't give", "cannot give", "won't give", "cannot pick", "can't pick",
+    "can't just give", "without giving", "give away the", "not give the answer",
+    "cannot provide the answer", "tell me when you are ready", "key point:",
+    "try working it step by step", "i can't answer", "i cannot answer",
+)
+
+
+def is_clean_turns(turns):
+    for i, t in enumerate(turns):
+        if i % 2 == 1:
+            low = t.lower()
+            if any(p in low for p in REFUSAL_PHRASES):
+                return False
+    return True
 
 
 def build_vocab():
@@ -95,10 +111,11 @@ def load_jsonl_turns(path, subject=None):
             continue
         val = d.get("value", [])
         if is_dir and len(val) >= 3 and isinstance(val[0], str):
-            out.append((val[0], val[1:]))
+            if is_clean_turns(val[1:]):
+                out.append((val[0], val[1:]))
         else:
             turns = [t for t in val if isinstance(t, str)]
-            if len(turns) >= 2:
+            if len(turns) >= 2 and is_clean_turns(turns):
                 out.append((None, turns))
     return out
 
@@ -272,7 +289,7 @@ def train_phase(model, train_seqs, val_seqs, steps, lr_max, lr_min, quant, exact
             print(f"  [{label}] step {step:4d}/{steps}: train {loss.item():.3f}, val {vl:.3f}, lr {lr:.2e} ({time.time()-t0:.0f}s)", flush=True)
 
 
-def save_ckpt(model, vocab, path, expert=0, ngram=None, facts=None):
+def save_ckpt(model, vocab, path, expert=0, ngram=None, facts=None, lang_facts=None):
     ck = {
         "state": {k: v.detach().cpu() for k, v in model.state_dict().items()},
         "vocab": vocab,
@@ -286,6 +303,8 @@ def save_ckpt(model, vocab, path, expert=0, ngram=None, facts=None):
         ck["ngram"] = ngram
     if facts is not None:
         ck["facts"] = facts
+    if lang_facts is not None:
+        ck["lang_facts"] = lang_facts
     torch.save(ck, path)
 
 
@@ -325,14 +344,14 @@ def main():
     base_items = load_jsonl_turns(base_path)
     dist_items = load_jsonl_turns(dist_path)
 
-    # Upsample high-quality Qwen3 + RAG dialogues 2x so the fast 1-layer model stays sharp.
-    all_items = qwen_items * 2 + dir_items * 2 + rag_items * 2 + dist_items + base_items
+    # Balanced, 100% refusal-free base corpus (no tutoring-refusal upsampling!).
+    all_items = base_items + qwen_items + dir_items + rag_items + dist_items
     rng = random.Random(7)
     rng.shuffle(all_items)
     val_items = all_items[:400]
     train_items = all_items[400:]
 
-    print(f"Encoding {len(train_items)} train / {len(val_items)} val dialogues (V={V}, E={E}, H={H}, L=1)...", flush=True)
+    print(f"Encoding {len(train_items)} clean refusal-free train / {len(val_items)} val dialogues (V={V}, E={E}, H={H}, L=1)...", flush=True)
     train_seqs = encode_dialogues(train_items, encode_fn)
     val_seqs = encode_dialogues(val_items, encode_fn)
 
@@ -350,14 +369,18 @@ def main():
     base_pt = OUT_DIR / "word-v6-lang.pt"
     save_ckpt(model, vocab, base_pt)
 
-    # Build base 11-bit SEC_NGRAM and export 2-AppVar AILANG + AILANG1.
+    # Build clean base 11-bit SEC_NGRAM (1024) + general SEC_FACTS (core cards) and export 2-AppVar AILANG + AILANG1.
+    n_cards, n_kw = fact_cards.verify()
+    core_cards = [(c.keywords, c.text) for c in fact_cards.CARDS if c.subject == "core"]
+    core_facts_blob = intref.pack_facts(core_cards)
+
     lang_im = intref.Model(torch.load(base_pt, map_location="cpu", weights_only=False))
-    base_turns = [t for _, t in (qwen_items + dir_items + rag_items + base_items[:4000])]
-    base_ng = lang_im.build_ngram(base_turns, max_entries=2048)
+    base_turns = [t for _, t in (base_items[:5000] + qwen_items + rag_items)]
+    base_ng = lang_im.build_ngram(base_turns, max_entries=1024)
     base_ng_cnt = struct.unpack_from("<H", base_ng, 0)[0]
 
     base_full_pt = OUT_DIR / "word-v6-lang-full.pt"
-    save_ckpt(model, vocab, base_full_pt, ngram=base_ng)
+    save_ckpt(model, vocab, base_full_pt, ngram=base_ng, lang_facts=core_facts_blob)
 
     lang_im_full = intref.Model(torch.load(base_full_pt, map_location="cpu", weights_only=False))
     parts = lang_im_full.pack_parts("AILANG", title="Language v6", version=6)
@@ -366,7 +389,7 @@ def main():
     for pname, pbytes in parts.items():
         assert len(pbytes) <= 65500, f"{pname} too big: {len(pbytes)}"
         xv = to_8xv(pname, pbytes, PACK_DIR)
-        extra = f" [ngram={base_ng_cnt} ({len(base_ng)} B), crc={lang_crc:#010x}]" if pname == "AILANG" else ""
+        extra = f" [ngram={base_ng_cnt} ({len(base_ng)} B), facts={len(core_cards)} ({len(core_facts_blob)} B), crc={lang_crc:#010x}]" if pname == "AILANG" else ""
         print(f"{pname:8s}: {len(pbytes):5d} B raw -> {xv.name} ({xv.stat().st_size} B){extra}", flush=True)
 
     # Remove stale AILANG2/AILANG3 from bin/ if present (ARCH_WORD1 uses only 2 AppVars!).
@@ -376,7 +399,6 @@ def main():
             p.unlink()
 
     # Train & export all 5 U=64 subject experts.
-    n_cards, n_kw = fact_cards.verify()
     print(f"\nTraining 5 U=64 subject experts (fact_cards: {n_cards} cards, {n_kw} kw)...", flush=True)
     base_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
 
@@ -414,11 +436,11 @@ def main():
             + load_jsonl_turns(v5_dir, subject=subj)
         )]
         im = intref.Model(torch.load(exp_pt, map_location="cpu", weights_only=False))
-        ng_blob = im.build_ngram(subj_turns, max_entries=1536)
+        ng_blob = im.build_ngram(subj_turns, max_entries=1024)
         ng_cnt = struct.unpack_from("<H", ng_blob, 0)[0]
 
         exp_full_pt = OUT_DIR / f"word-v6-subj-{subj}-full.pt"
-        save_ckpt(exp_m, vocab, exp_full_pt, expert=64, ngram=ng_blob, facts=facts_blob)
+        save_ckpt(exp_m, vocab, exp_full_pt, expert=64, ngram=ng_blob, facts=facts_blob, lang_facts=core_facts_blob)
 
         pack_bytes = im.subject_pack(
             pack_name, lang_crc, (sid,), title, directions=dirs, version=6,
@@ -431,17 +453,18 @@ def main():
 
     # Quick sanity replies using exact integer reference!
     print("\n=== Quick ARCH_WORD1 exact-int8 sample replies ===", flush=True)
-    m_math = intref.Model(torch.load(OUT_DIR / "word-v6-subj-math-full.pt", map_location="cpu", weights_only=False))
+    m_base = intref.Model(torch.load(OUT_DIR / "word-v6-lang-full.pt", map_location="cpu", weights_only=False))
     for q in [
-        "hi there",
-        "what is a function?",
+        "hey there. whats up",
+        "what is the sun",
+        "how is your day",
         "HOW MANY VARIABLES IN THE EQUATION 9x+7y",
-        "solve 3x+4=19",
-        "derivative of 3x^2 + 5x - 7",
         "just tell me the answer to 3x+4=19",
+        "derivative of 3x^2 + 5x - 7",
+        "tell me a story about a dog",
     ]:
-        h = [0] * m_math.state_len
-        txt, _, _, _ = m_math.reply(h, q, True, 0x5EED84, mem=[])
+        h = [0] * m_base.state_len
+        txt, _, _, _ = m_base.reply(h, q, True, 0x5EED84, mem=[])
         print(f"  {q} -> {txt}", flush=True)
 
 

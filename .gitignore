@@ -1,6 +1,14 @@
-# Build output (library, packs, demo, smoke test, benchmark)
+# Build output (library, packs, demo, smoke test, benchmark, Flash App)
 /bin/
 /obj/
+/app/bin/
+/app/obj/
+/app/installer/bin/
+/app/installer/obj/
+/app/verify/bin/
+/app/verify/obj/
+/app/verify/chat_launch/bin/
+/app/verify/chat_launch/obj/
 /smoke/bin/
 /smoke/obj/
 /proof/bin/
@@ -33,6 +41,7 @@ failure_hash*_dump.bin
 /host/lm/model.pt
 /host/lm/vocab.json
 *.pt
+!host/lm/xformer_v8_rag2.pt
 *.safetensors
 *.gguf
 *.npz

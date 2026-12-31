@@ -1,17 +1,34 @@
 CEDEV_TOOLCHAIN ?= $(shell cedev-config --prefix)
 LIBAICE_INCLUDE ?= $(CEDEV_TOOLCHAIN)/meta/libify
 FASMG ?= fasmg
+CONVBIN ?= $(CEDEV_TOOLCHAIN)/bin/convbin
 
-.PHONY: all clean packs
+.PHONY: all app installer stub clean install chat test
 MINIMAL_PACKS = obj/minimal/AIWORDS.8xv obj/minimal/AIRED.8xv obj/minimal/AIMATH.8xv obj/minimal/AISCI.8xv obj/minimal/AIEZ80.8xv obj/minimal/AIBLUE.8xv
-V6_PACKS = $(wildcard host/lm/packs_v6/*.8xv)
-V5_PACKS = $(wildcard host/lm/packs_v5/*.8xv)
-RELEASE_PACKS = $(if $(V6_PACKS),$(V6_PACKS),$(V5_PACKS))
-all: bin/libaice.8xv bin/libaice.lib packs
 
-packs:
+# Default release build:
+#   bin/AICEINST.8xp   - app_tools Flash App installer
+#   bin/AICE.0..7.8xv  - split shards of libAICE.8ek (<= 512 KiB Flash App)
+#   bin/libaice.8xv    - tiny 415-byte LibLoad jump-table stub
+#   bin/libaice.lib    - CEdev LibLoad import descriptor (installed via make install)
+all: stub app installer
+
+stub: bin/libaice.8xv bin/libaice.lib
+
+bin/libaice.8xv bin/libaice.lib: src/stub.asm $(LIBAICE_INCLUDE)/library.inc
 	mkdir -p bin
-	@if [ -n "$(RELEASE_PACKS)" ]; then cp $(RELEASE_PACKS) bin/; fi
+	INCLUDE="$(LIBAICE_INCLUDE);$(CEDEV_TOOLCHAIN)/lib/libload" "$(FASMG)" src/stub.asm bin/libaice.8xv
+
+app:
+	$(MAKE) -C app
+	mkdir -p bin
+	rm -f bin/AICE.*.8xv
+	"$(CONVBIN)" -j 8ek -k 8xv-split -n AICE -i app/bin/libAICE.8ek -o bin/AICE -m 65200
+
+installer:
+	$(MAKE) -C app/installer
+	mkdir -p bin
+	cp app/installer/bin/AICEINST.8xp bin/AICEINST.8xp
 
 $(MINIMAL_PACKS): obj/network.inc
 	@test -f "$@" || python3 host/export_net.py
@@ -20,19 +37,14 @@ obj/network.inc: host/export_net.py host/dialogue.py host/neural.py host/policy.
 	mkdir -p obj/minimal
 	python3 host/export_net.py
 
-# library.inc emits both the AppVar and its import descriptor in one pass.
-bin/%.8xv bin/%.lib: src/%.asm src/session.inc src/pack.inc src/gen.inc src/math.inc src/gentables.inc src/api.inc obj/network.inc $(LIBAICE_INCLUDE)/library.inc
-	mkdir -p bin
-	INCLUDE="$(LIBAICE_INCLUDE);$(CEDEV_TOOLCHAIN)/lib/libload" "$(FASMG)" "$<" "bin/$*.8xv"
-
 clean:
-	$(MAKE) -C proof clean
-	$(MAKE) -C smoke clean
+	$(MAKE) -C app clean
+	$(MAKE) -C app/installer clean
 	$(MAKE) -C chat clean
-	$(MAKE) -C gentest clean
+	$(MAKE) -C app/verify clean
 	$(RM) -r obj bin
 
-.PHONY: smoke install chat test
+.PHONY: smoke
 smoke: all
 	$(MAKE) -C smoke
 
@@ -78,7 +90,7 @@ proof-emulate: proof $(MINIMAL_PACKS)
 .PHONY: damage-test
 damage-test: proof $(MINIMAL_PACKS)
 	$(MAKE) -B -C proof CHECK_DAMAGE=1
-	cp "$(CLIBS)" proof/bin/clibs.8xg
+	python3 host/subgroup.py "$(CLIBS)" proof/bin/clibs.8xg LibLoad FILEIOC
 	cp bin/libaice.8xv proof/bin/
 	python3 host/damage.py
 	AUTOTESTER_ROM="$(AUTOTESTER_ROM)" cemu-autotester proof/bin/damage/autotest.json

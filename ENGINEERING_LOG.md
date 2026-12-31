@@ -230,3 +230,62 @@ Designed to fit `PACKFORMAT.md`'s 4-AppVar ceiling (`<= 65,500 B` each) with zer
   - `make gen-test GEN_CKPT=host/lm/lang-v3.pt` (legacy arch 5): **PASS** (`69 ms/op`).
   - `make gen-profile GEN_CKPT=host/lm/subj-math-v4-full.pt` (legacy arch 5 + subject): **PASS** (`73 ms/op`).
   - `make emulate` (smoke), `make kernel-test`, `make damage-test`, `make proof-emulate` (all 3 proof tests), and `23/23` host unit tests: **ALL PASS**.
+
+---
+
+## Stage 6: Hardware Feedback Fixes — Symbolic Math Router, `ARCH_WORD1 = 7` (~2.6× Speedup), & Incremental `AICHAT`
+
+- **Triggers from first real TI-84 Plus CE Python hardware run:**
+  1. `AICHAT` called `draw_chat_area()` + `draw_input_bar()` on every token (~125 KB of 16bpp VRAM pixel-loop redraws per word).
+  2. `ARCH_WORD2 = 6` (`840K` weights, 4 AppVars, ~215 ms/word) felt slow on hardware.
+  3. `"HOW MANY VARIABLES IN THE EQUATION 9x+7y"` fell through to the neural model, where `9x` and `7y` mapped to `<unk>` and a 164 KiB ternary GRU couldn't count variables symbolically.
+- **Changes implemented & CEmu-verified:**
+  1. **Incremental zero-flicker `AICHAT` ([chat/src/main.c](chat/src/main.c)):** Appends only the newly streamed word directly at `(stream_x, y)` (zero clear/redraw), scrolls VRAM up 14 px via `memmove` on wrap, uses `memset`/`memcpy` in `fill_rect`, and throttles narrow status-strip updates.
+  2. **Deterministic Symbolic Math Router ([src/math.inc](src/math.inc) ↔ [host/lm/math_tool.py](host/lm/math_tool.py)):** Exact 24-bit signed integer/rational math in `<2 ms` covering variable counting/listing (`how many variables in 9x+7y` -> `2 variables (x, y) in 9x+7y. Note: without '=', it is an expression.`), polynomial degree/terms, linear & quadratic solving, factoring, symbolic polynomial derivatives (`d/dx`) & integrals, and parenthesized rational arithmetic — while yielding `"tell/give me the answer"` tutoring requests to fact cards / neural tutor. All 12 CEmu test cases passed 100% bit-exact.
+  3. **Whole-word digit/letter OOV splitting:** `gen_encode6` + `intref.py` now split OOV mixed alphanumeric tokens at `[0-9]+` / `[a-z]+` boundaries (`9x` -> `9`, `x`) while keeping in-vocab tokens (`ez80`, `2nd`) intact; guaranteed all 10 digits and all 26 letters in `word_v6.vocab.json`.
+  4. **Fast 1-layer `ARCH_WORD1 = 7` ([host/lm/train_word_fast.py](host/lm/train_word_fast.py)):** `V = 2,048`, `E = 64`, `H = 192`, `L = 1`, `K = 32` (`310,464` ternary weights ≈ `60.6 KiB`, only **2 base AppVars**: `AILANG.8xv` `56.9 KB` + `AILANG1.8xv` `57.6 KB` = `114.5 KB`, half the Flash). Trained locally (2k float warmstart + 3k ternary QAT + 200 exact polish + 5 × 500-step `U=64` subject experts, 5m34s on 4 CPU threads).
+  5. **Measured CEmu speed (48 MHz):** **81 ms/word (~12.3 words/sec)** for base `AILANG` + `AILANG1`, **82 ms/word (~12.2 words/sec)** with `AIMATH` — **2.6× faster** than `ARCH_WORD2` (~215 ms/word), 100% bit-exact match + save/load round trip verified.
+
+
+---
+
+## Stage 7 — `ARCH_XFORMER = 8` (1.48M 2-bit Lloyd-Max Transformer + Weighted KB) & `libAICE` Flash App (2026-12-30)
+
+### Motivation & Architectural Pivot
+- Real TI-84 Plus CE hardware testing of the 310K ternary GRU (`ARCH_WORD1 = 7`) still showed factual drift on open questions and residual tutoring refusals (*"I can't give the answer"*).
+- User constraints set for v8: **256–512 KiB max Flash**, **zero refusal templates**, **8bpp VRAM mode** (`0xD52C00..0xD657FF` = `76,800 B` spare zero-wait-state SRAM), and **`lwip-ce` / `app_tools` Flash App + tiny LibLoad jump-table stub** architecture.
+
+### Colab A100 Training Runs (`host/colab/{train_xformer,train_xformer_rag}.py`)
+- **Model (`IntXFormer8`, `ARCH_XFORMER = 8`):** 5-layer RoPE SwiGLU Multi-Query Attention Transformer (`D=160, L=5, H_Q=5, H_KV=1, HD=32, FFN=352, V=2,048` ASCII BPE with `1,948` merges, `MAX_CTX=128`, **`1,480,000` parameters**, `401 KiB` 2-bit Lloyd-Max `{-3,-1,+1,+3}` weights).
+- **Difficulty hit & fixed during pretraining:** BF16 pretrain (val `2.820`) -> abrupt 2-bit QAT transition diverged (`val 6.618`) due to instant quantization shock. Switching to **native 2-bit Lloyd-Max QAT from step 0** converged smoothly:
+  - Native 2-bit QAT pretraining (`3,500` steps, `114.7M` tokens from `Cosmopedia-100k` + `TinyStories`): val **`3.330`**.
+  - Refusal-free chat/Q&A SFT (`2,000` steps, `SmolTalk` + Qwen3-32B clean dialogues): val **`2.936`**.
+  - Full-sentence grounded RAG fine-tuning (`xformer_v8_rag2.pt`, `2,000` steps on `32,585` `SciQ` + `Cosmopedia` sentence-grounded QA + `4,500` `SQuAD v2` honest-IDK examples): train **`0.094`**, val **`0.127`**.
+- **Inference grounding (`host/lm/export_xformer_app.py`):** Combined `IntXFormer8` with a `28 KiB` Weighted Flash Knowledge Bank (`173` entries, IDF-weighted DJB2-16 retriever + sentence selector) and context-trigram (`+1792`) / bigram (`+1280`) / unigram (`+192`) copy boost, packed into `app/data/model_blob.bin` (`458,571 B` / `447.8 KiB`).
+
+### Flash App Packaging, Debugging & eZ80 Optimizations
+- **Packaging (`app/`, `app/installer/`, `src/stub.asm`):**
+  - `app/bin/libAICE.8ek`: **`519,044 B` (`506.9 KiB <= 512 KiB`)**, fixed `"AICETB"` export table at `LOAD_ADDR + 0x40`, split into `bin/AICE.0..7.8xv` + `bin/AICEINST.8xp` (`2,697 B`).
+  - `bin/libaice.8xv`: **`415 bytes`** LibLoad jump-table stub (`ai_Init` finds `"libAICE"` via `ti.FindAppStart`, patches 7 jump slots, passes 24-byte `aice_host_t` with `fileioc` pointers + caller state pointer in `HL`).
+  - `bin/AICHAT.8xp`: **`10,395 bytes`** 8bpp palettized chat client (`0xD40000..0xD52BFF` framebuffer, built-in 5×7 font, `AI_VRAM_CONTEXT = 0xD52C00`, APD guard during generation, clean 16bpp TI-OS restore on exit).
+- **Critical bugs caught & resolved in CEmu:**
+  1. **Zero-`.bss` Flash App invariant:** CEdev's `snprintf` (`HAS_PRINTF = YES`) placed 9 bytes of `.bss` at `BSSHEAP_LOW` (`0xD052C6`), colliding with caller `.bss` and causing Flash-write NMI resets. Replaced all `snprintf` calls with zero-`.bss` `app/src/fmt_tiny.h` and set `HAS_PRINTF = NO`, `PREFER_OS_LIBC = NO` (`___data_len = 0`, `___bss_len = 4` from `crt0.o` only).
+  2. **LLVM `-Oz` MachineOutliner miscompilation:** `-Oz` miscompiled `math_router.c` on eZ80; switching `app/makefile` to `-O2` fixed `HOW MANY VARIABLES...` and `solve 3x+4=19` immediately (100% bit-exact in `5–7 ms`).
+  3. **eZ80 ADL `push af` / `pop af` stack width:** In ADL mode `pop af` pops 3 bytes (not 2); switched `U`-byte extraction in `.rs_one` to `ld (iy+0), hl; ld a, (iy+2)`.
+  4. **TI-OS APD timeout on long verification runs:** Added `os_DisableAPD()`/`os_EnableAPD()` around `ai_Request` in `AICHAT` and `AICEVER`.
+- **eZ80 speedups verified bit-exact:**
+  - Single-pass bitset `bpe_encode` (eliminated `O(n * M^2)` restart loop: `~9 s -> <5 ms`).
+  - Cursor-RAM (`0xE30800`, `755 / 1,020 B`) telescoping `_q2_build_lut` + unrolled `_q2_matvec_rows20/8`.
+  - Skipping output head on non-final prefill tokens (`compute_logits`).
+  - Hardware 6-cycle `MLT` eZ80 assembly helpers (`_q2_dot32_i8`, zero-skipping `_q2_axpy32_u8_i8`, `_q2_rescale_arr`, `_q2_rescale_logits`) + `uint24_t` attention `exp_lut` index.
+
+### Final End-to-End CEmu Verification (48 MHz eZ80 — 7/7 Bit-Exact `AICEPASS`)
+- `HOW MANY VARIABLES IN THE EQUATION 9x+7y`: **OK (`7 ms`)** -> `2 variables (x, y) in 9x+7y. Note: without '=', it is an expression.`
+- `solve 3x+4=19`: **OK (`5 ms`)** -> `3x+4=19 -> 3x=15 -> x=5.`
+- `hey there. whats up`: **OK (`2,236 ms/t`)** -> `Hey! Not much, just running offline on your TI-84 Plus CE. What's up with you?`
+- `what is the sun`: **OK (`2,254 ms/t`)** -> `The Sun is a G-type main-sequence star at the center of our solar system.`
+- `how hot is the sun?`: **OK (`2,502 ms/t`)** -> `The Sun makes energy by fusing hydrogen into helium, with a hot 5500 C surface 150 million km from Earth.`
+- `what is a black hole`: **OK (`2,491 ms/t`)** -> `A black hole is a region of spacetime where gravity is so strong that nothing, not even light, can escape past its event horizon.`
+- `who won the 1998 world cup?`: **OK (`2,034 ms/t`)** -> `I don't have information on that in my knowledge bank.`
+- `ai_SaveContext` / `ai_LoadContext`: **OK (`Save=0 Load=0`)**.
+- `AICHAT.8xp` 8bpp visual test in CEmu: verified crisp 8bpp UI, math + neural+KB replies, and spotless 16bpp TI-OS Homescreen restore on `CLEAR` exit.

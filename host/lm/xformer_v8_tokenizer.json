@@ -1,0 +1,9911 @@
+{
+  "version": "1.0",
+  "truncation": null,
+  "padding": null,
+  "added_tokens": [
+    {
+      "id": 0,
+      "content": "<pad>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 1,
+      "content": "<user>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 2,
+      "content": "<bot>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 3,
+      "content": "<end>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    }
+  ],
+  "normalizer": null,
+  "pre_tokenizer": {
+    "type": "ByteLevel",
+    "add_prefix_space": false,
+    "trim_offsets": true,
+    "use_regex": true
+  },
+  "post_processor": null,
+  "decoder": {
+    "type": "ByteLevel",
+    "add_prefix_space": true,
+    "trim_offsets": true,
+    "use_regex": true
+  },
+  "model": {
+    "type": "BPE",
+    "dropout": null,
+    "unk_token": "<pad>",
+    "continuing_subword_prefix": null,
+    "end_of_word_suffix": null,
+    "fuse_unk": false,
+    "byte_fallback": false,
+    "ignore_merges": false,
+    "vocab": {
+      "<pad>": 0,
+      "<user>": 1,
+      "<bot>": 2,
+      "<end>": 3,
+      " ": 4,
+      "!": 5,
+      "\"": 6,
+      "#": 7,
+      "$": 8,
+      "%": 9,
+      "&": 10,
+      "'": 11,
+      "(": 12,
+      ")": 13,
+      "*": 14,
+      "+": 15,
+      ",": 16,
+      "-": 17,
+      ".": 18,
+      "/": 19,
+      "0": 20,
+      "1": 21,
+      "2": 22,
+      "3": 23,
+      "4": 24,
+      "5": 25,
+      "6": 26,
+      "7": 27,
+      "8": 28,
+      "9": 29,
+      ":": 30,
+      ";": 31,
+      "<": 32,
+      "=": 33,
+      ">": 34,
+      "?": 35,
+      "@": 36,
+      "A": 37,
+      "B": 38,
+      "C": 39,
+      "D": 40,
+      "E": 41,
+      "F": 42,
+      "G": 43,
+      "H": 44,
+      "I": 45,
+      "J": 46,
+      "K": 47,
+      "L": 48,
+      "M": 49,
+      "N": 50,
+      "O": 51,
+      "P": 52,
+      "Q": 53,
+      "R": 54,
+      "S": 55,
+      "T": 56,
+      "U": 57,
+      "V": 58,
+      "W": 59,
+      "X": 60,
+      "Y": 61,
+      "Z": 62,
+      "[": 63,
+      "\\": 64,
+      "]": 65,
+      "^": 66,
+      "_": 67,
+      "`": 68,
+      "a": 69,
+      "b": 70,
+      "c": 71,
+      "d": 72,
+      "e": 73,
+      "f": 74,
+      "g": 75,
+      "h": 76,
+      "i": 77,
+      "j": 78,
+      "k": 79,
+      "l": 80,
+      "m": 81,
+      "n": 82,
+      "o": 83,
+      "p": 84,
+      "q": 85,
+      "r": 86,
+      "s": 87,
+      "t": 88,
+      "u": 89,
+      "v": 90,
+      "w": 91,
+      "x": 92,
+      "y": 93,
+      "z": 94,
+      "{": 95,
+      "|": 96,
+      "}": 97,
+      "~": 98,
+      "Ġ": 99,
+      "Ġt": 100,
+      "Ġa": 101,
+      "in": 102,
+      "he": 103,
+      "Ġs": 104,
+      "re": 105,
+      "on": 106,
+      "er": 107,
+      "nd": 108,
+      "Ġthe": 109,
+      "ing": 110,
+      "Ġc": 111,
+      "at": 112,
+      "Ġw": 113,
+      "es": 114,
+      "it": 115,
+      "en": 116,
+      "ed": 117,
+      "Ġo": 118,
+      "Ġand": 119,
+      "al": 120,
+      "Ġp": 121,
+      "Ġf": 122,
+      "Ġb": 123,
+      "or": 124,
+      "ou": 125,
+      "Ġto": 126,
+      "an": 127,
+      "is": 128,
+      "Ġd": 129,
+      "Ġm": 130,
+      "ar": 131,
+      "ion": 132,
+      "Ġin": 133,
+      "le": 134,
+      "ic": 135,
+      "om": 136,
+      "Ġh": 137,
+      "as": 138,
+      "Ġof": 139,
+      "Ġe": 140,
+      "ent": 141,
+      "ĠT": 142,
+      "Ġl": 143,
+      "ly": 144,
+      "ct": 145,
+      "ro": 146,
+      "Ġre": 147,
+      "Ġth": 148,
+      "id": 149,
+      "et": 150,
+      "st": 151,
+      "im": 152,
+      "ve": 153,
+      "Ġg": 154,
+      "il": 155,
+      "Ġn": 156,
+      "Ġhe": 157,
+      "ĠS": 158,
+      "ig": 159,
+      "ay": 160,
+      "ce": 161,
+      "Ġu": 162,
+      "ut": 163,
+      "ation": 164,
+      "ow": 165,
+      "ver": 166,
+      "ur": 167,
+      "ir": 168,
+      "ot": 169,
+      "se": 170,
+      "ra": 171,
+      "Ġst": 172,
+      "ĠI": 173,
+      "ol": 174,
+      "ĠA": 175,
+      "ch": 176,
+      "ĠThe": 177,
+      "ad": 178,
+      "Ġit": 179,
+      "am": 180,
+      "el": 181,
+      "Ġwas": 182,
+      "ul": 183,
+      "Ġfor": 184,
+      "ith": 185,
+      "Ġon": 186,
+      "Ġy": 187,
+      "Ġbe": 188,
+      "Ġex": 189,
+      "Ġcon": 190,
+      "ĠH": 191,
+      "ess": 192,
+      "Ġwith": 193,
+      "ers": 194,
+      "pp": 195,
+      "ĠB": 196,
+      "ĠC": 197,
+      "if": 198,
+      "Ġyou": 199,
+      "ke": 200,
+      "Ġpro": 201,
+      "'s": 202,
+      "ri": 203,
+      "Ġas": 204,
+      "ment": 205,
+      "Ġwh": 206,
+      "Ġcom": 207,
+      "--": 208,
+      "ĠM": 209,
+      "her": 210,
+      "ies": 211,
+      "ate": 212,
+      "ity": 213,
+      "Ġal": 214,
+      "ag": 215,
+      "ter": 216,
+      "ac": 217,
+      "qu": 218,
+      "ĠL": 219,
+      "Ġthat": 220,
+      "Ġv": 221,
+      "ore": 222,
+      "Ġan": 223,
+      "ect": 224,
+      "us": 225,
+      "ab": 226,
+      "ant": 227,
+      "un": 228,
+      "Ġde": 229,
+      "Ġ\"": 230,
+      "ure": 231,
+      "ld": 232,
+      "ial": 233,
+      "oo": 234,
+      "ive": 235,
+      "igh": 236,
+      "Ġsa": 237,
+      "rou": 238,
+      "ist": 239,
+      "Ġis": 240,
+      "ain": 241,
+      "Ġha": 242,
+      "Ġwe": 243,
+      "Ġher": 244,
+      "Ġpl": 245,
+      "Ġle": 246,
+      "iv": 247,
+      "ĠP": 248,
+      "Ġen": 249,
+      "Ġse": 250,
+      "pl": 251,
+      "oc": 252,
+      "Ġsu": 253,
+      "ĠW": 254,
+      "ts": 255,
+      "Ġor": 256,
+      "ĠE": 257,
+      "ĠF": 258,
+      "Ġint": 259,
+      "Ġne": 260,
+      "Ġtheir": 261,
+      "ill": 262,
+      "gh": 263,
+      "are": 264,
+      "ĠHe": 265,
+      "um": 266,
+      "Ġsh": 267,
+      "ĠD": 268,
+      "ĠO": 269,
+      "Ġr": 270,
+      "ions": 271,
+      "all": 272,
+      "nt": 273,
+      "and": 274,
+      "rom": 275,
+      "th": 276,
+      "Ġch": 277,
+      "em": 278,
+      "iz": 279,
+      "op": 280,
+      "Ġthey": 281,
+      "ical": 282,
+      "ĠShe": 283,
+      "est": 284,
+      "os": 285,
+      "ne": 286,
+      "Ġsp": 287,
+      "res": 288,
+      "ations": 289,
+      "ud": 290,
+      "ust": 291,
+      "ily": 292,
+      "art": 293,
+      "ide": 294,
+      "ĠThey": 295,
+      "ance": 296,
+      "ort": 297,
+      "Ġup": 298,
+      "ard": 299,
+      "Ġcan": 300,
+      "ked": 301,
+      "ous": 302,
+      "per": 303,
+      "Ġso": 304,
+      "very": 305,
+      "ome": 306,
+      "king": 307,
+      "end": 308,
+      "Ġim": 309,
+      "ould": 310,
+      "Ġshe": 311,
+      "Ġat": 312,
+      "pt": 313,
+      "Ġhis": 314,
+      "out": 315,
+      "Ġwhe": 316,
+      "og": 317,
+      "ight": 318,
+      "our": 319,
+      "od": 320,
+      "ĠR": 321,
+      "Ġ(": 322,
+      "Ġad": 323,
+      "ine": 324,
+      "act": 325,
+      "Ġare": 326,
+      "Ġthis": 327,
+      "Ġus": 328,
+      "Ġcomp": 329,
+      "----": 330,
+      "ere": 331,
+      "Ġli": 332,
+      "Ġwor": 333,
+      "ĠTh": 334,
+      "Ġplay": 335,
+      "Ġk": 336,
+      "ign": 337,
+      "uc": 338,
+      "Ġab": 339,
+      "ip": 340,
+      "Ġby": 341,
+      "ther": 342,
+      "Ġsaid": 343,
+      "ile": 344,
+      "ime": 345,
+      "ry": 346,
+      "Ġj": 347,
+      "ack": 348,
+      "ong": 349,
+      "Ġday": 350,
+      "ec": 351,
+      "ff": 352,
+      "age": 353,
+      "Ġall": 354,
+      "ind": 355,
+      "Ġnot": 356,
+      "cc": 357,
+      "ating": 358,
+      "Ġfrom": 359,
+      "Ġres": 360,
+      "Ġun": 361,
+      "ge": 362,
+      "uct": 363,
+      "orm": 364,
+      "Ġme": 365,
+      "Ġyour": 366,
+      "Ġthere": 367,
+      "Ġcont": 368,
+      "Ġinc": 369,
+      "ake": 370,
+      "able": 371,
+      "nder": 372,
+      "ach": 373,
+      "Ġhad": 374,
+      "ep": 375,
+      "Ġman": 376,
+      "Ġapp": 377,
+      "Ġinto": 378,
+      "Ġcl": 379,
+      "ĠLily": 380,
+      "Ġ-": 381,
+      "ual": 382,
+      "Ġtime": 383,
+      "ue": 384,
+      "Ġout": 385,
+      "Ġthem": 386,
+      "ie": 387,
+      "Ġimp": 388,
+      "vel": 389,
+      "ĠJ": 390,
+      "Ġte": 391,
+      "Ġbut": 392,
+      "ans": 393,
+      "Ġdis": 394,
+      "'t": 395,
+      "Ġ1": 396,
+      "ĠN": 397,
+      "ĠG": 398,
+      "ence": 399,
+      "Ġro": 400,
+      "ell": 401,
+      "rough": 402,
+      "ap": 403,
+      "ĠIt": 404,
+      "ks": 405,
+      "itt": 406,
+      "ast": 407,
+      "ĠU": 408,
+      "ious": 409,
+      "Ġlike": 410,
+      "Ġ*": 411,
+      "ional": 412,
+      "ful": 413,
+      "ces": 414,
+      "form": 415,
+      "ost": 416,
+      "round": 417,
+      "ult": 418,
+      "ark": 419,
+      "ĠIn": 420,
+      "ents": 421,
+      "Ġmom": 422,
+      "ated": 423,
+      "ire": 424,
+      "ings": 425,
+      "ĠOne": 426,
+      "Ġ2": 427,
+      "ib": 428,
+      "Ġsm": 429,
+      "Ġsc": 430,
+      "one": 431,
+      "Ġfe": 432,
+      "ors": 433,
+      "Ġtr": 434,
+      "Ġem": 435,
+      "my": 436,
+      "av": 437,
+      "Ġits": 438,
+      "uring": 439,
+      "Ġhave": 440,
+      "Ġabout": 441,
+      "Ġev": 442,
+      "ice": 443,
+      "Ġhow": 444,
+      "Ġstr": 445,
+      "ities": 446,
+      "Ġthese": 447,
+      "ĠThis": 448,
+      "Ġcre": 449,
+      "Ġwant": 450,
+      "ov": 451,
+      "Ġdo": 452,
+      "ress": 453,
+      "Ġhapp": 454,
+      "Ġgo": 455,
+      "Ġunder": 456,
+      "riend": 457,
+      "Ġhel": 458,
+      "oy": 459,
+      "Ġar": 460,
+      "ific": 461,
+      "ood": 462,
+      "ments": 463,
+      "Ġwhen": 464,
+      "Ġother": 465,
+      "Ġcould": 466,
+      "Ġtra": 467,
+      "Ġover": 468,
+      "ame": 469,
+      "ound": 470,
+      ".\"": 471,
+      "ary": 472,
+      "nce": 473,
+      "Ġloo": 474,
+      "ility": 475,
+      "Ġpre": 476,
+      "Ġfriend": 477,
+      "duct": 478,
+      "Ġhelp": 479,
+      "Ġthrough": 480,
+      "pect": 481,
+      "ittle": 482,
+      "now": 483,
+      "Ġbet": 484,
+      "Ġour": 485,
+      "Ġoff": 486,
+      "Ġind": 487,
+      "ential": 488,
+      "Ġqu": 489,
+      "Ġwere": 490,
+      "dit": 491,
+      "ass": 492,
+      "ays": 493,
+      "ĠSt": 494,
+      "Ġcomm": 495,
+      "ace": 496,
+      "Ġcons": 497,
+      "hed": 498,
+      "Ġexpl": 499,
+      "Ġsome": 500,
+      "Ġwill": 501,
+      "Ġper": 502,
+      "Ġlittle": 503,
+      "ater": 504,
+      "ite": 505,
+      "Ġprov": 506,
+      "hing": 507,
+      "stand": 508,
+      "ract": 509,
+      "Ġvery": 510,
+      "arn": 511,
+      "Ġwho": 512,
+      "Ġbig": 513,
+      "Ġwhat": 514,
+      "ough": 515,
+      "ĠAs": 516,
+      "we": 517,
+      "Ġdes": 518,
+      "ak": 519,
+      "ia": 520,
+      "ures": 521,
+      "ens": 522,
+      "get": 523,
+      "Ġag": 524,
+      "Ġcol": 525,
+      "lect": 526,
+      "Ġwhile": 527,
+      "Ġmore": 528,
+      "ich": 529,
+      "Ġacc": 530,
+      "ond": 531,
+      "ose": 532,
+      "Ġsuch": 533,
+      "hen": 534,
+      "Ġinv": 535,
+      "Ġone": 536,
+      "Ġdec": 537,
+      "oth": 538,
+      "les": 539,
+      "Ġpart": 540,
+      "ail": 541,
+      "Ġhim": 542,
+      "low": 543,
+      "Ġtoo": 544,
+      "ang": 545,
+      "Ġam": 546,
+      "Ġnew": 547,
+      "Ġsaw": 548,
+      "cess": 549,
+      "omet": 550,
+      "ase": 551,
+      "Ġfun": 552,
+      "Ġupon": 553,
+      "Ġcr": 554,
+      "Ġbec": 555,
+      "Ġhappy": 556,
+      "ĠTim": 557,
+      "ĠBut": 558,
+      "au": 559,
+      "Ġspec": 560,
+      "erv": 561,
+      "Ġrec": 562,
+      "ree": 563,
+      "ics": 564,
+      "Ġback": 565,
+      "row": 566,
+      "--------": 567,
+      "fere": 568,
+      "ons": 569,
+      "!\"": 570,
+      "Ġinter": 571,
+      "Ġknow": 572,
+      "Ġexper": 573,
+      "Ġrel": 574,
+      "ys": 575,
+      "iqu": 576,
+      "Ġvar": 577,
+      "Ġincl": 578,
+      "ĠAn": 579,
+      "Once": 580,
+      "ular": 581,
+      "Ġins": 582,
+      "Ġevery": 583,
+      "velop": 584,
+      "ise": 585,
+      "anc": 586,
+      "Ġeff": 587,
+      "ord": 588,
+      "Ġsign": 589,
+      "chn": 590,
+      "Ġmy": 591,
+      "olog": 592,
+      "ory": 593,
+      "Ġsomet": 594,
+      "sel": 595,
+      "Ġra": 596,
+      "ild": 597,
+      "Ġhas": 598,
+      "ove": 599,
+      "Ġthan": 600,
+      "Ġdid": 601,
+      "Ġdisc": 602,
+      "Ġaround": 603,
+      "ative": 604,
+      "ates": 605,
+      "Ġinst": 606,
+      "ear": 607,
+      "ices": 608,
+      "tain": 609,
+      "ef": 610,
+      "ĠY": 611,
+      "led": 612,
+      "Ġke": 613,
+      "Ġdif": 614,
+      "irst": 615,
+      "Ġinclud": 616,
+      "aking": 617,
+      "ared": 618,
+      "lic": 619,
+      "Ġsee": 620,
+      "Ġwould": 621,
+      "ob": 622,
+      "Ġlearn": 623,
+      "ving": 624,
+      "Ġpr": 625,
+      "Ġtw": 626,
+      "vers": 627,
+      "irl": 628,
+      "Ġact": 629,
+      "Ġany": 630,
+      "ug": 631,
+      "ub": 632,
+      "Ġwanted": 633,
+      "ience": 634,
+      "ween": 635,
+      "Ġrem": 636,
+      "ting": 637,
+      "als": 638,
+      "Ġreg": 639,
+      "oin": 640,
+      "hip": 641,
+      "own": 642,
+      "ick": 643,
+      "Ġunderstand": 644,
+      "Ġwhich": 645,
+      "ph": 646,
+      "Ġac": 647,
+      "Ġbetween": 648,
+      "Ġfriends": 649,
+      "ms": 650,
+      "so": 651,
+      "Ġgirl": 652,
+      "Ġsy": 653,
+      "ower": 654,
+      "red": 655,
+      "Ġreal": 656,
+      "Ġsk": 657,
+      "Ġwhere": 658,
+      "Ġboth": 659,
+      "Ġmake": 660,
+      "ever": 661,
+      "ĠK": 662,
+      "pport": 663,
+      "Ġ3": 664,
+      "ĠHow": 665,
+      "enc": 666,
+      "Ġneed": 667,
+      "ple": 668,
+      "rib": 669,
+      "ade": 670,
+      "ĠBen": 671,
+      "Ġlet": 672,
+      "gan": 673,
+      "Ġtechn": 674,
+      "Ġhigh": 675,
+      "Ġvarious": 676,
+      "ĠBy": 677,
+      "ĠCh": 678,
+      "fter": 679,
+      "ount": 680,
+      "ĠV": 681,
+      "?\"": 682,
+      "Ġprovid": 683,
+      "amed": 684,
+      "Ġdel": 685,
+      "hes": 686,
+      "alth": 687,
+      "ll": 688,
+      "Ġstart": 689,
+      "Ġexam": 690,
+      "Ġalso": 691,
+      "Ġsomething": 692,
+      "oved": 693,
+      "arm": 694,
+      "Ġdevelop": 695,
+      "ateg": 696,
+      "Ġdiffere": 697,
+      "ited": 698,
+      "Ġco": 699,
+      "Ġcare": 700,
+      "ning": 701,
+      "ased": 702,
+      "ft": 703,
+      "ward": 704,
+      "Ġno": 705,
+      "Ġtrans": 706,
+      "ues": 707,
+      "xt": 708,
+      "its": 709,
+      "Ġbl": 710,
+      "reat": 711,
+      "ber": 712,
+      "ized": 713,
+      "Ġeven": 714,
+      "Ġfound": 715,
+      "Ġpe": 716,
+      "Ġcommun": 717,
+      "Ġfind": 718,
+      "iness": 719,
+      "Ġeach": 720,
+      "Ġduring": 721,
+      "Ġwent": 722,
+      "Ġexc": 723,
+      "ish": 724,
+      "Ġval": 725,
+      "ider": 726,
+      "Ġadv": 727,
+      "Ġstud": 728,
+      "ivid": 729,
+      "ĠTom": 730,
+      "old": 731,
+      "Ġif": 732,
+      "Ġaw": 733,
+      "ition": 734,
+      "duction": 735,
+      "Ġset": 736,
+      "Ġrep": 737,
+      "wn": 738,
+      "ax": 739,
+      "Ġsur": 740,
+      "other": 741,
+      "Ġpos": 742,
+      "Ġpot": 743,
+      "Ġtoget": 744,
+      "Ġtogether": 745,
+      "Ġsignific": 746,
+      "Ġpers": 747,
+      "ĠWh": 748,
+      "ness": 749,
+      "ves": 750,
+      "Ġnamed": 751,
+      "Ġens": 752,
+      "elt": 753,
+      "eg": 754,
+      "Ġcar": 755,
+      "arket": 756,
+      "ient": 757,
+      "Ġthen": 758,
+      "Ġass": 759,
+      "Ġbu": 760,
+      "Ġatt": 761,
+      "Ġdown": 762,
+      "ives": 763,
+      "Ġlead": 764,
+      "Ġworld": 765,
+      "ditional": 766,
+      "ĠUn": 767,
+      "Ġagain": 768,
+      "yp": 769,
+      "ĠTimmy": 770,
+      "ros": 771,
+      "Ġexplore": 772,
+      "ĠInt": 773,
+      "ourse": 774,
+      "stem": 775,
+      "ically": 776,
+      "Ġph": 777,
+      "ject": 778,
+      "Ġjust": 779,
+      "Ġtwo": 780,
+      "ally": 781,
+      "Ġmade": 782,
+      "Ġmay": 783,
+      "Ġdesign": 784,
+      "ric": 785,
+      "ividual": 786,
+      ",\"": 787,
+      "fore": 788,
+      "ĠEx": 789,
+      "Ġfl": 790,
+      "ational": 791,
+      "ize": 792,
+      "Ġasked": 793,
+      "Ġloved": 794,
+      "ered": 795,
+      "Ġent": 796,
+      "Ġbus": 797,
+      "Ġindividual": 798,
+      "Ġthough": 799,
+      "ĠThese": 800,
+      "ten": 801,
+      "Ġpat": 802,
+      "Ġmet": 803,
+      "Ġmany": 804,
+      "ĠWhen": 805,
+      "ĠWe": 806,
+      "Ġfelt": 807,
+      "Ġsmil": 808,
+      "ĠCon": 809,
+      "ĠHowever": 810,
+      "eng": 811,
+      "Ġallow": 812,
+      "Ġadd": 813,
+      "Ġfin": 814,
+      "ights": 815,
+      "ability": 816,
+      "Ġrequ": 817,
+      "Ġimport": 818,
+      "Ġpotential": 819,
+      "Ġexp": 820,
+      "Ġhome": 821,
+      "ird": 822,
+      "Ġserv": 823,
+      "Ġprocess": 824,
+      ").": 825,
+      "ribut": 826,
+      "Ġdifferent": 827,
+      "ique": 828,
+      "ining": 829,
+      "ook": 830,
+      "self": 831,
+      "Ġhand": 832,
+      "ines": 833,
+      "over": 834,
+      "Ġeng": 835,
+      "Ġ$": 836,
+      "Ġgra": 837,
+      "Ġget": 838,
+      "ave": 839,
+      "ident": 840,
+      "Ġbo": 841,
+      "ling": 842,
+      "Ġinvol": 843,
+      "Ġwork": 844,
+      "Ġtake": 845,
+      "Ġappro": 846,
+      "Ġloc": 847,
+      "tern": 848,
+      "ocus": 849,
+      "Ġfeel": 850,
+      "ange": 851,
+      "Ġhealth": 852,
+      "Ġbr": 853,
+      "Ġpol": 854,
+      "Ġref": 855,
+      "ĠFor": 856,
+      "Ġext": 857,
+      "Ġart": 858,
+      "ering": 859,
+      "Ġlong": 860,
+      "ata": 861,
+      "ible": 862,
+      "te": 863,
+      "),": 864,
+      "ways": 865,
+      "Ġmain": 866,
+      "ĠAd": 867,
+      "ĠSo": 868,
+      "Ġlooked": 869,
+      "Ġmod": 870,
+      "Ġnum": 871,
+      "Ġstarted": 872,
+      "Ġvis": 873,
+      "Ġaway": 874,
+      "ng": 875,
+      "ross": 876,
+      "Ġred": 877,
+      "Ġchall": 878,
+      "urn": 879,
+      "uch": 880,
+      "onal": 881,
+      "ural": 882,
+      "cept": 883,
+      "Ġthings": 884,
+      "Ġfocus": 885,
+      "Ġusing": 886,
+      "erg": 887,
+      "Ġsim": 888,
+      "Ġthose": 889,
+      "ty": 890,
+      "Ġmat": 891,
+      "ection": 892,
+      "Ġpartic": 893,
+      "ian": 894,
+      "Ġprom": 895,
+      "ved": 896,
+      "Ġop": 897,
+      "Ġgen": 898,
+      "lex": 899,
+      "Ġsignificant": 900,
+      "ĠYou": 901,
+      "Ġsmiled": 902,
+      "ĠPro": 903,
+      "Ġcur": 904,
+      "ern": 905,
+      "Ġess": 906,
+      "Ġmight": 907,
+      "ided": 908,
+      "ĠTo": 909,
+      "Ġdet": 910,
+      "ology": 911,
+      "ital": 912,
+      "Ġwithin": 913,
+      "ict": 914,
+      "Ġsystem": 915,
+      "Ġgl": 916,
+      "ĠCom": 917,
+      "Ġsoc": 918,
+      "Ġinf": 919,
+      "Ġdi": 920,
+      "Ġpract": 921,
+      "Ġspecial": 922,
+      "iew": 923,
+      "Ġbefore": 924,
+      "izing": 925,
+      "Ġstrateg": 926,
+      "Ġboy": 927,
+      "iss": 928,
+      "Ġob": 929,
+      "ages": 930,
+      "Ġmarket": 931,
+      "Ġfirst": 932,
+      "side": 933,
+      "roduction": 934,
+      "Ġshow": 935,
+      "Ġpres": 936,
+      "oring": 937,
+      "Ġconsider": 938,
+      "Ġbusiness": 939,
+      "Ġoften": 940,
+      "Ġgrow": 941,
+      "wor": 942,
+      "Ġsol": 943,
+      "Ġbeen": 944,
+      "pped": 945,
+      "Ġmed": 946,
+      "Ġincluding": 947,
+      "uss": 948,
+      "Ġform": 949,
+      "ied": 950,
+      "Ġbird": 951,
+      "ollow": 952,
+      "ĠIm": 953,
+      "Ġunique": 954,
+      "Ġopt": 955,
+      "Ġaspect": 956,
+      "iting": 957,
+      "Ġdist": 958,
+      "ĠLet": 959,
+      "Ġcall": 960,
+      "ify": 961,
+      "Ġdue": 962,
+      "Ġdecided": 963,
+      "ences": 964,
+      "Ġalways": 965,
+      "Ġgu": 966,
+      "Ġfam": 967,
+      "ucial": 968,
+      "ople": 969,
+      "ustom": 970,
+      "Ġcle": 971,
+      "Ġsec": 972,
+      "Ġtri": 973,
+      "less": 974,
+      "Ġgood": 975,
+      "Ġorgan": 976,
+      "Ġeffect": 977,
+      "Ġtyp": 978,
+      "Ġessential": 979,
+      "Ġcrucial": 980,
+      "Ġran": 981,
+      "Ġsub": 982,
+      "Ġ**": 983,
+      "ps": 984,
+      "ause": 985,
+      "Ġresp": 986,
+      "ccess": 987,
+      "Ġput": 988,
+      "Ġequ": 989,
+      "ife": 990,
+      "ĠIntroduction": 991,
+      "Ġown": 992,
+      "ature": 993,
+      "wards": 994,
+      "Ġincre": 995,
+      "Ġed": 996,
+      "**": 997,
+      "ather": 998,
+      "Ġwal": 999,
+      "Ġsaf": 1000,
+      "ara": 1001,
+      "Ġsmall": 1002,
+      "ĠWith": 1003,
+      "den": 1004,
+      "itle": 1005,
+      "ention": 1006,
+      "Ġopen": 1007,
+      "Ġdata": 1008,
+      "Ġprof": 1009,
+      "Ġend": 1010,
+      "Ġfollow": 1011,
+      "erm": 1012,
+      "line": 1013,
+      "ouse": 1014,
+      "aut": 1015,
+      "imes": 1016,
+      "Ġthought": 1017,
+      "Ġ'": 1018,
+      "Ġbeh": 1019,
+      "ny": 1020,
+      "ble": 1021,
+      "por": 1022,
+      "urther": 1023,
+      "Ġbra": 1024,
+      "Ġafter": 1025,
+      "Ġcame": 1026,
+      "Ġpeople": 1027,
+      "ety": 1028,
+      "Ġchalleng": 1029,
+      "arch": 1030,
+      "Ġperform": 1031,
+      "Ġpower": 1032,
+      "ization": 1033,
+      "Ġcult": 1034,
+      "Ġfact": 1035,
+      "ram": 1036,
+      "agement": 1037,
+      "akes": 1038,
+      "Ġunderstanding": 1039,
+      "Ġbetter": 1040,
+      "Ġinform": 1041,
+      "Ġpark": 1042,
+      "ead": 1043,
+      "Ġele": 1044,
+      "aging": 1045,
+      "Ġmus": 1046,
+      "Ġyear": 1047,
+      "com": 1048,
+      "Ġplaying": 1049,
+      "Ġmuch": 1050,
+      "air": 1051,
+      "Ġfac": 1052,
+      "itive": 1053,
+      "ink": 1054,
+      "Ġproduct": 1055,
+      "ck": 1056,
+      "Ġrole": 1057,
+      "Ġbel": 1058,
+      "Ġonly": 1059,
+      "Ġconn": 1060,
+      "Ġway": 1061,
+      "Ġstre": 1062,
+      "ci": 1063,
+      "Ġben": 1064,
+      "Ġ20": 1065,
+      "ĠAnd": 1066,
+      "Ġfunct": 1067,
+      "Ġcustom": 1068,
+      "Ġsad": 1069,
+      "Ġsuccess": 1070,
+      "str": 1071,
+      "erest": 1072,
+      "ĠSp": 1073,
+      "Ġprog": 1074,
+      "Ġdem": 1075,
+      "uck": 1076,
+      "ired": 1077,
+      "Ġche": 1078,
+      "Ġconc": 1079,
+      "Ġaut": 1080,
+      "ĠAt": 1081,
+      "Ġamong": 1082,
+      "ances": 1083,
+      "pportun": 1084,
+      "Ġide": 1085,
+      "Ġlook": 1086,
+      "Title": 1087,
+      "Ġbeing": 1088,
+      "ugg": 1089,
+      "Ġconf": 1090,
+      "ality": 1091,
+      "Ġmaintain": 1092,
+      "Ġwater": 1093,
+      "Ġfi": 1094,
+      "aw": 1095,
+      "day": 1096,
+      "Ġbuild": 1097,
+      "Ġ4": 1098,
+      "Ġkey": 1099,
+      "Ġchar": 1100,
+      "Ġacross": 1101,
+      "ibility": 1102,
+      "ĠMom": 1103,
+      "ently": 1104,
+      "Ġimpro": 1105,
+      "eld": 1106,
+      "ication": 1107,
+      "ists": 1108,
+      "ĠSam": 1109,
+      "ven": 1110,
+      "Ġtre": 1111,
+      "----------------": 1112,
+      "aring": 1113,
+      "apt": 1114,
+      "oun": 1115,
+      "Ġread": 1116,
+      "Ġtowards": 1117,
+      "ency": 1118,
+      "ath": 1119,
+      "Ġcontribut": 1120,
+      "Ġdiscuss": 1121,
+      "iron": 1122,
+      "ories": 1123,
+      "Ġgot": 1124,
+      "Ġbro": 1125,
+      "Ġsays": 1126,
+      "Ġdoes": 1127,
+      "Ġanother": 1128,
+      "Ġsw": 1129,
+      "ĠII": 1130,
+      "Ġold": 1131,
+      "Ġaccess": 1132,
+      "ism": 1133,
+      "new": 1134,
+      "ĠWhile": 1135,
+      "Ġanal": 1136,
+      "atch": 1137,
+      "Ġexcited": 1138,
+      "Ġexperience": 1139,
+      "Ġbecause": 1140,
+      "Ġdevelopment": 1141,
+      "Ġgr": 1142,
+      "ols": 1143,
+      "Ġmin": 1144,
+      "ately": 1145,
+      "Ġopportun": 1146,
+      "Ġident": 1147,
+      "iving": 1148,
+      "Ġtook": 1149,
+      "Ġwithout": 1150,
+      "Ġpur": 1151,
+      "Ġcontin": 1152,
+      "Ġiss": 1153,
+      "Ġpass": 1154,
+      "Ġrun": 1155,
+      "Ġused": 1156,
+      "ources": 1157,
+      "bers": 1158,
+      "Ġskill": 1159,
+      "Ġpop": 1160,
+      "ĠSara": 1161,
+      "here": 1162,
+      "Ġbest": 1163,
+      "Ġprovide": 1164,
+      "Ġoutside": 1165,
+      "Ġexperi": 1166,
+      "ars": 1167,
+      "ins": 1168,
+      "Ġhist": 1169,
+      "ĠAm": 1170,
+      "Ġimpact": 1171,
+      "ands": 1172,
+      "ots": 1173,
+      "ey": 1174,
+      "ets": 1175,
+      "Ġmult": 1176,
+      "asing": 1177,
+      "Ġrelations": 1178,
+      "ilities": 1179,
+      "ĠNow": 1180,
+      "arly": 1181,
+      "ution": 1182,
+      "Ġenc": 1183,
+      "Ġtal": 1184,
+      "Ġcareful": 1185,
+      "Ġinterest": 1186,
+      "oint": 1187,
+      "Ġmem": 1188,
+      "viron": 1189,
+      "ĠEm": 1190,
+      "Ġseem": 1191,
+      "Ġdidn": 1192,
+      "esp": 1193,
+      "Ġbeaut": 1194,
+      "ination": 1195,
+      "ru": 1196,
+      "Ġpersonal": 1197,
+      "ived": 1198,
+      "Ġcreate": 1199,
+      "Ġhum": 1200,
+      "Ġbre": 1201,
+      "Ġball": 1202,
+      "ĠMax": 1203,
+      "ĠUnder": 1204,
+      "irect": 1205,
+      "ĠFrom": 1206,
+      "ĠHer": 1207,
+      "Ġsun": 1208,
+      "by": 1209,
+      "Ġav": 1210,
+      "Ġmean": 1211,
+      "na": 1212,
+      "Ġsever": 1213,
+      "Ġser": 1214,
+      "Ġimportant": 1215,
+      "Ġteam": 1216,
+      "Ġlist": 1217,
+      "Ġindividuals": 1218,
+      "ivity": 1219,
+      "Ġuse": 1220,
+      "ants": 1221,
+      "Ġdog": 1222,
+      "itical": 1223,
+      "Ġeduc": 1224,
+      "Ġ=": 1225,
+      "Ġprot": 1226,
+      "Ġmost": 1227,
+      "ĠJo": 1228,
+      "Ġwhy": 1229,
+      "abor": 1230,
+      "orts": 1231,
+      "con": 1232,
+      "ren": 1233,
+      "Ġexample": 1234,
+      "Ġbenef": 1235,
+      "pr": 1236,
+      "Ġdeep": 1237,
+      "Ġplan": 1238,
+      "atform": 1239,
+      "Ġtop": 1240,
+      "Ġturn": 1241,
+      "Ġest": 1242,
+      "Ġproper": 1243,
+      "Ġmust": 1244,
+      "Ġcalled": 1245,
+      "Ġparticular": 1246,
+      "Ġsupport": 1247,
+      "Ġunt": 1248,
+      "Ġcor": 1249,
+      "ively": 1250,
+      "Ġenh": 1251,
+      "Ġdep": 1252,
+      "Ġseveral": 1253,
+      "Ġbased": 1254,
+      "Ġgener": 1255,
+      "Ġgre": 1256,
+      "ĠMore": 1257,
+      "ĠAl": 1258,
+      "ĠDe": 1259,
+      "Ġstill": 1260,
+      "ock": 1261,
+      "ental": 1262,
+      "els": 1263,
+      "Ġdef": 1264,
+      "ike": 1265,
+      "Ġclos": 1266,
+      "Ġcourse": 1267,
+      "ew": 1268,
+      "ploy": 1269,
+      "ples": 1270,
+      "ases": 1271,
+      "Ġliked": 1272,
+      "ished": 1273,
+      "ĠFirst": 1274,
+      "ined": 1275,
+      "ĠUnderstand": 1276,
+      "ner": 1277,
+      "Ġshare": 1278,
+      "Ġknew": 1279,
+      "Ġwr": 1280,
+      "ier": 1281,
+      "00": 1282,
+      "Ġrese": 1283,
+      "view": 1284,
+      "lu": 1285,
+      "Ġapplic": 1286,
+      "Ġdra": 1287,
+      "Ġmaking": 1288,
+      "ients": 1289,
+      "Ġinvest": 1290,
+      "Ġenviron": 1291,
+      "az": 1292,
+      "ron": 1293,
+      "ertain": 1294,
+      "augh": 1295,
+      "Ġmon": 1296,
+      "Ġcome": 1297,
+      "Ġoper": 1298,
+      "iques": 1299,
+      "Ġdon": 1300,
+      "to": 1301,
+      "Ġtree": 1302,
+      "ually": 1303,
+      "Ġunit": 1304,
+      "ĠEn": 1305,
+      "io": 1306,
+      "Ġshould": 1307,
+      "Ġsl": 1308,
+      "Ġ&": 1309,
+      "ĠAfter": 1310,
+      "Ġtry": 1311,
+      "ince": 1312,
+      "Ġfost": 1313,
+      "Ġroom": 1314,
+      "Ġright": 1315,
+      "Ġcompan": 1316,
+      "aterial": 1317,
+      "duc": 1318,
+      "ank": 1319,
+      "ĠHis": 1320,
+      "oud": 1321,
+      "Ġcouldn": 1322,
+      "Ġlife": 1323,
+      "Ġalong": 1324,
+      "elf": 1325,
+      "vent": 1326,
+      "be": 1327,
+      "atures": 1328,
+      "Ġinside": 1329,
+      "Ġconnect": 1330,
+      "Ġchallenges": 1331,
+      "ision": 1332,
+      "Ġkeep": 1333,
+      "Ġuntil": 1334,
+      "Ġaff": 1335,
+      "Ġscared": 1336,
+      "port": 1337,
+      "egr": 1338,
+      "Ġrelationship": 1339,
+      "ĠMoreover": 1340,
+      "up": 1341,
+      "oci": 1342,
+      "acy": 1343,
+      "Ġcreating": 1344,
+      "ublic": 1345,
+      "Ġstrong": 1346,
+      "Ġdig": 1347,
+      "Ġplatform": 1348,
+      "Ġrepres": 1349,
+      "Ġyears": 1350,
+      "Ġnever": 1351,
+      "ĠAr": 1352,
+      "ched": 1353,
+      "ull": 1354,
+      "Ġothers": 1355,
+      "Ġinformation": 1356,
+      "Ġstrategies": 1357,
+      "'re": 1358,
+      "Ġpar": 1359,
+      "Ġcomes": 1360,
+      "ĠUnit": 1361,
+      "Ġtoys": 1362,
+      "ĠRe": 1363,
+      "Ġoffer": 1364,
+      "Ġcount": 1365,
+      "hod": 1366,
+      "Ġhard": 1367,
+      "cho": 1368,
+      "Ġshap": 1369,
+      "Ġlearning": 1370,
+      "Ġweb": 1371,
+      "Ġoverall": 1372,
+      "ump": 1373,
+      "und": 1374,
+      "Ġquest": 1375,
+      "Ġwell": 1376,
+      "Ġdad": 1377,
+      "Ġpri": 1378,
+      "Ġmusic": 1379,
+      "Ġstand": 1380,
+      "Ġcra": 1381,
+      "Ġproviding": 1382,
+      "Ġever": 1383,
+      "ĠUnderstanding": 1384,
+      "Ġhouse": 1385,
+      "ording": 1386,
+      "denly": 1387,
+      "Ġposs": 1388,
+      "ney": 1389,
+      "rol": 1390,
+      "ogn": 1391,
+      "Ġgrou": 1392,
+      "Ġfas": 1393,
+      "oura": 1394,
+      "Ġmommy": 1395,
+      "Ġremain": 1396,
+      "ane": 1397,
+      "Ġless": 1398,
+      "Ġbecome": 1399,
+      "labor": 1400,
+      "verse": 1401,
+      "Ġanim": 1402,
+      "Ġsocial": 1403,
+      "Course": 1404,
+      "ĠTe": 1405,
+      "ense": 1406,
+      "Ġfamily": 1407,
+      "Th": 1408,
+      "oot": 1409,
+      "Ġnow": 1410,
+      "fact": 1411,
+      "Ġgrowth": 1412,
+      "Ġlevel": 1413,
+      "ee": 1414,
+      "Ġthree": 1415,
+      "Ġjour": 1416,
+      "Ġrele": 1417,
+      "Ġdirect": 1418,
+      "Ġemb": 1419,
+      "essional": 1420,
+      "Ġfurther": 1421,
+      "nov": 1422,
+      "par": 1423,
+      "Ġensuring": 1424,
+      "ole": 1425,
+      "Ġcharact": 1426,
+      "Ġrespons": 1427,
+      "Ġprin": 1428,
+      "Ġstay": 1429,
+      "Ġheard": 1430,
+      "Ġcomplex": 1431,
+      "lying": 1432,
+      "Ġquick": 1433,
+      "Ġinit": 1434,
+      "ened": 1435,
+      "Ġlocal": 1436,
+      "Ġgain": 1437,
+      "Ġ\\": 1438,
+      "gg": 1439,
+      "Ġpromot": 1440,
+      "Ġlove": 1441,
+      "ĠEvery": 1442,
+      "Ġdri": 1443,
+      "Ġaspects": 1444,
+      "abl": 1445,
+      "Ġmaterial": 1446,
+      "Ġimm": 1447,
+      "Ġfore": 1448,
+      "Ġcap": 1449,
+      "Ġsit": 1450,
+      "utions": 1451,
+      "Ġflow": 1452,
+      "Ġchild": 1453,
+      "Ġindust": 1454,
+      "Ġey": 1455,
+      "Ġinstance": 1456,
+      "Ġresult": 1457,
+      "joy": 1458,
+      "Ġthroughout": 1459,
+      "Ġskills": 1460,
+      "Ġleg": 1461,
+      "Ġfactors": 1462,
+      "Ġfood": 1463,
+      "Ġhere": 1464,
+      "iven": 1465,
+      "Ġtoy": 1466,
+      "Ġmar": 1467,
+      "Ġaddress": 1468,
+      "ĠStep": 1469,
+      "Ġinclude": 1470,
+      "Ġwa": 1471,
+      "Ġaim": 1472,
+      "iful": 1473,
+      "Ġemploy": 1474,
+      "ĠJack": 1475,
+      "Ġrest": 1476,
+      "Ġonline": 1477,
+      "Ġbox": 1478,
+      "Ġeveryone": 1479,
+      "plic": 1480,
+      "Ġcent": 1481,
+      "Ġregard": 1482,
+      "Ġve": 1483,
+      "amp": 1484,
+      "Ġcompon": 1485,
+      "Ġret": 1486,
+      "ries": 1487,
+      "Ġensure": 1488,
+      "Ġmethod": 1489,
+      "Ġopportunities": 1490,
+      "ogra": 1491,
+      "Ġmove": 1492,
+      "ued": 1493,
+      "Ġinsights": 1494,
+      "rac": 1495,
+      "read": 1496,
+      "Ġbeautiful": 1497,
+      "Ġenjoy": 1498,
+      "Ġstep": 1499,
+      "Ġlight": 1500,
+      "Ġchang": 1501,
+      "Ġsystems": 1502,
+      "Ġcomb": 1503,
+      "ledge": 1504,
+      "Ġplayed": 1505,
+      "Ġtechniques": 1506,
+      "Ġissues": 1507,
+      "The": 1508,
+      "ergy": 1509,
+      "Ġoffers": 1510,
+      "Ġcollect": 1511,
+      "Ġlearned": 1512,
+      "Ġspecific": 1513,
+      "more": 1514,
+      "Ġtraditional": 1515,
+      "Ġstudents": 1516,
+      "anced": 1517,
+      "Ġgame": 1518,
+      "avor": 1519,
+      "ted": 1520,
+      "Ġris": 1521,
+      "thing": 1522,
+      "hn": 1523,
+      "Ġtechnology": 1524,
+      "ior": 1525,
+      "Ġusers": 1526,
+      "Ġtoday": 1527,
+      "ancing": 1528,
+      "ditions": 1529,
+      "ĠAnna": 1530,
+      "Ġsoft": 1531,
+      "Ġpo": 1532,
+      "Ġpopular": 1533,
+      "Ġproject": 1534,
+      "Ġcompet": 1535,
+      "Ġagainst": 1536,
+      "Ġhaving": 1537,
+      "ix": 1538,
+      "Ġintegr": 1539,
+      ".,": 1540,
+      "Ġplace": 1541,
+      "Ġcommunity": 1542,
+      "Ġresearch": 1543,
+      "ĠPl": 1544,
+      "Ġ5": 1545,
+      "Ġstudy": 1546,
+      "ially": 1547,
+      "br": 1548,
+      "inal": 1549,
+      "Ġtravel": 1550,
+      "Ġtried": 1551,
+      "arr": 1552,
+      "bb": 1553,
+      "selves": 1554,
+      "Ġresources": 1555,
+      "Ġimportance": 1556,
+      "fort": 1557,
+      "Ġsound": 1558,
+      "Ġcat": 1559,
+      "Ġeffic": 1560,
+      "Ġtold": 1561,
+      "Ġkind": 1562,
+      "Ġprofessional": 1563,
+      "ced": 1564,
+      "Ġapproach": 1565,
+      "Ġphys": 1566,
+      "Ġintern": 1567,
+      "Ġpresent": 1568,
+      "Ġinflu": 1569,
+      "ĠThen": 1570,
+      "Ġassoci": 1571,
+      "Ġbehind": 1572,
+      "ĠThat": 1573,
+      "ditionally": 1574,
+      "iny": 1575,
+      "Ġenvironment": 1576,
+      "ored": 1577,
+      "Ġelements": 1578,
+      "Ġservices": 1579,
+      "Ġvalue": 1580,
+      "nds": 1581,
+      "Ġadvent": 1582,
+      "Ġeas": 1583,
+      "Ġhead": 1584,
+      "Ġnear": 1585,
+      "Ġinnov": 1586,
+      "iple": 1587,
+      "Ġproble": 1588,
+      "rist": 1589,
+      "Ġpain": 1590,
+      "Ġlar": 1591,
+      "Ġsafe": 1592,
+      "Ġhighl": 1593,
+      "Ġcase": 1594,
+      "Ġinvolves": 1595,
+      "ames": 1596,
+      "Ġfield": 1597,
+      "ĠSud": 1598,
+      "ised": 1599,
+      "Ġstory": 1600,
+      "ĠMan": 1601,
+      "Ġbelie": 1602,
+      "roud": 1603,
+      "Ġextract": 1604,
+      "Ġpractices": 1605,
+      "Ġcost": 1606,
+      "Ġmarketing": 1607,
+      "Ġclass": 1608,
+      "ging": 1609,
+      "Ġmeas": 1610,
+      "ises": 1611,
+      "ifically": 1612,
+      "Ġclean": 1613,
+      "Ġmakes": 1614,
+      "ograph": 1615,
+      "aling": 1616,
+      "Ġsay": 1617,
+      "Ġallows": 1618,
+      "ĠSuddenly": 1619,
+      "ger": 1620,
+      "yz": 1621,
+      "Ġlooking": 1622,
+      "Ġlim": 1623,
+      "eed": 1624,
+      "Ġz": 1625,
+      "Ġel": 1626,
+      "Ġexploring": 1627,
+      "uce": 1628,
+      "Ġproud": 1629,
+      "Ġdigital": 1630,
+      "ĠAdditionally": 1631,
+      "Ġpublic": 1632,
+      "Ġself": 1633,
+      "pping": 1634,
+      "Ġperformance": 1635,
+      "atic": 1636,
+      "Ġdelve": 1637,
+      "Ġknown": 1638,
+      "fect": 1639,
+      "lement": 1640,
+      "aces": 1641,
+      "Ġcry": 1642,
+      "Ġbey": 1643,
+      "Ġbeyond": 1644,
+      "Ġwond": 1645,
+      "Ġgave": 1646,
+      "work": 1647,
+      "Ġconcept": 1648,
+      "ĠKey": 1649,
+      "Ġshared": 1650,
+      "Ġleading": 1651,
+      "Ġdev": 1652,
+      "Ġneeds": 1653,
+      "ĠThere": 1654,
+      "Ġground": 1655,
+      "Ġbenefits": 1656,
+      "oice": 1657,
+      "Ġemot": 1658,
+      "Ġcloser": 1659,
+      "Ġsurpr": 1660,
+      "Ġ+": 1661,
+      "avig": 1662,
+      "Ġconsum": 1663,
+      "Ġstruct": 1664,
+      "Ġhuman": 1665,
+      "atives": 1666,
+      "ĠThrough": 1667,
+      "Ġknowledge": 1668,
+      "istic": 1669,
+      "Ġsat": 1670,
+      "Ġnumber": 1671,
+      "ĠJohn": 1672,
+      "Ġsing": 1673,
+      "Ġcommunication": 1674,
+      "ables": 1675,
+      "ĠChrist": 1676,
+      "aus": 1677,
+      "sing": 1678,
+      "Ġmag": 1679,
+      "ma": 1680,
+      "Ġreduc": 1681,
+      "Ġbal": 1682,
+      "illed": 1683,
+      "ĠOver": 1684,
+      "Ġfocusing": 1685,
+      "care": 1686,
+      "ĠApp": 1687,
+      "Ġbusinesses": 1688,
+      "Ġestabl": 1689,
+      "Ġaud": 1690,
+      "ysis": 1691,
+      "Ġjourney": 1692,
+      "Ġprim": 1693,
+      "izations": 1694,
+      "Wh": 1695,
+      "Ġwind": 1696,
+      "Ġter": 1697,
+      "Ġcertain": 1698,
+      "ody": 1699,
+      "Ġmess": 1700,
+      "Ġexpress": 1701,
+      "Ġexperiences": 1702,
+      "Ġmaintaining": 1703,
+      "cap": 1704,
+      "Ġremem": 1705,
+      "Ġlived": 1706,
+      "Ġpret": 1707,
+      "Ġsince": 1708,
+      "orical": 1709,
+      "Ġconsist": 1710,
+      "ising": 1711,
+      "pos": 1712,
+      "Ġtreat": 1713,
+      "Ġnext": 1714,
+      "Ġquickly": 1715,
+      "ires": 1716,
+      "Ġrepresent": 1717,
+      "Ġcollabor": 1718,
+      "Ġidea": 1719,
+      "Ġsuccessful": 1720,
+      "ending": 1721,
+      "rop": 1722,
+      "Ġnecess": 1723,
+      "Ġtools": 1724,
+      "icy": 1725,
+      "urt": 1726,
+      "ĠMia": 1727,
+      "Ġdetail": 1728,
+      "Ġrequire": 1729,
+      "ash": 1730,
+      "irc": 1731,
+      "elling": 1732,
+      "Ġfil": 1733,
+      "nces": 1734,
+      "Ġrepl": 1735,
+      "Ġdive": 1736,
+      "Ġcal": 1737,
+      "Ġmanagement": 1738,
+      "ership": 1739,
+      "agine": 1740,
+      "Ġcommon": 1741,
+      "ware": 1742,
+      "Ġimprove": 1743,
+      "ancial": 1744,
+      "ards": 1745,
+      "chie": 1746,
+      "rap": 1747,
+      "ĠMe": 1748,
+      "Ġenergy": 1749,
+      "Ġdeterm": 1750,
+      "Ġgreat": 1751,
+      "Ġfeatures": 1752,
+      "Ġallowing": 1753,
+      "iced": 1754,
+      "eper": 1755,
+      "Ġhold": 1756,
+      "Ġang": 1757,
+      "Ġyet": 1758,
+      "orry": 1759,
+      "Ġelect": 1760,
+      "'ll": 1761,
+      "urity": 1762,
+      "ufact": 1763,
+      "Ġsignificantly": 1764,
+      "ext": 1765,
+      "iet": 1766,
+      "ĠSh": 1767,
+      "Ġinstead": 1768,
+      "Ġbegan": 1769,
+      "Ġtail": 1770,
+      "oll": 1771,
+      "Ġavail": 1772,
+      "Ġuser": 1773,
+      "eric": 1774,
+      "Ġregarding": 1775,
+      "Ġemp": 1776,
+      "ĠSarah": 1777,
+      "ĠAcc": 1778,
+      "Ġincreasing": 1779,
+      "ĠCl": 1780,
+      "Ġeducation": 1781,
+      "reci": 1782,
+      "dy": 1783,
+      "ale": 1784,
+      "Ġcontrol": 1785,
+      "Ġdr": 1786,
+      "Ġworking": 1787,
+      "Ġprovided": 1788,
+      "Ġcomponents": 1789,
+      "Ġface": 1790,
+      "orpor": 1791,
+      "Ġmodern": 1792,
+      "ĠOn": 1793,
+      "Ġconcern": 1794,
+      "pre": 1795,
+      "Ġrecent": 1796,
+      "Ġmultiple": 1797,
+      "hem": 1798,
+      "Ġactiv": 1799,
+      "rent": 1800,
+      "Ġbecom": 1801,
+      "Ġconst": 1802,
+      "ption": 1803,
+      "##": 1804,
+      "Ġmind": 1805,
+      "Ġpost": 1806,
+      "uture": 1807,
+      "Ġgard": 1808,
+      "ugged": 1809,
+      "val": 1810,
+      "Ġanimals": 1811,
+      "Ġdraw": 1812,
+      "ĠCons": 1813,
+      "ological": 1814,
+      "Ġassociated": 1815,
+      "onstr": 1816,
+      "Ġcharacter": 1817,
+      "Ġperfect": 1818,
+      "ĠComm": 1819,
+      "Ġinteract": 1820,
+      "Ġyoung": 1821,
+      "Ġgoing": 1822,
+      "ĠFin": 1823,
+      "Ġbear": 1824,
+      "ĠExam": 1825,
+      "Ġste": 1826,
+      "Ġclose": 1827,
+      "erc": 1828,
+      "ĠIf": 1829,
+      "chool": 1830,
+      "Ġrecogn": 1831,
+      "ours": 1832,
+      "ĠInd": 1833,
+      "Ġsky": 1834,
+      "sequ": 1835,
+      "Ġchange": 1836,
+      "nam": 1837,
+      "aren": 1838,
+      "ifying": 1839,
+      "ilar": 1840,
+      "Ġclim": 1841,
+      "oss": 1842,
+      "Ġmeet": 1843,
+      "Ġpic": 1844,
+      "inary": 1845,
+      "arget": 1846,
+      "Ġnod": 1847,
+      "ians": 1848,
+      "Ġachie": 1849,
+      "ball": 1850,
+      "'m": 1851,
+      "Ġhig": 1852,
+      "erous": 1853,
+      "angu": 1854,
+      "Ġsorry": 1855,
+      "Ġcut": 1856,
+      "Ġfast": 1857,
+      "Ġheart": 1858,
+      "Ġgover": 1859,
+      "ert": 1860,
+      "Ġorig": 1861,
+      "Ġquality": 1862,
+      "ats": 1863,
+      "ĠRes": 1864,
+      "pected": 1865,
+      "Ġwarm": 1866,
+      "ming": 1867,
+      "Ġoptim": 1868,
+      "Ġappreci": 1869,
+      "ĠTra": 1870,
+      "iety": 1871,
+      "opped": 1872,
+      "Ġsqu": 1873,
+      "Ġreflect": 1874,
+      "iring": 1875,
+      "ground": 1876,
+      "Ġsoon": 1877,
+      "Ġ201": 1878,
+      "Ġpoint": 1879,
+      "Ġnice": 1880,
+      "ĠTr": 1881,
+      "for": 1882,
+      "Ġplatforms": 1883,
+      "pts": 1884,
+      "Ġgarden": 1885,
+      "Ġnet": 1886,
+      "ĠLe": 1887,
+      "atural": 1888,
+      "Ġparticularly": 1889,
+      "vant": 1890,
+      "iter": 1891,
+      "isc": 1892,
+      "ream": 1893,
+      "ĠStr": 1894,
+      "Ġstate": 1895,
+      "Ġfell": 1896,
+      "ults": 1897,
+      "ones": 1898,
+      "Ġvalues": 1899,
+      "Ġword": 1900,
+      "Ġlaw": 1901,
+      "Ġpattern": 1902,
+      "Ġfeeling": 1903,
+      "ili": 1904,
+      "Ġbuilding": 1905,
+      ":**": 1906,
+      "Ġfunction": 1907,
+      "der": 1908,
+      "ĠAmeric": 1909,
+      "Ġobject": 1910,
+      "ĠSc": 1911,
+      "Ġfollowing": 1912,
+      "orn": 1913,
+      "mb": 1914,
+      "aches": 1915,
+      "ached": 1916,
+      "Ġbecame": 1917,
+      "til": 1918,
+      "Ġsugg": 1919,
+      "Ġfew": 1920,
+      "Ġpast": 1921,
+      "Ġdeeper": 1922,
+      "Ġview": 1923,
+      "ids": 1924,
+      "Ġcontent": 1925,
+      "Ġmot": 1926,
+      "Ġvalu": 1927,
+      "Ġlisten": 1928,
+      "Ġhop": 1929,
+      "let": 1930,
+      "Ġoptions": 1931,
+      "oints": 1932,
+      "het": 1933,
+      "ĠStud": 1934,
+      "Ġindustry": 1935,
+      "Ġair": 1936,
+      "ios": 1937,
+      "ded": 1938,
+      "inating": 1939,
+      "Ġprovides": 1940,
+      "Ġrelationships": 1941,
+      "Ġconditions": 1942,
+      "Ġline": 1943,
+      "Ġlay": 1944,
+      "Ġdesigned": 1945,
+      "Ġstreng": 1946,
+      "Ġmethods": 1947,
+      "rig": 1948,
+      "Ġbehav": 1949,
+      "Ġeyes": 1950,
+      "Ġeat": 1951,
+      "Ġpict": 1952,
+      "ried": 1953,
+      "Ġmeans": 1954,
+      "ĠDevelop": 1955,
+      "Ġtypes": 1956,
+      "Ġdemonstr": 1957,
+      "Ġselect": 1958,
+      "dition": 1959,
+      "Ġincorpor": 1960,
+      "ration": 1961,
+      "versity": 1962,
+      "Ġsure": 1963,
+      "ĠCol": 1964,
+      "Ġexist": 1965,
+      "iece": 1966,
+      "Ġmaterials": 1967,
+      "Ġvers": 1968,
+      "Ġscen": 1969,
+      "Ġhugged": 1970,
+      "olution": 1971,
+      "Ġreach": 1972,
+      "Ġencoura": 1973,
+      "..": 1974,
+      "Ġcultural": 1975,
+      "Ġfinancial": 1976,
+      "ges": 1977,
+      "Ġspecifically": 1978,
+      "ral": 1979,
+      "ster": 1980,
+      "Ġrealized": 1981,
+      "Ġbeg": 1982,
+      "itc": 1983,
+      "Ġsame": 1984,
+      "Ġspace": 1985,
+      "Ġwhether": 1986,
+      "Ġsitu": 1987,
+      "Ġpa": 1988,
+      "ason": 1989,
+      "Ġlau": 1990,
+      "Ġsurround": 1991,
+      "Ġtimes": 1992,
+      "overed": 1993,
+      "Ġsupp": 1994,
+      "Ġsty": 1995,
+      "Ġfavor": 1996,
+      "ators": 1997,
+      "Ġrece": 1998,
+      "Ġhelps": 1999,
+      "Ġcomput": 2000,
+      "omm": 2001,
+      "Ġorganizations": 2002,
+      "Ġ19": 2003,
+      "Ġtransform": 2004,
+      "ulation": 2005,
+      "ĠBe": 2006,
+      "Ġwatch": 2007,
+      "Ġaffect": 2008,
+      "Ġsafety": 2009,
+      "put": 2010,
+      "Ġvaluable": 2011,
+      "Ġtrust": 2012,
+      "Ġcaus": 2013,
+      "Ġcolor": 2014,
+      "ilit": 2015,
+      "Ġdiverse": 2016,
+      "Ġant": 2017,
+      "Ġbas": 2018,
+      "Ġsal": 2019,
+      "Ġfull": 2020,
+      "ffic": 2021,
+      "imately": 2022,
+      "Ġhigher": 2023,
+      "Ġprotect": 2024,
+      "Ġocc": 2025,
+      "Ġenough": 2026,
+      "Ġguid": 2027,
+      "Ġleft": 2028,
+      "Ġx": 2029,
+      "hens": 2030,
+      "Ġjump": 2031,
+      "Ġemerg": 2032,
+      "conom": 2033,
+      "asts": 2034,
+      "Ġcirc": 2035,
+      "Ġavailable": 2036,
+      "Ġapplications": 2037,
+      "Ġcontribute": 2038,
+      "Ġminim": 2039,
+      "Ġgroup": 2040,
+      "Ġtarget": 2041,
+      "oon": 2042,
+      "Ġlangu": 2043,
+      "Ġtem": 2044,
+      "Ġmor": 2045,
+      "Ġsometimes": 2046,
+      "Ġlevels": 2047
+    },
+    "merges": [
+      [
+        "Ġ",
+        "t"
+      ],
+      [
+        "Ġ",
+        "a"
+      ],
+      [
+        "i",
+        "n"
+      ],
+      [
+        "h",
+        "e"
+      ],
+      [
+        "Ġ",
+        "s"
+      ],
+      [
+        "r",
+        "e"
+      ],
+      [
+        "o",
+        "n"
+      ],
+      [
+        "e",
+        "r"
+      ],
+      [
+        "n",
+        "d"
+      ],
+      [
+        "Ġt",
+        "he"
+      ],
+      [
+        "in",
+        "g"
+      ],
+      [
+        "Ġ",
+        "c"
+      ],
+      [
+        "a",
+        "t"
+      ],
+      [
+        "Ġ",
+        "w"
+      ],
+      [
+        "e",
+        "s"
+      ],
+      [
+        "i",
+        "t"
+      ],
+      [
+        "e",
+        "n"
+      ],
+      [
+        "e",
+        "d"
+      ],
+      [
+        "Ġ",
+        "o"
+      ],
+      [
+        "Ġa",
+        "nd"
+      ],
+      [
+        "a",
+        "l"
+      ],
+      [
+        "Ġ",
+        "p"
+      ],
+      [
+        "Ġ",
+        "f"
+      ],
+      [
+        "Ġ",
+        "b"
+      ],
+      [
+        "o",
+        "r"
+      ],
+      [
+        "o",
+        "u"
+      ],
+      [
+        "Ġt",
+        "o"
+      ],
+      [
+        "a",
+        "n"
+      ],
+      [
+        "i",
+        "s"
+      ],
+      [
+        "Ġ",
+        "d"
+      ],
+      [
+        "Ġ",
+        "m"
+      ],
+      [
+        "a",
+        "r"
+      ],
+      [
+        "i",
+        "on"
+      ],
+      [
+        "Ġ",
+        "in"
+      ],
+      [
+        "l",
+        "e"
+      ],
+      [
+        "i",
+        "c"
+      ],
+      [
+        "o",
+        "m"
+      ],
+      [
+        "Ġ",
+        "h"
+      ],
+      [
+        "a",
+        "s"
+      ],
+      [
+        "Ġo",
+        "f"
+      ],
+      [
+        "Ġ",
+        "e"
+      ],
+      [
+        "en",
+        "t"
+      ],
+      [
+        "Ġ",
+        "T"
+      ],
+      [
+        "Ġ",
+        "l"
+      ],
+      [
+        "l",
+        "y"
+      ],
+      [
+        "c",
+        "t"
+      ],
+      [
+        "r",
+        "o"
+      ],
+      [
+        "Ġ",
+        "re"
+      ],
+      [
+        "Ġt",
+        "h"
+      ],
+      [
+        "i",
+        "d"
+      ],
+      [
+        "e",
+        "t"
+      ],
+      [
+        "s",
+        "t"
+      ],
+      [
+        "i",
+        "m"
+      ],
+      [
+        "v",
+        "e"
+      ],
+      [
+        "Ġ",
+        "g"
+      ],
+      [
+        "i",
+        "l"
+      ],
+      [
+        "Ġ",
+        "n"
+      ],
+      [
+        "Ġ",
+        "he"
+      ],
+      [
+        "Ġ",
+        "S"
+      ],
+      [
+        "i",
+        "g"
+      ],
+      [
+        "a",
+        "y"
+      ],
+      [
+        "c",
+        "e"
+      ],
+      [
+        "Ġ",
+        "u"
+      ],
+      [
+        "u",
+        "t"
+      ],
+      [
+        "at",
+        "ion"
+      ],
+      [
+        "o",
+        "w"
+      ],
+      [
+        "v",
+        "er"
+      ],
+      [
+        "u",
+        "r"
+      ],
+      [
+        "i",
+        "r"
+      ],
+      [
+        "o",
+        "t"
+      ],
+      [
+        "s",
+        "e"
+      ],
+      [
+        "r",
+        "a"
+      ],
+      [
+        "Ġs",
+        "t"
+      ],
+      [
+        "Ġ",
+        "I"
+      ],
+      [
+        "o",
+        "l"
+      ],
+      [
+        "Ġ",
+        "A"
+      ],
+      [
+        "c",
+        "h"
+      ],
+      [
+        "ĠT",
+        "he"
+      ],
+      [
+        "a",
+        "d"
+      ],
+      [
+        "Ġ",
+        "it"
+      ],
+      [
+        "a",
+        "m"
+      ],
+      [
+        "e",
+        "l"
+      ],
+      [
+        "Ġw",
+        "as"
+      ],
+      [
+        "u",
+        "l"
+      ],
+      [
+        "Ġf",
+        "or"
+      ],
+      [
+        "it",
+        "h"
+      ],
+      [
+        "Ġ",
+        "on"
+      ],
+      [
+        "Ġ",
+        "y"
+      ],
+      [
+        "Ġb",
+        "e"
+      ],
+      [
+        "Ġe",
+        "x"
+      ],
+      [
+        "Ġc",
+        "on"
+      ],
+      [
+        "Ġ",
+        "H"
+      ],
+      [
+        "es",
+        "s"
+      ],
+      [
+        "Ġw",
+        "ith"
+      ],
+      [
+        "er",
+        "s"
+      ],
+      [
+        "p",
+        "p"
+      ],
+      [
+        "Ġ",
+        "B"
+      ],
+      [
+        "Ġ",
+        "C"
+      ],
+      [
+        "i",
+        "f"
+      ],
+      [
+        "Ġy",
+        "ou"
+      ],
+      [
+        "k",
+        "e"
+      ],
+      [
+        "Ġp",
+        "ro"
+      ],
+      [
+        "'",
+        "s"
+      ],
+      [
+        "r",
+        "i"
+      ],
+      [
+        "Ġa",
+        "s"
+      ],
+      [
+        "m",
+        "ent"
+      ],
+      [
+        "Ġw",
+        "h"
+      ],
+      [
+        "Ġc",
+        "om"
+      ],
+      [
+        "-",
+        "-"
+      ],
+      [
+        "Ġ",
+        "M"
+      ],
+      [
+        "he",
+        "r"
+      ],
+      [
+        "i",
+        "es"
+      ],
+      [
+        "at",
+        "e"
+      ],
+      [
+        "it",
+        "y"
+      ],
+      [
+        "Ġa",
+        "l"
+      ],
+      [
+        "a",
+        "g"
+      ],
+      [
+        "t",
+        "er"
+      ],
+      [
+        "a",
+        "c"
+      ],
+      [
+        "q",
+        "u"
+      ],
+      [
+        "Ġ",
+        "L"
+      ],
+      [
+        "Ġth",
+        "at"
+      ],
+      [
+        "Ġ",
+        "v"
+      ],
+      [
+        "o",
+        "re"
+      ],
+      [
+        "Ġa",
+        "n"
+      ],
+      [
+        "e",
+        "ct"
+      ],
+      [
+        "u",
+        "s"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "an",
+        "t"
+      ],
+      [
+        "u",
+        "n"
+      ],
+      [
+        "Ġd",
+        "e"
+      ],
+      [
+        "Ġ",
+        "\""
+      ],
+      [
+        "u",
+        "re"
+      ],
+      [
+        "l",
+        "d"
+      ],
+      [
+        "i",
+        "al"
+      ],
+      [
+        "o",
+        "o"
+      ],
+      [
+        "i",
+        "ve"
+      ],
+      [
+        "ig",
+        "h"
+      ],
+      [
+        "Ġs",
+        "a"
+      ],
+      [
+        "r",
+        "ou"
+      ],
+      [
+        "is",
+        "t"
+      ],
+      [
+        "Ġ",
+        "is"
+      ],
+      [
+        "a",
+        "in"
+      ],
+      [
+        "Ġh",
+        "a"
+      ],
+      [
+        "Ġw",
+        "e"
+      ],
+      [
+        "Ġhe",
+        "r"
+      ],
+      [
+        "Ġp",
+        "l"
+      ],
+      [
+        "Ġ",
+        "le"
+      ],
+      [
+        "i",
+        "v"
+      ],
+      [
+        "Ġ",
+        "P"
+      ],
+      [
+        "Ġ",
+        "en"
+      ],
+      [
+        "Ġs",
+        "e"
+      ],
+      [
+        "p",
+        "l"
+      ],
+      [
+        "o",
+        "c"
+      ],
+      [
+        "Ġs",
+        "u"
+      ],
+      [
+        "Ġ",
+        "W"
+      ],
+      [
+        "t",
+        "s"
+      ],
+      [
+        "Ġo",
+        "r"
+      ],
+      [
+        "Ġ",
+        "E"
+      ],
+      [
+        "Ġ",
+        "F"
+      ],
+      [
+        "Ġin",
+        "t"
+      ],
+      [
+        "Ġn",
+        "e"
+      ],
+      [
+        "Ġthe",
+        "ir"
+      ],
+      [
+        "il",
+        "l"
+      ],
+      [
+        "g",
+        "h"
+      ],
+      [
+        "a",
+        "re"
+      ],
+      [
+        "ĠH",
+        "e"
+      ],
+      [
+        "u",
+        "m"
+      ],
+      [
+        "Ġs",
+        "h"
+      ],
+      [
+        "Ġ",
+        "D"
+      ],
+      [
+        "Ġ",
+        "O"
+      ],
+      [
+        "Ġ",
+        "r"
+      ],
+      [
+        "ion",
+        "s"
+      ],
+      [
+        "al",
+        "l"
+      ],
+      [
+        "n",
+        "t"
+      ],
+      [
+        "a",
+        "nd"
+      ],
+      [
+        "r",
+        "om"
+      ],
+      [
+        "t",
+        "h"
+      ],
+      [
+        "Ġc",
+        "h"
+      ],
+      [
+        "e",
+        "m"
+      ],
+      [
+        "i",
+        "z"
+      ],
+      [
+        "o",
+        "p"
+      ],
+      [
+        "Ġthe",
+        "y"
+      ],
+      [
+        "ic",
+        "al"
+      ],
+      [
+        "ĠS",
+        "he"
+      ],
+      [
+        "es",
+        "t"
+      ],
+      [
+        "o",
+        "s"
+      ],
+      [
+        "n",
+        "e"
+      ],
+      [
+        "Ġs",
+        "p"
+      ],
+      [
+        "re",
+        "s"
+      ],
+      [
+        "ation",
+        "s"
+      ],
+      [
+        "u",
+        "d"
+      ],
+      [
+        "u",
+        "st"
+      ],
+      [
+        "i",
+        "ly"
+      ],
+      [
+        "ar",
+        "t"
+      ],
+      [
+        "id",
+        "e"
+      ],
+      [
+        "ĠThe",
+        "y"
+      ],
+      [
+        "an",
+        "ce"
+      ],
+      [
+        "or",
+        "t"
+      ],
+      [
+        "Ġu",
+        "p"
+      ],
+      [
+        "ar",
+        "d"
+      ],
+      [
+        "Ġc",
+        "an"
+      ],
+      [
+        "k",
+        "ed"
+      ],
+      [
+        "ou",
+        "s"
+      ],
+      [
+        "p",
+        "er"
+      ],
+      [
+        "Ġs",
+        "o"
+      ],
+      [
+        "ver",
+        "y"
+      ],
+      [
+        "om",
+        "e"
+      ],
+      [
+        "k",
+        "ing"
+      ],
+      [
+        "e",
+        "nd"
+      ],
+      [
+        "Ġ",
+        "im"
+      ],
+      [
+        "ou",
+        "ld"
+      ],
+      [
+        "Ġs",
+        "he"
+      ],
+      [
+        "Ġa",
+        "t"
+      ],
+      [
+        "p",
+        "t"
+      ],
+      [
+        "Ġh",
+        "is"
+      ],
+      [
+        "ou",
+        "t"
+      ],
+      [
+        "Ġw",
+        "he"
+      ],
+      [
+        "o",
+        "g"
+      ],
+      [
+        "igh",
+        "t"
+      ],
+      [
+        "ou",
+        "r"
+      ],
+      [
+        "o",
+        "d"
+      ],
+      [
+        "Ġ",
+        "R"
+      ],
+      [
+        "Ġ",
+        "("
+      ],
+      [
+        "Ġa",
+        "d"
+      ],
+      [
+        "in",
+        "e"
+      ],
+      [
+        "a",
+        "ct"
+      ],
+      [
+        "Ġa",
+        "re"
+      ],
+      [
+        "Ġth",
+        "is"
+      ],
+      [
+        "Ġu",
+        "s"
+      ],
+      [
+        "Ġcom",
+        "p"
+      ],
+      [
+        "--",
+        "--"
+      ],
+      [
+        "e",
+        "re"
+      ],
+      [
+        "Ġl",
+        "i"
+      ],
+      [
+        "Ġw",
+        "or"
+      ],
+      [
+        "ĠT",
+        "h"
+      ],
+      [
+        "Ġpl",
+        "ay"
+      ],
+      [
+        "Ġ",
+        "k"
+      ],
+      [
+        "ig",
+        "n"
+      ],
+      [
+        "u",
+        "c"
+      ],
+      [
+        "Ġa",
+        "b"
+      ],
+      [
+        "i",
+        "p"
+      ],
+      [
+        "Ġb",
+        "y"
+      ],
+      [
+        "t",
+        "her"
+      ],
+      [
+        "Ġsa",
+        "id"
+      ],
+      [
+        "i",
+        "le"
+      ],
+      [
+        "im",
+        "e"
+      ],
+      [
+        "r",
+        "y"
+      ],
+      [
+        "Ġ",
+        "j"
+      ],
+      [
+        "ac",
+        "k"
+      ],
+      [
+        "on",
+        "g"
+      ],
+      [
+        "Ġd",
+        "ay"
+      ],
+      [
+        "e",
+        "c"
+      ],
+      [
+        "f",
+        "f"
+      ],
+      [
+        "ag",
+        "e"
+      ],
+      [
+        "Ġal",
+        "l"
+      ],
+      [
+        "in",
+        "d"
+      ],
+      [
+        "Ġn",
+        "ot"
+      ],
+      [
+        "c",
+        "c"
+      ],
+      [
+        "at",
+        "ing"
+      ],
+      [
+        "Ġf",
+        "rom"
+      ],
+      [
+        "Ġre",
+        "s"
+      ],
+      [
+        "Ġu",
+        "n"
+      ],
+      [
+        "g",
+        "e"
+      ],
+      [
+        "u",
+        "ct"
+      ],
+      [
+        "or",
+        "m"
+      ],
+      [
+        "Ġm",
+        "e"
+      ],
+      [
+        "Ġyou",
+        "r"
+      ],
+      [
+        "Ġthe",
+        "re"
+      ],
+      [
+        "Ġcon",
+        "t"
+      ],
+      [
+        "Ġin",
+        "c"
+      ],
+      [
+        "a",
+        "ke"
+      ],
+      [
+        "ab",
+        "le"
+      ],
+      [
+        "nd",
+        "er"
+      ],
+      [
+        "a",
+        "ch"
+      ],
+      [
+        "Ġh",
+        "ad"
+      ],
+      [
+        "e",
+        "p"
+      ],
+      [
+        "Ġm",
+        "an"
+      ],
+      [
+        "Ġa",
+        "pp"
+      ],
+      [
+        "Ġint",
+        "o"
+      ],
+      [
+        "Ġc",
+        "l"
+      ],
+      [
+        "ĠL",
+        "ily"
+      ],
+      [
+        "Ġ",
+        "-"
+      ],
+      [
+        "u",
+        "al"
+      ],
+      [
+        "Ġt",
+        "ime"
+      ],
+      [
+        "u",
+        "e"
+      ],
+      [
+        "Ġo",
+        "ut"
+      ],
+      [
+        "Ġthe",
+        "m"
+      ],
+      [
+        "i",
+        "e"
+      ],
+      [
+        "Ġim",
+        "p"
+      ],
+      [
+        "ve",
+        "l"
+      ],
+      [
+        "Ġ",
+        "J"
+      ],
+      [
+        "Ġt",
+        "e"
+      ],
+      [
+        "Ġb",
+        "ut"
+      ],
+      [
+        "an",
+        "s"
+      ],
+      [
+        "Ġd",
+        "is"
+      ],
+      [
+        "'",
+        "t"
+      ],
+      [
+        "Ġ",
+        "1"
+      ],
+      [
+        "Ġ",
+        "N"
+      ],
+      [
+        "Ġ",
+        "G"
+      ],
+      [
+        "en",
+        "ce"
+      ],
+      [
+        "Ġ",
+        "ro"
+      ],
+      [
+        "el",
+        "l"
+      ],
+      [
+        "rou",
+        "gh"
+      ],
+      [
+        "a",
+        "p"
+      ],
+      [
+        "ĠI",
+        "t"
+      ],
+      [
+        "k",
+        "s"
+      ],
+      [
+        "it",
+        "t"
+      ],
+      [
+        "as",
+        "t"
+      ],
+      [
+        "Ġ",
+        "U"
+      ],
+      [
+        "i",
+        "ous"
+      ],
+      [
+        "Ġli",
+        "ke"
+      ],
+      [
+        "Ġ",
+        "*"
+      ],
+      [
+        "ion",
+        "al"
+      ],
+      [
+        "f",
+        "ul"
+      ],
+      [
+        "c",
+        "es"
+      ],
+      [
+        "f",
+        "orm"
+      ],
+      [
+        "o",
+        "st"
+      ],
+      [
+        "rou",
+        "nd"
+      ],
+      [
+        "ul",
+        "t"
+      ],
+      [
+        "ar",
+        "k"
+      ],
+      [
+        "ĠI",
+        "n"
+      ],
+      [
+        "ent",
+        "s"
+      ],
+      [
+        "Ġm",
+        "om"
+      ],
+      [
+        "at",
+        "ed"
+      ],
+      [
+        "i",
+        "re"
+      ],
+      [
+        "ing",
+        "s"
+      ],
+      [
+        "ĠO",
+        "ne"
+      ],
+      [
+        "Ġ",
+        "2"
+      ],
+      [
+        "i",
+        "b"
+      ],
+      [
+        "Ġs",
+        "m"
+      ],
+      [
+        "Ġs",
+        "c"
+      ],
+      [
+        "on",
+        "e"
+      ],
+      [
+        "Ġf",
+        "e"
+      ],
+      [
+        "or",
+        "s"
+      ],
+      [
+        "Ġt",
+        "r"
+      ],
+      [
+        "Ġe",
+        "m"
+      ],
+      [
+        "m",
+        "y"
+      ],
+      [
+        "a",
+        "v"
+      ],
+      [
+        "Ġit",
+        "s"
+      ],
+      [
+        "ur",
+        "ing"
+      ],
+      [
+        "Ġha",
+        "ve"
+      ],
+      [
+        "Ġab",
+        "out"
+      ],
+      [
+        "Ġe",
+        "v"
+      ],
+      [
+        "ic",
+        "e"
+      ],
+      [
+        "Ġh",
+        "ow"
+      ],
+      [
+        "Ġst",
+        "r"
+      ],
+      [
+        "it",
+        "ies"
+      ],
+      [
+        "Ġthe",
+        "se"
+      ],
+      [
+        "ĠTh",
+        "is"
+      ],
+      [
+        "Ġc",
+        "re"
+      ],
+      [
+        "Ġw",
+        "ant"
+      ],
+      [
+        "o",
+        "v"
+      ],
+      [
+        "Ġd",
+        "o"
+      ],
+      [
+        "res",
+        "s"
+      ],
+      [
+        "Ġha",
+        "pp"
+      ],
+      [
+        "Ġg",
+        "o"
+      ],
+      [
+        "Ġu",
+        "nder"
+      ],
+      [
+        "ri",
+        "end"
+      ],
+      [
+        "Ġhe",
+        "l"
+      ],
+      [
+        "o",
+        "y"
+      ],
+      [
+        "Ġa",
+        "r"
+      ],
+      [
+        "if",
+        "ic"
+      ],
+      [
+        "oo",
+        "d"
+      ],
+      [
+        "ment",
+        "s"
+      ],
+      [
+        "Ġwhe",
+        "n"
+      ],
+      [
+        "Ġo",
+        "ther"
+      ],
+      [
+        "Ġc",
+        "ould"
+      ],
+      [
+        "Ġt",
+        "ra"
+      ],
+      [
+        "Ġo",
+        "ver"
+      ],
+      [
+        "am",
+        "e"
+      ],
+      [
+        "ou",
+        "nd"
+      ],
+      [
+        ".",
+        "\""
+      ],
+      [
+        "ar",
+        "y"
+      ],
+      [
+        "n",
+        "ce"
+      ],
+      [
+        "Ġl",
+        "oo"
+      ],
+      [
+        "il",
+        "ity"
+      ],
+      [
+        "Ġp",
+        "re"
+      ],
+      [
+        "Ġf",
+        "riend"
+      ],
+      [
+        "d",
+        "uct"
+      ],
+      [
+        "Ġhel",
+        "p"
+      ],
+      [
+        "Ġth",
+        "rough"
+      ],
+      [
+        "p",
+        "ect"
+      ],
+      [
+        "itt",
+        "le"
+      ],
+      [
+        "n",
+        "ow"
+      ],
+      [
+        "Ġb",
+        "et"
+      ],
+      [
+        "Ġo",
+        "ur"
+      ],
+      [
+        "Ġof",
+        "f"
+      ],
+      [
+        "Ġin",
+        "d"
+      ],
+      [
+        "ent",
+        "ial"
+      ],
+      [
+        "Ġ",
+        "qu"
+      ],
+      [
+        "Ġwe",
+        "re"
+      ],
+      [
+        "d",
+        "it"
+      ],
+      [
+        "as",
+        "s"
+      ],
+      [
+        "ay",
+        "s"
+      ],
+      [
+        "ĠS",
+        "t"
+      ],
+      [
+        "Ġcom",
+        "m"
+      ],
+      [
+        "a",
+        "ce"
+      ],
+      [
+        "Ġcon",
+        "s"
+      ],
+      [
+        "he",
+        "d"
+      ],
+      [
+        "Ġex",
+        "pl"
+      ],
+      [
+        "Ġs",
+        "ome"
+      ],
+      [
+        "Ġw",
+        "ill"
+      ],
+      [
+        "Ġp",
+        "er"
+      ],
+      [
+        "Ġl",
+        "ittle"
+      ],
+      [
+        "at",
+        "er"
+      ],
+      [
+        "it",
+        "e"
+      ],
+      [
+        "Ġpro",
+        "v"
+      ],
+      [
+        "h",
+        "ing"
+      ],
+      [
+        "st",
+        "and"
+      ],
+      [
+        "ra",
+        "ct"
+      ],
+      [
+        "Ġ",
+        "very"
+      ],
+      [
+        "ar",
+        "n"
+      ],
+      [
+        "Ġwh",
+        "o"
+      ],
+      [
+        "Ġb",
+        "ig"
+      ],
+      [
+        "Ġwh",
+        "at"
+      ],
+      [
+        "ou",
+        "gh"
+      ],
+      [
+        "ĠA",
+        "s"
+      ],
+      [
+        "w",
+        "e"
+      ],
+      [
+        "Ġd",
+        "es"
+      ],
+      [
+        "a",
+        "k"
+      ],
+      [
+        "i",
+        "a"
+      ],
+      [
+        "ure",
+        "s"
+      ],
+      [
+        "en",
+        "s"
+      ],
+      [
+        "g",
+        "et"
+      ],
+      [
+        "Ġa",
+        "g"
+      ],
+      [
+        "Ġc",
+        "ol"
+      ],
+      [
+        "le",
+        "ct"
+      ],
+      [
+        "Ġwh",
+        "ile"
+      ],
+      [
+        "Ġm",
+        "ore"
+      ],
+      [
+        "ic",
+        "h"
+      ],
+      [
+        "Ġa",
+        "cc"
+      ],
+      [
+        "on",
+        "d"
+      ],
+      [
+        "o",
+        "se"
+      ],
+      [
+        "Ġsu",
+        "ch"
+      ],
+      [
+        "he",
+        "n"
+      ],
+      [
+        "Ġin",
+        "v"
+      ],
+      [
+        "Ġon",
+        "e"
+      ],
+      [
+        "Ġde",
+        "c"
+      ],
+      [
+        "ot",
+        "h"
+      ],
+      [
+        "l",
+        "es"
+      ],
+      [
+        "Ġp",
+        "art"
+      ],
+      [
+        "a",
+        "il"
+      ],
+      [
+        "Ġh",
+        "im"
+      ],
+      [
+        "l",
+        "ow"
+      ],
+      [
+        "Ġto",
+        "o"
+      ],
+      [
+        "an",
+        "g"
+      ],
+      [
+        "Ġa",
+        "m"
+      ],
+      [
+        "Ġne",
+        "w"
+      ],
+      [
+        "Ġsa",
+        "w"
+      ],
+      [
+        "c",
+        "ess"
+      ],
+      [
+        "om",
+        "et"
+      ],
+      [
+        "as",
+        "e"
+      ],
+      [
+        "Ġf",
+        "un"
+      ],
+      [
+        "Ġup",
+        "on"
+      ],
+      [
+        "Ġc",
+        "r"
+      ],
+      [
+        "Ġbe",
+        "c"
+      ],
+      [
+        "Ġhapp",
+        "y"
+      ],
+      [
+        "ĠT",
+        "im"
+      ],
+      [
+        "ĠB",
+        "ut"
+      ],
+      [
+        "a",
+        "u"
+      ],
+      [
+        "Ġsp",
+        "ec"
+      ],
+      [
+        "er",
+        "v"
+      ],
+      [
+        "Ġre",
+        "c"
+      ],
+      [
+        "re",
+        "e"
+      ],
+      [
+        "ic",
+        "s"
+      ],
+      [
+        "Ġb",
+        "ack"
+      ],
+      [
+        "ro",
+        "w"
+      ],
+      [
+        "----",
+        "----"
+      ],
+      [
+        "f",
+        "ere"
+      ],
+      [
+        "on",
+        "s"
+      ],
+      [
+        "!",
+        "\""
+      ],
+      [
+        "Ġin",
+        "ter"
+      ],
+      [
+        "Ġk",
+        "now"
+      ],
+      [
+        "Ġex",
+        "per"
+      ],
+      [
+        "Ġre",
+        "l"
+      ],
+      [
+        "y",
+        "s"
+      ],
+      [
+        "i",
+        "qu"
+      ],
+      [
+        "Ġv",
+        "ar"
+      ],
+      [
+        "Ġinc",
+        "l"
+      ],
+      [
+        "ĠA",
+        "n"
+      ],
+      [
+        "O",
+        "nce"
+      ],
+      [
+        "ul",
+        "ar"
+      ],
+      [
+        "Ġin",
+        "s"
+      ],
+      [
+        "Ġe",
+        "very"
+      ],
+      [
+        "vel",
+        "op"
+      ],
+      [
+        "is",
+        "e"
+      ],
+      [
+        "an",
+        "c"
+      ],
+      [
+        "Ġe",
+        "ff"
+      ],
+      [
+        "or",
+        "d"
+      ],
+      [
+        "Ġs",
+        "ign"
+      ],
+      [
+        "ch",
+        "n"
+      ],
+      [
+        "Ġm",
+        "y"
+      ],
+      [
+        "ol",
+        "og"
+      ],
+      [
+        "or",
+        "y"
+      ],
+      [
+        "Ġs",
+        "omet"
+      ],
+      [
+        "se",
+        "l"
+      ],
+      [
+        "Ġ",
+        "ra"
+      ],
+      [
+        "il",
+        "d"
+      ],
+      [
+        "Ġh",
+        "as"
+      ],
+      [
+        "o",
+        "ve"
+      ],
+      [
+        "Ġth",
+        "an"
+      ],
+      [
+        "Ġd",
+        "id"
+      ],
+      [
+        "Ġdis",
+        "c"
+      ],
+      [
+        "Ġa",
+        "round"
+      ],
+      [
+        "at",
+        "ive"
+      ],
+      [
+        "at",
+        "es"
+      ],
+      [
+        "Ġin",
+        "st"
+      ],
+      [
+        "e",
+        "ar"
+      ],
+      [
+        "ic",
+        "es"
+      ],
+      [
+        "t",
+        "ain"
+      ],
+      [
+        "e",
+        "f"
+      ],
+      [
+        "Ġ",
+        "Y"
+      ],
+      [
+        "l",
+        "ed"
+      ],
+      [
+        "Ġ",
+        "ke"
+      ],
+      [
+        "Ġd",
+        "if"
+      ],
+      [
+        "ir",
+        "st"
+      ],
+      [
+        "Ġincl",
+        "ud"
+      ],
+      [
+        "a",
+        "king"
+      ],
+      [
+        "are",
+        "d"
+      ],
+      [
+        "l",
+        "ic"
+      ],
+      [
+        "Ġse",
+        "e"
+      ],
+      [
+        "Ġw",
+        "ould"
+      ],
+      [
+        "o",
+        "b"
+      ],
+      [
+        "Ġle",
+        "arn"
+      ],
+      [
+        "v",
+        "ing"
+      ],
+      [
+        "Ġp",
+        "r"
+      ],
+      [
+        "Ġt",
+        "w"
+      ],
+      [
+        "ver",
+        "s"
+      ],
+      [
+        "ir",
+        "l"
+      ],
+      [
+        "Ġa",
+        "ct"
+      ],
+      [
+        "Ġan",
+        "y"
+      ],
+      [
+        "u",
+        "g"
+      ],
+      [
+        "u",
+        "b"
+      ],
+      [
+        "Ġwant",
+        "ed"
+      ],
+      [
+        "i",
+        "ence"
+      ],
+      [
+        "we",
+        "en"
+      ],
+      [
+        "Ġre",
+        "m"
+      ],
+      [
+        "t",
+        "ing"
+      ],
+      [
+        "al",
+        "s"
+      ],
+      [
+        "Ġre",
+        "g"
+      ],
+      [
+        "o",
+        "in"
+      ],
+      [
+        "h",
+        "ip"
+      ],
+      [
+        "ow",
+        "n"
+      ],
+      [
+        "ic",
+        "k"
+      ],
+      [
+        "Ġunder",
+        "stand"
+      ],
+      [
+        "Ġwh",
+        "ich"
+      ],
+      [
+        "p",
+        "h"
+      ],
+      [
+        "Ġa",
+        "c"
+      ],
+      [
+        "Ġbet",
+        "ween"
+      ],
+      [
+        "Ġfriend",
+        "s"
+      ],
+      [
+        "m",
+        "s"
+      ],
+      [
+        "s",
+        "o"
+      ],
+      [
+        "Ġg",
+        "irl"
+      ],
+      [
+        "Ġs",
+        "y"
+      ],
+      [
+        "ow",
+        "er"
+      ],
+      [
+        "re",
+        "d"
+      ],
+      [
+        "Ġre",
+        "al"
+      ],
+      [
+        "Ġs",
+        "k"
+      ],
+      [
+        "Ġwhe",
+        "re"
+      ],
+      [
+        "Ġb",
+        "oth"
+      ],
+      [
+        "Ġm",
+        "ake"
+      ],
+      [
+        "e",
+        "ver"
+      ],
+      [
+        "Ġ",
+        "K"
+      ],
+      [
+        "pp",
+        "ort"
+      ],
+      [
+        "Ġ",
+        "3"
+      ],
+      [
+        "ĠH",
+        "ow"
+      ],
+      [
+        "en",
+        "c"
+      ],
+      [
+        "Ġne",
+        "ed"
+      ],
+      [
+        "p",
+        "le"
+      ],
+      [
+        "ri",
+        "b"
+      ],
+      [
+        "ad",
+        "e"
+      ],
+      [
+        "ĠB",
+        "en"
+      ],
+      [
+        "Ġle",
+        "t"
+      ],
+      [
+        "g",
+        "an"
+      ],
+      [
+        "Ġte",
+        "chn"
+      ],
+      [
+        "Ġh",
+        "igh"
+      ],
+      [
+        "Ġvar",
+        "ious"
+      ],
+      [
+        "ĠB",
+        "y"
+      ],
+      [
+        "ĠC",
+        "h"
+      ],
+      [
+        "f",
+        "ter"
+      ],
+      [
+        "ou",
+        "nt"
+      ],
+      [
+        "Ġ",
+        "V"
+      ],
+      [
+        "?",
+        "\""
+      ],
+      [
+        "Ġprov",
+        "id"
+      ],
+      [
+        "am",
+        "ed"
+      ],
+      [
+        "Ġd",
+        "el"
+      ],
+      [
+        "he",
+        "s"
+      ],
+      [
+        "al",
+        "th"
+      ],
+      [
+        "l",
+        "l"
+      ],
+      [
+        "Ġst",
+        "art"
+      ],
+      [
+        "Ġex",
+        "am"
+      ],
+      [
+        "Ġal",
+        "so"
+      ],
+      [
+        "Ġsomet",
+        "hing"
+      ],
+      [
+        "ov",
+        "ed"
+      ],
+      [
+        "ar",
+        "m"
+      ],
+      [
+        "Ġde",
+        "velop"
+      ],
+      [
+        "ate",
+        "g"
+      ],
+      [
+        "Ġdif",
+        "fere"
+      ],
+      [
+        "it",
+        "ed"
+      ],
+      [
+        "Ġc",
+        "o"
+      ],
+      [
+        "Ġc",
+        "are"
+      ],
+      [
+        "n",
+        "ing"
+      ],
+      [
+        "as",
+        "ed"
+      ],
+      [
+        "f",
+        "t"
+      ],
+      [
+        "w",
+        "ard"
+      ],
+      [
+        "Ġn",
+        "o"
+      ],
+      [
+        "Ġtr",
+        "ans"
+      ],
+      [
+        "u",
+        "es"
+      ],
+      [
+        "x",
+        "t"
+      ],
+      [
+        "it",
+        "s"
+      ],
+      [
+        "Ġb",
+        "l"
+      ],
+      [
+        "re",
+        "at"
+      ],
+      [
+        "b",
+        "er"
+      ],
+      [
+        "iz",
+        "ed"
+      ],
+      [
+        "Ġev",
+        "en"
+      ],
+      [
+        "Ġf",
+        "ound"
+      ],
+      [
+        "Ġp",
+        "e"
+      ],
+      [
+        "Ġcomm",
+        "un"
+      ],
+      [
+        "Ġf",
+        "ind"
+      ],
+      [
+        "in",
+        "ess"
+      ],
+      [
+        "Ġe",
+        "ach"
+      ],
+      [
+        "Ġd",
+        "uring"
+      ],
+      [
+        "Ġw",
+        "ent"
+      ],
+      [
+        "Ġex",
+        "c"
+      ],
+      [
+        "is",
+        "h"
+      ],
+      [
+        "Ġv",
+        "al"
+      ],
+      [
+        "id",
+        "er"
+      ],
+      [
+        "Ġad",
+        "v"
+      ],
+      [
+        "Ġst",
+        "ud"
+      ],
+      [
+        "iv",
+        "id"
+      ],
+      [
+        "ĠT",
+        "om"
+      ],
+      [
+        "ol",
+        "d"
+      ],
+      [
+        "Ġ",
+        "if"
+      ],
+      [
+        "Ġa",
+        "w"
+      ],
+      [
+        "it",
+        "ion"
+      ],
+      [
+        "duct",
+        "ion"
+      ],
+      [
+        "Ġs",
+        "et"
+      ],
+      [
+        "Ġre",
+        "p"
+      ],
+      [
+        "w",
+        "n"
+      ],
+      [
+        "a",
+        "x"
+      ],
+      [
+        "Ġs",
+        "ur"
+      ],
+      [
+        "ot",
+        "her"
+      ],
+      [
+        "Ġp",
+        "os"
+      ],
+      [
+        "Ġp",
+        "ot"
+      ],
+      [
+        "Ġto",
+        "get"
+      ],
+      [
+        "Ġtoget",
+        "her"
+      ],
+      [
+        "Ġsign",
+        "ific"
+      ],
+      [
+        "Ġp",
+        "ers"
+      ],
+      [
+        "ĠW",
+        "h"
+      ],
+      [
+        "n",
+        "ess"
+      ],
+      [
+        "v",
+        "es"
+      ],
+      [
+        "Ġn",
+        "amed"
+      ],
+      [
+        "Ġen",
+        "s"
+      ],
+      [
+        "el",
+        "t"
+      ],
+      [
+        "e",
+        "g"
+      ],
+      [
+        "Ġc",
+        "ar"
+      ],
+      [
+        "ark",
+        "et"
+      ],
+      [
+        "i",
+        "ent"
+      ],
+      [
+        "Ġthe",
+        "n"
+      ],
+      [
+        "Ġas",
+        "s"
+      ],
+      [
+        "Ġb",
+        "u"
+      ],
+      [
+        "Ġat",
+        "t"
+      ],
+      [
+        "Ġd",
+        "own"
+      ],
+      [
+        "iv",
+        "es"
+      ],
+      [
+        "Ġle",
+        "ad"
+      ],
+      [
+        "Ġwor",
+        "ld"
+      ],
+      [
+        "dit",
+        "ional"
+      ],
+      [
+        "ĠU",
+        "n"
+      ],
+      [
+        "Ġag",
+        "ain"
+      ],
+      [
+        "y",
+        "p"
+      ],
+      [
+        "ĠTim",
+        "my"
+      ],
+      [
+        "ro",
+        "s"
+      ],
+      [
+        "Ġexpl",
+        "ore"
+      ],
+      [
+        "ĠI",
+        "nt"
+      ],
+      [
+        "our",
+        "se"
+      ],
+      [
+        "st",
+        "em"
+      ],
+      [
+        "ical",
+        "ly"
+      ],
+      [
+        "Ġp",
+        "h"
+      ],
+      [
+        "j",
+        "ect"
+      ],
+      [
+        "Ġj",
+        "ust"
+      ],
+      [
+        "Ġtw",
+        "o"
+      ],
+      [
+        "al",
+        "ly"
+      ],
+      [
+        "Ġm",
+        "ade"
+      ],
+      [
+        "Ġm",
+        "ay"
+      ],
+      [
+        "Ġdes",
+        "ign"
+      ],
+      [
+        "r",
+        "ic"
+      ],
+      [
+        "ivid",
+        "ual"
+      ],
+      [
+        ",",
+        "\""
+      ],
+      [
+        "f",
+        "ore"
+      ],
+      [
+        "ĠE",
+        "x"
+      ],
+      [
+        "Ġf",
+        "l"
+      ],
+      [
+        "ation",
+        "al"
+      ],
+      [
+        "iz",
+        "e"
+      ],
+      [
+        "Ġas",
+        "ked"
+      ],
+      [
+        "Ġl",
+        "oved"
+      ],
+      [
+        "ere",
+        "d"
+      ],
+      [
+        "Ġ",
+        "ent"
+      ],
+      [
+        "Ġb",
+        "us"
+      ],
+      [
+        "Ġind",
+        "ividual"
+      ],
+      [
+        "Ġth",
+        "ough"
+      ],
+      [
+        "ĠThe",
+        "se"
+      ],
+      [
+        "t",
+        "en"
+      ],
+      [
+        "Ġp",
+        "at"
+      ],
+      [
+        "Ġm",
+        "et"
+      ],
+      [
+        "Ġman",
+        "y"
+      ],
+      [
+        "ĠW",
+        "hen"
+      ],
+      [
+        "ĠW",
+        "e"
+      ],
+      [
+        "Ġf",
+        "elt"
+      ],
+      [
+        "Ġsm",
+        "il"
+      ],
+      [
+        "ĠC",
+        "on"
+      ],
+      [
+        "ĠHow",
+        "ever"
+      ],
+      [
+        "en",
+        "g"
+      ],
+      [
+        "Ġall",
+        "ow"
+      ],
+      [
+        "Ġad",
+        "d"
+      ],
+      [
+        "Ġf",
+        "in"
+      ],
+      [
+        "igh",
+        "ts"
+      ],
+      [
+        "ab",
+        "ility"
+      ],
+      [
+        "Ġre",
+        "qu"
+      ],
+      [
+        "Ġimp",
+        "ort"
+      ],
+      [
+        "Ġpot",
+        "ential"
+      ],
+      [
+        "Ġex",
+        "p"
+      ],
+      [
+        "Ġh",
+        "ome"
+      ],
+      [
+        "ir",
+        "d"
+      ],
+      [
+        "Ġs",
+        "erv"
+      ],
+      [
+        "Ġpro",
+        "cess"
+      ],
+      [
+        ")",
+        "."
+      ],
+      [
+        "rib",
+        "ut"
+      ],
+      [
+        "Ġdiffere",
+        "nt"
+      ],
+      [
+        "iqu",
+        "e"
+      ],
+      [
+        "in",
+        "ing"
+      ],
+      [
+        "oo",
+        "k"
+      ],
+      [
+        "sel",
+        "f"
+      ],
+      [
+        "Ġha",
+        "nd"
+      ],
+      [
+        "in",
+        "es"
+      ],
+      [
+        "o",
+        "ver"
+      ],
+      [
+        "Ġen",
+        "g"
+      ],
+      [
+        "Ġ",
+        "$"
+      ],
+      [
+        "Ġg",
+        "ra"
+      ],
+      [
+        "Ġg",
+        "et"
+      ],
+      [
+        "a",
+        "ve"
+      ],
+      [
+        "id",
+        "ent"
+      ],
+      [
+        "Ġb",
+        "o"
+      ],
+      [
+        "l",
+        "ing"
+      ],
+      [
+        "Ġinv",
+        "ol"
+      ],
+      [
+        "Ġwor",
+        "k"
+      ],
+      [
+        "Ġt",
+        "ake"
+      ],
+      [
+        "Ġapp",
+        "ro"
+      ],
+      [
+        "Ġl",
+        "oc"
+      ],
+      [
+        "ter",
+        "n"
+      ],
+      [
+        "oc",
+        "us"
+      ],
+      [
+        "Ġfe",
+        "el"
+      ],
+      [
+        "an",
+        "ge"
+      ],
+      [
+        "Ġhe",
+        "alth"
+      ],
+      [
+        "Ġb",
+        "r"
+      ],
+      [
+        "Ġp",
+        "ol"
+      ],
+      [
+        "Ġre",
+        "f"
+      ],
+      [
+        "ĠF",
+        "or"
+      ],
+      [
+        "Ġex",
+        "t"
+      ],
+      [
+        "Ġar",
+        "t"
+      ],
+      [
+        "er",
+        "ing"
+      ],
+      [
+        "Ġl",
+        "ong"
+      ],
+      [
+        "at",
+        "a"
+      ],
+      [
+        "ib",
+        "le"
+      ],
+      [
+        "t",
+        "e"
+      ],
+      [
+        ")",
+        ","
+      ],
+      [
+        "w",
+        "ays"
+      ],
+      [
+        "Ġm",
+        "ain"
+      ],
+      [
+        "ĠA",
+        "d"
+      ],
+      [
+        "ĠS",
+        "o"
+      ],
+      [
+        "Ġloo",
+        "ked"
+      ],
+      [
+        "Ġm",
+        "od"
+      ],
+      [
+        "Ġn",
+        "um"
+      ],
+      [
+        "Ġstart",
+        "ed"
+      ],
+      [
+        "Ġv",
+        "is"
+      ],
+      [
+        "Ġaw",
+        "ay"
+      ],
+      [
+        "n",
+        "g"
+      ],
+      [
+        "ros",
+        "s"
+      ],
+      [
+        "Ġre",
+        "d"
+      ],
+      [
+        "Ġch",
+        "all"
+      ],
+      [
+        "ur",
+        "n"
+      ],
+      [
+        "u",
+        "ch"
+      ],
+      [
+        "on",
+        "al"
+      ],
+      [
+        "ur",
+        "al"
+      ],
+      [
+        "ce",
+        "pt"
+      ],
+      [
+        "Ġth",
+        "ings"
+      ],
+      [
+        "Ġf",
+        "ocus"
+      ],
+      [
+        "Ġus",
+        "ing"
+      ],
+      [
+        "er",
+        "g"
+      ],
+      [
+        "Ġs",
+        "im"
+      ],
+      [
+        "Ġth",
+        "ose"
+      ],
+      [
+        "t",
+        "y"
+      ],
+      [
+        "Ġm",
+        "at"
+      ],
+      [
+        "ect",
+        "ion"
+      ],
+      [
+        "Ġpart",
+        "ic"
+      ],
+      [
+        "i",
+        "an"
+      ],
+      [
+        "Ġp",
+        "rom"
+      ],
+      [
+        "v",
+        "ed"
+      ],
+      [
+        "Ġo",
+        "p"
+      ],
+      [
+        "Ġg",
+        "en"
+      ],
+      [
+        "le",
+        "x"
+      ],
+      [
+        "Ġsignific",
+        "ant"
+      ],
+      [
+        "ĠY",
+        "ou"
+      ],
+      [
+        "Ġsmil",
+        "ed"
+      ],
+      [
+        "ĠP",
+        "ro"
+      ],
+      [
+        "Ġc",
+        "ur"
+      ],
+      [
+        "er",
+        "n"
+      ],
+      [
+        "Ġ",
+        "ess"
+      ],
+      [
+        "Ġm",
+        "ight"
+      ],
+      [
+        "id",
+        "ed"
+      ],
+      [
+        "ĠT",
+        "o"
+      ],
+      [
+        "Ġd",
+        "et"
+      ],
+      [
+        "olog",
+        "y"
+      ],
+      [
+        "it",
+        "al"
+      ],
+      [
+        "Ġwith",
+        "in"
+      ],
+      [
+        "ic",
+        "t"
+      ],
+      [
+        "Ġsy",
+        "stem"
+      ],
+      [
+        "Ġg",
+        "l"
+      ],
+      [
+        "ĠC",
+        "om"
+      ],
+      [
+        "Ġs",
+        "oc"
+      ],
+      [
+        "Ġin",
+        "f"
+      ],
+      [
+        "Ġd",
+        "i"
+      ],
+      [
+        "Ġp",
+        "ract"
+      ],
+      [
+        "Ġspec",
+        "ial"
+      ],
+      [
+        "ie",
+        "w"
+      ],
+      [
+        "Ġbe",
+        "fore"
+      ],
+      [
+        "iz",
+        "ing"
+      ],
+      [
+        "Ġstr",
+        "ateg"
+      ],
+      [
+        "Ġb",
+        "oy"
+      ],
+      [
+        "is",
+        "s"
+      ],
+      [
+        "Ġo",
+        "b"
+      ],
+      [
+        "ag",
+        "es"
+      ],
+      [
+        "Ġm",
+        "arket"
+      ],
+      [
+        "Ġf",
+        "irst"
+      ],
+      [
+        "s",
+        "ide"
+      ],
+      [
+        "ro",
+        "duction"
+      ],
+      [
+        "Ġsh",
+        "ow"
+      ],
+      [
+        "Ġp",
+        "res"
+      ],
+      [
+        "or",
+        "ing"
+      ],
+      [
+        "Ġcons",
+        "ider"
+      ],
+      [
+        "Ġbus",
+        "iness"
+      ],
+      [
+        "Ġof",
+        "ten"
+      ],
+      [
+        "Ġg",
+        "row"
+      ],
+      [
+        "w",
+        "or"
+      ],
+      [
+        "Ġs",
+        "ol"
+      ],
+      [
+        "Ġbe",
+        "en"
+      ],
+      [
+        "pp",
+        "ed"
+      ],
+      [
+        "Ġm",
+        "ed"
+      ],
+      [
+        "Ġinclud",
+        "ing"
+      ],
+      [
+        "us",
+        "s"
+      ],
+      [
+        "Ġfor",
+        "m"
+      ],
+      [
+        "i",
+        "ed"
+      ],
+      [
+        "Ġb",
+        "ird"
+      ],
+      [
+        "ol",
+        "low"
+      ],
+      [
+        "ĠI",
+        "m"
+      ],
+      [
+        "Ġun",
+        "ique"
+      ],
+      [
+        "Ġo",
+        "pt"
+      ],
+      [
+        "Ġas",
+        "pect"
+      ],
+      [
+        "it",
+        "ing"
+      ],
+      [
+        "Ġd",
+        "ist"
+      ],
+      [
+        "ĠL",
+        "et"
+      ],
+      [
+        "Ġc",
+        "all"
+      ],
+      [
+        "if",
+        "y"
+      ],
+      [
+        "Ġd",
+        "ue"
+      ],
+      [
+        "Ġdec",
+        "ided"
+      ],
+      [
+        "en",
+        "ces"
+      ],
+      [
+        "Ġal",
+        "ways"
+      ],
+      [
+        "Ġg",
+        "u"
+      ],
+      [
+        "Ġf",
+        "am"
+      ],
+      [
+        "uc",
+        "ial"
+      ],
+      [
+        "op",
+        "le"
+      ],
+      [
+        "ust",
+        "om"
+      ],
+      [
+        "Ġc",
+        "le"
+      ],
+      [
+        "Ġse",
+        "c"
+      ],
+      [
+        "Ġt",
+        "ri"
+      ],
+      [
+        "l",
+        "ess"
+      ],
+      [
+        "Ġg",
+        "ood"
+      ],
+      [
+        "Ġor",
+        "gan"
+      ],
+      [
+        "Ġeff",
+        "ect"
+      ],
+      [
+        "Ġt",
+        "yp"
+      ],
+      [
+        "Ġess",
+        "ential"
+      ],
+      [
+        "Ġcr",
+        "ucial"
+      ],
+      [
+        "Ġr",
+        "an"
+      ],
+      [
+        "Ġsu",
+        "b"
+      ],
+      [
+        "Ġ*",
+        "*"
+      ],
+      [
+        "p",
+        "s"
+      ],
+      [
+        "au",
+        "se"
+      ],
+      [
+        "Ġres",
+        "p"
+      ],
+      [
+        "cc",
+        "ess"
+      ],
+      [
+        "Ġp",
+        "ut"
+      ],
+      [
+        "Ġe",
+        "qu"
+      ],
+      [
+        "if",
+        "e"
+      ],
+      [
+        "ĠInt",
+        "roduction"
+      ],
+      [
+        "Ġo",
+        "wn"
+      ],
+      [
+        "at",
+        "ure"
+      ],
+      [
+        "ward",
+        "s"
+      ],
+      [
+        "Ġinc",
+        "re"
+      ],
+      [
+        "Ġ",
+        "ed"
+      ],
+      [
+        "*",
+        "*"
+      ],
+      [
+        "at",
+        "her"
+      ],
+      [
+        "Ġw",
+        "al"
+      ],
+      [
+        "Ġsa",
+        "f"
+      ],
+      [
+        "ar",
+        "a"
+      ],
+      [
+        "Ġsm",
+        "all"
+      ],
+      [
+        "ĠW",
+        "ith"
+      ],
+      [
+        "d",
+        "en"
+      ],
+      [
+        "it",
+        "le"
+      ],
+      [
+        "ent",
+        "ion"
+      ],
+      [
+        "Ġop",
+        "en"
+      ],
+      [
+        "Ġd",
+        "ata"
+      ],
+      [
+        "Ġpro",
+        "f"
+      ],
+      [
+        "Ġe",
+        "nd"
+      ],
+      [
+        "Ġf",
+        "ollow"
+      ],
+      [
+        "er",
+        "m"
+      ],
+      [
+        "l",
+        "ine"
+      ],
+      [
+        "ou",
+        "se"
+      ],
+      [
+        "a",
+        "ut"
+      ],
+      [
+        "im",
+        "es"
+      ],
+      [
+        "Ġthough",
+        "t"
+      ],
+      [
+        "Ġ",
+        "'"
+      ],
+      [
+        "Ġbe",
+        "h"
+      ],
+      [
+        "n",
+        "y"
+      ],
+      [
+        "b",
+        "le"
+      ],
+      [
+        "p",
+        "or"
+      ],
+      [
+        "ur",
+        "ther"
+      ],
+      [
+        "Ġb",
+        "ra"
+      ],
+      [
+        "Ġa",
+        "fter"
+      ],
+      [
+        "Ġc",
+        "ame"
+      ],
+      [
+        "Ġpe",
+        "ople"
+      ],
+      [
+        "et",
+        "y"
+      ],
+      [
+        "Ġchall",
+        "eng"
+      ],
+      [
+        "ar",
+        "ch"
+      ],
+      [
+        "Ġper",
+        "form"
+      ],
+      [
+        "Ġp",
+        "ower"
+      ],
+      [
+        "iz",
+        "ation"
+      ],
+      [
+        "Ġc",
+        "ult"
+      ],
+      [
+        "Ġf",
+        "act"
+      ],
+      [
+        "ra",
+        "m"
+      ],
+      [
+        "age",
+        "ment"
+      ],
+      [
+        "ak",
+        "es"
+      ],
+      [
+        "Ġunderstand",
+        "ing"
+      ],
+      [
+        "Ġbet",
+        "ter"
+      ],
+      [
+        "Ġin",
+        "form"
+      ],
+      [
+        "Ġp",
+        "ark"
+      ],
+      [
+        "e",
+        "ad"
+      ],
+      [
+        "Ġe",
+        "le"
+      ],
+      [
+        "ag",
+        "ing"
+      ],
+      [
+        "Ġm",
+        "us"
+      ],
+      [
+        "Ġy",
+        "ear"
+      ],
+      [
+        "c",
+        "om"
+      ],
+      [
+        "Ġplay",
+        "ing"
+      ],
+      [
+        "Ġm",
+        "uch"
+      ],
+      [
+        "a",
+        "ir"
+      ],
+      [
+        "Ġf",
+        "ac"
+      ],
+      [
+        "it",
+        "ive"
+      ],
+      [
+        "in",
+        "k"
+      ],
+      [
+        "Ġpro",
+        "duct"
+      ],
+      [
+        "c",
+        "k"
+      ],
+      [
+        "Ġro",
+        "le"
+      ],
+      [
+        "Ġb",
+        "el"
+      ],
+      [
+        "Ġon",
+        "ly"
+      ],
+      [
+        "Ġcon",
+        "n"
+      ],
+      [
+        "Ġw",
+        "ay"
+      ],
+      [
+        "Ġst",
+        "re"
+      ],
+      [
+        "c",
+        "i"
+      ],
+      [
+        "Ġb",
+        "en"
+      ],
+      [
+        "Ġ2",
+        "0"
+      ],
+      [
+        "ĠA",
+        "nd"
+      ],
+      [
+        "Ġfun",
+        "ct"
+      ],
+      [
+        "Ġc",
+        "ustom"
+      ],
+      [
+        "Ġs",
+        "ad"
+      ],
+      [
+        "Ġsu",
+        "ccess"
+      ],
+      [
+        "st",
+        "r"
+      ],
+      [
+        "ere",
+        "st"
+      ],
+      [
+        "ĠS",
+        "p"
+      ],
+      [
+        "Ġpro",
+        "g"
+      ],
+      [
+        "Ġde",
+        "m"
+      ],
+      [
+        "uc",
+        "k"
+      ],
+      [
+        "ire",
+        "d"
+      ],
+      [
+        "Ġc",
+        "he"
+      ],
+      [
+        "Ġcon",
+        "c"
+      ],
+      [
+        "Ġa",
+        "ut"
+      ],
+      [
+        "ĠA",
+        "t"
+      ],
+      [
+        "Ġam",
+        "ong"
+      ],
+      [
+        "an",
+        "ces"
+      ],
+      [
+        "pport",
+        "un"
+      ],
+      [
+        "Ġ",
+        "ide"
+      ],
+      [
+        "Ġloo",
+        "k"
+      ],
+      [
+        "T",
+        "itle"
+      ],
+      [
+        "Ġbe",
+        "ing"
+      ],
+      [
+        "ug",
+        "g"
+      ],
+      [
+        "Ġcon",
+        "f"
+      ],
+      [
+        "al",
+        "ity"
+      ],
+      [
+        "Ġmain",
+        "tain"
+      ],
+      [
+        "Ġw",
+        "ater"
+      ],
+      [
+        "Ġf",
+        "i"
+      ],
+      [
+        "a",
+        "w"
+      ],
+      [
+        "d",
+        "ay"
+      ],
+      [
+        "Ġbu",
+        "ild"
+      ],
+      [
+        "Ġ",
+        "4"
+      ],
+      [
+        "Ġke",
+        "y"
+      ],
+      [
+        "Ġch",
+        "ar"
+      ],
+      [
+        "Ġac",
+        "ross"
+      ],
+      [
+        "ib",
+        "ility"
+      ],
+      [
+        "ĠM",
+        "om"
+      ],
+      [
+        "ent",
+        "ly"
+      ],
+      [
+        "Ġimp",
+        "ro"
+      ],
+      [
+        "el",
+        "d"
+      ],
+      [
+        "ic",
+        "ation"
+      ],
+      [
+        "ist",
+        "s"
+      ],
+      [
+        "ĠS",
+        "am"
+      ],
+      [
+        "v",
+        "en"
+      ],
+      [
+        "Ġt",
+        "re"
+      ],
+      [
+        "--------",
+        "--------"
+      ],
+      [
+        "ar",
+        "ing"
+      ],
+      [
+        "a",
+        "pt"
+      ],
+      [
+        "ou",
+        "n"
+      ],
+      [
+        "Ġre",
+        "ad"
+      ],
+      [
+        "Ġto",
+        "wards"
+      ],
+      [
+        "enc",
+        "y"
+      ],
+      [
+        "at",
+        "h"
+      ],
+      [
+        "Ġcont",
+        "ribut"
+      ],
+      [
+        "Ġdisc",
+        "uss"
+      ],
+      [
+        "ir",
+        "on"
+      ],
+      [
+        "or",
+        "ies"
+      ],
+      [
+        "Ġg",
+        "ot"
+      ],
+      [
+        "Ġb",
+        "ro"
+      ],
+      [
+        "Ġs",
+        "ays"
+      ],
+      [
+        "Ġdo",
+        "es"
+      ],
+      [
+        "Ġan",
+        "other"
+      ],
+      [
+        "Ġs",
+        "w"
+      ],
+      [
+        "ĠI",
+        "I"
+      ],
+      [
+        "Ġo",
+        "ld"
+      ],
+      [
+        "Ġacc",
+        "ess"
+      ],
+      [
+        "is",
+        "m"
+      ],
+      [
+        "ne",
+        "w"
+      ],
+      [
+        "ĠWh",
+        "ile"
+      ],
+      [
+        "Ġan",
+        "al"
+      ],
+      [
+        "at",
+        "ch"
+      ],
+      [
+        "Ġexc",
+        "ited"
+      ],
+      [
+        "Ġexper",
+        "ience"
+      ],
+      [
+        "Ġbec",
+        "ause"
+      ],
+      [
+        "Ġdevelop",
+        "ment"
+      ],
+      [
+        "Ġg",
+        "r"
+      ],
+      [
+        "ol",
+        "s"
+      ],
+      [
+        "Ġm",
+        "in"
+      ],
+      [
+        "ate",
+        "ly"
+      ],
+      [
+        "Ġo",
+        "pportun"
+      ],
+      [
+        "Ġ",
+        "ident"
+      ],
+      [
+        "iv",
+        "ing"
+      ],
+      [
+        "Ġtoo",
+        "k"
+      ],
+      [
+        "Ġwith",
+        "out"
+      ],
+      [
+        "Ġp",
+        "ur"
+      ],
+      [
+        "Ġcont",
+        "in"
+      ],
+      [
+        "Ġis",
+        "s"
+      ],
+      [
+        "Ġp",
+        "ass"
+      ],
+      [
+        "Ġr",
+        "un"
+      ],
+      [
+        "Ġus",
+        "ed"
+      ],
+      [
+        "our",
+        "ces"
+      ],
+      [
+        "b",
+        "ers"
+      ],
+      [
+        "Ġsk",
+        "ill"
+      ],
+      [
+        "Ġp",
+        "op"
+      ],
+      [
+        "ĠS",
+        "ara"
+      ],
+      [
+        "he",
+        "re"
+      ],
+      [
+        "Ġb",
+        "est"
+      ],
+      [
+        "Ġprov",
+        "ide"
+      ],
+      [
+        "Ġout",
+        "side"
+      ],
+      [
+        "Ġexper",
+        "i"
+      ],
+      [
+        "ar",
+        "s"
+      ],
+      [
+        "in",
+        "s"
+      ],
+      [
+        "Ġh",
+        "ist"
+      ],
+      [
+        "ĠA",
+        "m"
+      ],
+      [
+        "Ġimp",
+        "act"
+      ],
+      [
+        "and",
+        "s"
+      ],
+      [
+        "ot",
+        "s"
+      ],
+      [
+        "e",
+        "y"
+      ],
+      [
+        "et",
+        "s"
+      ],
+      [
+        "Ġm",
+        "ult"
+      ],
+      [
+        "as",
+        "ing"
+      ],
+      [
+        "Ġrel",
+        "ations"
+      ],
+      [
+        "il",
+        "ities"
+      ],
+      [
+        "ĠN",
+        "ow"
+      ],
+      [
+        "ar",
+        "ly"
+      ],
+      [
+        "ut",
+        "ion"
+      ],
+      [
+        "Ġen",
+        "c"
+      ],
+      [
+        "Ġt",
+        "al"
+      ],
+      [
+        "Ġcare",
+        "ful"
+      ],
+      [
+        "Ġint",
+        "erest"
+      ],
+      [
+        "oin",
+        "t"
+      ],
+      [
+        "Ġm",
+        "em"
+      ],
+      [
+        "v",
+        "iron"
+      ],
+      [
+        "ĠE",
+        "m"
+      ],
+      [
+        "Ġse",
+        "em"
+      ],
+      [
+        "Ġdid",
+        "n"
+      ],
+      [
+        "es",
+        "p"
+      ],
+      [
+        "Ġbe",
+        "aut"
+      ],
+      [
+        "in",
+        "ation"
+      ],
+      [
+        "r",
+        "u"
+      ],
+      [
+        "Ġpers",
+        "onal"
+      ],
+      [
+        "iv",
+        "ed"
+      ],
+      [
+        "Ġcre",
+        "ate"
+      ],
+      [
+        "Ġh",
+        "um"
+      ],
+      [
+        "Ġb",
+        "re"
+      ],
+      [
+        "Ġb",
+        "all"
+      ],
+      [
+        "ĠM",
+        "ax"
+      ],
+      [
+        "ĠU",
+        "nder"
+      ],
+      [
+        "ire",
+        "ct"
+      ],
+      [
+        "ĠF",
+        "rom"
+      ],
+      [
+        "ĠH",
+        "er"
+      ],
+      [
+        "Ġs",
+        "un"
+      ],
+      [
+        "b",
+        "y"
+      ],
+      [
+        "Ġa",
+        "v"
+      ],
+      [
+        "Ġme",
+        "an"
+      ],
+      [
+        "n",
+        "a"
+      ],
+      [
+        "Ġse",
+        "ver"
+      ],
+      [
+        "Ġs",
+        "er"
+      ],
+      [
+        "Ġimport",
+        "ant"
+      ],
+      [
+        "Ġte",
+        "am"
+      ],
+      [
+        "Ġl",
+        "ist"
+      ],
+      [
+        "Ġindividual",
+        "s"
+      ],
+      [
+        "iv",
+        "ity"
+      ],
+      [
+        "Ġu",
+        "se"
+      ],
+      [
+        "ant",
+        "s"
+      ],
+      [
+        "Ġd",
+        "og"
+      ],
+      [
+        "it",
+        "ical"
+      ],
+      [
+        "Ġed",
+        "uc"
+      ],
+      [
+        "Ġ",
+        "="
+      ],
+      [
+        "Ġpro",
+        "t"
+      ],
+      [
+        "Ġm",
+        "ost"
+      ],
+      [
+        "ĠJ",
+        "o"
+      ],
+      [
+        "Ġwh",
+        "y"
+      ],
+      [
+        "ab",
+        "or"
+      ],
+      [
+        "or",
+        "ts"
+      ],
+      [
+        "c",
+        "on"
+      ],
+      [
+        "re",
+        "n"
+      ],
+      [
+        "Ġexam",
+        "ple"
+      ],
+      [
+        "Ġben",
+        "ef"
+      ],
+      [
+        "p",
+        "r"
+      ],
+      [
+        "Ġde",
+        "ep"
+      ],
+      [
+        "Ġpl",
+        "an"
+      ],
+      [
+        "at",
+        "form"
+      ],
+      [
+        "Ġto",
+        "p"
+      ],
+      [
+        "Ġt",
+        "urn"
+      ],
+      [
+        "Ġ",
+        "est"
+      ],
+      [
+        "Ġpro",
+        "per"
+      ],
+      [
+        "Ġm",
+        "ust"
+      ],
+      [
+        "Ġcall",
+        "ed"
+      ],
+      [
+        "Ġpartic",
+        "ular"
+      ],
+      [
+        "Ġsu",
+        "pport"
+      ],
+      [
+        "Ġu",
+        "nt"
+      ],
+      [
+        "Ġc",
+        "or"
+      ],
+      [
+        "ive",
+        "ly"
+      ],
+      [
+        "Ġen",
+        "h"
+      ],
+      [
+        "Ġde",
+        "p"
+      ],
+      [
+        "Ġsever",
+        "al"
+      ],
+      [
+        "Ġb",
+        "ased"
+      ],
+      [
+        "Ġgen",
+        "er"
+      ],
+      [
+        "Ġg",
+        "re"
+      ],
+      [
+        "ĠM",
+        "ore"
+      ],
+      [
+        "ĠA",
+        "l"
+      ],
+      [
+        "ĠD",
+        "e"
+      ],
+      [
+        "Ġst",
+        "ill"
+      ],
+      [
+        "oc",
+        "k"
+      ],
+      [
+        "ent",
+        "al"
+      ],
+      [
+        "el",
+        "s"
+      ],
+      [
+        "Ġde",
+        "f"
+      ],
+      [
+        "i",
+        "ke"
+      ],
+      [
+        "Ġcl",
+        "os"
+      ],
+      [
+        "Ġc",
+        "ourse"
+      ],
+      [
+        "e",
+        "w"
+      ],
+      [
+        "pl",
+        "oy"
+      ],
+      [
+        "pl",
+        "es"
+      ],
+      [
+        "as",
+        "es"
+      ],
+      [
+        "Ġli",
+        "ked"
+      ],
+      [
+        "is",
+        "hed"
+      ],
+      [
+        "ĠF",
+        "irst"
+      ],
+      [
+        "in",
+        "ed"
+      ],
+      [
+        "ĠUnder",
+        "stand"
+      ],
+      [
+        "n",
+        "er"
+      ],
+      [
+        "Ġsh",
+        "are"
+      ],
+      [
+        "Ġk",
+        "new"
+      ],
+      [
+        "Ġw",
+        "r"
+      ],
+      [
+        "i",
+        "er"
+      ],
+      [
+        "0",
+        "0"
+      ],
+      [
+        "Ġre",
+        "se"
+      ],
+      [
+        "v",
+        "iew"
+      ],
+      [
+        "l",
+        "u"
+      ],
+      [
+        "Ġapp",
+        "lic"
+      ],
+      [
+        "Ġd",
+        "ra"
+      ],
+      [
+        "Ġm",
+        "aking"
+      ],
+      [
+        "i",
+        "ents"
+      ],
+      [
+        "Ġinv",
+        "est"
+      ],
+      [
+        "Ġen",
+        "viron"
+      ],
+      [
+        "a",
+        "z"
+      ],
+      [
+        "r",
+        "on"
+      ],
+      [
+        "er",
+        "tain"
+      ],
+      [
+        "au",
+        "gh"
+      ],
+      [
+        "Ġm",
+        "on"
+      ],
+      [
+        "Ġcom",
+        "e"
+      ],
+      [
+        "Ġo",
+        "per"
+      ],
+      [
+        "iqu",
+        "es"
+      ],
+      [
+        "Ġd",
+        "on"
+      ],
+      [
+        "t",
+        "o"
+      ],
+      [
+        "Ġt",
+        "ree"
+      ],
+      [
+        "ual",
+        "ly"
+      ],
+      [
+        "Ġun",
+        "it"
+      ],
+      [
+        "ĠE",
+        "n"
+      ],
+      [
+        "i",
+        "o"
+      ],
+      [
+        "Ġsh",
+        "ould"
+      ],
+      [
+        "Ġs",
+        "l"
+      ],
+      [
+        "Ġ",
+        "&"
+      ],
+      [
+        "ĠA",
+        "fter"
+      ],
+      [
+        "Ġt",
+        "ry"
+      ],
+      [
+        "in",
+        "ce"
+      ],
+      [
+        "Ġf",
+        "ost"
+      ],
+      [
+        "Ġro",
+        "om"
+      ],
+      [
+        "Ġr",
+        "ight"
+      ],
+      [
+        "Ġcomp",
+        "an"
+      ],
+      [
+        "ater",
+        "ial"
+      ],
+      [
+        "d",
+        "uc"
+      ],
+      [
+        "an",
+        "k"
+      ],
+      [
+        "ĠH",
+        "is"
+      ],
+      [
+        "ou",
+        "d"
+      ],
+      [
+        "Ġcould",
+        "n"
+      ],
+      [
+        "Ġl",
+        "ife"
+      ],
+      [
+        "Ġal",
+        "ong"
+      ],
+      [
+        "el",
+        "f"
+      ],
+      [
+        "v",
+        "ent"
+      ],
+      [
+        "b",
+        "e"
+      ],
+      [
+        "at",
+        "ures"
+      ],
+      [
+        "Ġins",
+        "ide"
+      ],
+      [
+        "Ġconn",
+        "ect"
+      ],
+      [
+        "Ġchalleng",
+        "es"
+      ],
+      [
+        "is",
+        "ion"
+      ],
+      [
+        "Ġke",
+        "ep"
+      ],
+      [
+        "Ġunt",
+        "il"
+      ],
+      [
+        "Ġa",
+        "ff"
+      ],
+      [
+        "Ġsc",
+        "ared"
+      ],
+      [
+        "p",
+        "ort"
+      ],
+      [
+        "eg",
+        "r"
+      ],
+      [
+        "Ġrelations",
+        "hip"
+      ],
+      [
+        "ĠMore",
+        "over"
+      ],
+      [
+        "u",
+        "p"
+      ],
+      [
+        "oc",
+        "i"
+      ],
+      [
+        "ac",
+        "y"
+      ],
+      [
+        "Ġcre",
+        "ating"
+      ],
+      [
+        "ub",
+        "lic"
+      ],
+      [
+        "Ġstr",
+        "ong"
+      ],
+      [
+        "Ġd",
+        "ig"
+      ],
+      [
+        "Ġpl",
+        "atform"
+      ],
+      [
+        "Ġrep",
+        "res"
+      ],
+      [
+        "Ġyear",
+        "s"
+      ],
+      [
+        "Ġne",
+        "ver"
+      ],
+      [
+        "ĠA",
+        "r"
+      ],
+      [
+        "c",
+        "hed"
+      ],
+      [
+        "ul",
+        "l"
+      ],
+      [
+        "Ġother",
+        "s"
+      ],
+      [
+        "Ġinform",
+        "ation"
+      ],
+      [
+        "Ġstrateg",
+        "ies"
+      ],
+      [
+        "'",
+        "re"
+      ],
+      [
+        "Ġp",
+        "ar"
+      ],
+      [
+        "Ġcom",
+        "es"
+      ],
+      [
+        "ĠUn",
+        "it"
+      ],
+      [
+        "Ġto",
+        "ys"
+      ],
+      [
+        "ĠR",
+        "e"
+      ],
+      [
+        "Ġoff",
+        "er"
+      ],
+      [
+        "Ġc",
+        "ount"
+      ],
+      [
+        "h",
+        "od"
+      ],
+      [
+        "Ġh",
+        "ard"
+      ],
+      [
+        "ch",
+        "o"
+      ],
+      [
+        "Ġsh",
+        "ap"
+      ],
+      [
+        "Ġlearn",
+        "ing"
+      ],
+      [
+        "Ġwe",
+        "b"
+      ],
+      [
+        "Ġover",
+        "all"
+      ],
+      [
+        "um",
+        "p"
+      ],
+      [
+        "u",
+        "nd"
+      ],
+      [
+        "Ġqu",
+        "est"
+      ],
+      [
+        "Ġw",
+        "ell"
+      ],
+      [
+        "Ġd",
+        "ad"
+      ],
+      [
+        "Ġp",
+        "ri"
+      ],
+      [
+        "Ġmus",
+        "ic"
+      ],
+      [
+        "Ġst",
+        "and"
+      ],
+      [
+        "Ġc",
+        "ra"
+      ],
+      [
+        "Ġprovid",
+        "ing"
+      ],
+      [
+        "Ġe",
+        "ver"
+      ],
+      [
+        "ĠUnderstand",
+        "ing"
+      ],
+      [
+        "Ġh",
+        "ouse"
+      ],
+      [
+        "ord",
+        "ing"
+      ],
+      [
+        "den",
+        "ly"
+      ],
+      [
+        "Ġpos",
+        "s"
+      ],
+      [
+        "ne",
+        "y"
+      ],
+      [
+        "ro",
+        "l"
+      ],
+      [
+        "og",
+        "n"
+      ],
+      [
+        "Ġg",
+        "rou"
+      ],
+      [
+        "Ġf",
+        "as"
+      ],
+      [
+        "ou",
+        "ra"
+      ],
+      [
+        "Ġmom",
+        "my"
+      ],
+      [
+        "Ġrem",
+        "ain"
+      ],
+      [
+        "an",
+        "e"
+      ],
+      [
+        "Ġl",
+        "ess"
+      ],
+      [
+        "Ġbec",
+        "ome"
+      ],
+      [
+        "l",
+        "abor"
+      ],
+      [
+        "ver",
+        "se"
+      ],
+      [
+        "Ġan",
+        "im"
+      ],
+      [
+        "Ġsoc",
+        "ial"
+      ],
+      [
+        "C",
+        "ourse"
+      ],
+      [
+        "ĠT",
+        "e"
+      ],
+      [
+        "en",
+        "se"
+      ],
+      [
+        "Ġfam",
+        "ily"
+      ],
+      [
+        "T",
+        "h"
+      ],
+      [
+        "o",
+        "ot"
+      ],
+      [
+        "Ġn",
+        "ow"
+      ],
+      [
+        "f",
+        "act"
+      ],
+      [
+        "Ġgrow",
+        "th"
+      ],
+      [
+        "Ġle",
+        "vel"
+      ],
+      [
+        "e",
+        "e"
+      ],
+      [
+        "Ġth",
+        "ree"
+      ],
+      [
+        "Ġj",
+        "our"
+      ],
+      [
+        "Ġre",
+        "le"
+      ],
+      [
+        "Ġd",
+        "irect"
+      ],
+      [
+        "Ġem",
+        "b"
+      ],
+      [
+        "ess",
+        "ional"
+      ],
+      [
+        "Ġf",
+        "urther"
+      ],
+      [
+        "n",
+        "ov"
+      ],
+      [
+        "p",
+        "ar"
+      ],
+      [
+        "Ġens",
+        "uring"
+      ],
+      [
+        "o",
+        "le"
+      ],
+      [
+        "Ġchar",
+        "act"
+      ],
+      [
+        "Ġresp",
+        "ons"
+      ],
+      [
+        "Ġpr",
+        "in"
+      ],
+      [
+        "Ġst",
+        "ay"
+      ],
+      [
+        "Ġhe",
+        "ard"
+      ],
+      [
+        "Ġcomp",
+        "lex"
+      ],
+      [
+        "ly",
+        "ing"
+      ],
+      [
+        "Ġqu",
+        "ick"
+      ],
+      [
+        "Ġin",
+        "it"
+      ],
+      [
+        "en",
+        "ed"
+      ],
+      [
+        "Ġloc",
+        "al"
+      ],
+      [
+        "Ġg",
+        "ain"
+      ],
+      [
+        "Ġ",
+        "\\"
+      ],
+      [
+        "g",
+        "g"
+      ],
+      [
+        "Ġprom",
+        "ot"
+      ],
+      [
+        "Ġl",
+        "ove"
+      ],
+      [
+        "ĠE",
+        "very"
+      ],
+      [
+        "Ġd",
+        "ri"
+      ],
+      [
+        "Ġaspect",
+        "s"
+      ],
+      [
+        "ab",
+        "l"
+      ],
+      [
+        "Ġm",
+        "aterial"
+      ],
+      [
+        "Ġim",
+        "m"
+      ],
+      [
+        "Ġf",
+        "ore"
+      ],
+      [
+        "Ġc",
+        "ap"
+      ],
+      [
+        "Ġs",
+        "it"
+      ],
+      [
+        "ut",
+        "ions"
+      ],
+      [
+        "Ġf",
+        "low"
+      ],
+      [
+        "Ġch",
+        "ild"
+      ],
+      [
+        "Ġind",
+        "ust"
+      ],
+      [
+        "Ġe",
+        "y"
+      ],
+      [
+        "Ġinst",
+        "ance"
+      ],
+      [
+        "Ġres",
+        "ult"
+      ],
+      [
+        "j",
+        "oy"
+      ],
+      [
+        "Ġthrough",
+        "out"
+      ],
+      [
+        "Ġskill",
+        "s"
+      ],
+      [
+        "Ġle",
+        "g"
+      ],
+      [
+        "Ġfact",
+        "ors"
+      ],
+      [
+        "Ġf",
+        "ood"
+      ],
+      [
+        "Ġhe",
+        "re"
+      ],
+      [
+        "iv",
+        "en"
+      ],
+      [
+        "Ġto",
+        "y"
+      ],
+      [
+        "Ġm",
+        "ar"
+      ],
+      [
+        "Ġadd",
+        "ress"
+      ],
+      [
+        "ĠSt",
+        "ep"
+      ],
+      [
+        "Ġinclud",
+        "e"
+      ],
+      [
+        "Ġw",
+        "a"
+      ],
+      [
+        "Ġa",
+        "im"
+      ],
+      [
+        "if",
+        "ul"
+      ],
+      [
+        "Ġem",
+        "ploy"
+      ],
+      [
+        "ĠJ",
+        "ack"
+      ],
+      [
+        "Ġre",
+        "st"
+      ],
+      [
+        "Ġon",
+        "line"
+      ],
+      [
+        "Ġbo",
+        "x"
+      ],
+      [
+        "Ġevery",
+        "one"
+      ],
+      [
+        "pl",
+        "ic"
+      ],
+      [
+        "Ġc",
+        "ent"
+      ],
+      [
+        "Ġreg",
+        "ard"
+      ],
+      [
+        "Ġ",
+        "ve"
+      ],
+      [
+        "am",
+        "p"
+      ],
+      [
+        "Ġcomp",
+        "on"
+      ],
+      [
+        "Ġre",
+        "t"
+      ],
+      [
+        "ri",
+        "es"
+      ],
+      [
+        "Ġens",
+        "ure"
+      ],
+      [
+        "Ġmet",
+        "hod"
+      ],
+      [
+        "Ġopportun",
+        "ities"
+      ],
+      [
+        "og",
+        "ra"
+      ],
+      [
+        "Ġm",
+        "ove"
+      ],
+      [
+        "u",
+        "ed"
+      ],
+      [
+        "Ġins",
+        "ights"
+      ],
+      [
+        "ra",
+        "c"
+      ],
+      [
+        "re",
+        "ad"
+      ],
+      [
+        "Ġbeaut",
+        "iful"
+      ],
+      [
+        "Ġen",
+        "joy"
+      ],
+      [
+        "Ġst",
+        "ep"
+      ],
+      [
+        "Ġl",
+        "ight"
+      ],
+      [
+        "Ġch",
+        "ang"
+      ],
+      [
+        "Ġsystem",
+        "s"
+      ],
+      [
+        "Ġcom",
+        "b"
+      ],
+      [
+        "led",
+        "ge"
+      ],
+      [
+        "Ġplay",
+        "ed"
+      ],
+      [
+        "Ġtechn",
+        "iques"
+      ],
+      [
+        "Ġiss",
+        "ues"
+      ],
+      [
+        "T",
+        "he"
+      ],
+      [
+        "erg",
+        "y"
+      ],
+      [
+        "Ġoff",
+        "ers"
+      ],
+      [
+        "Ġcol",
+        "lect"
+      ],
+      [
+        "Ġlearn",
+        "ed"
+      ],
+      [
+        "Ġspec",
+        "ific"
+      ],
+      [
+        "m",
+        "ore"
+      ],
+      [
+        "Ġtra",
+        "ditional"
+      ],
+      [
+        "Ġstud",
+        "ents"
+      ],
+      [
+        "anc",
+        "ed"
+      ],
+      [
+        "Ġg",
+        "ame"
+      ],
+      [
+        "av",
+        "or"
+      ],
+      [
+        "t",
+        "ed"
+      ],
+      [
+        "Ġr",
+        "is"
+      ],
+      [
+        "th",
+        "ing"
+      ],
+      [
+        "h",
+        "n"
+      ],
+      [
+        "Ġtechn",
+        "ology"
+      ],
+      [
+        "i",
+        "or"
+      ],
+      [
+        "Ġus",
+        "ers"
+      ],
+      [
+        "Ġto",
+        "day"
+      ],
+      [
+        "anc",
+        "ing"
+      ],
+      [
+        "dit",
+        "ions"
+      ],
+      [
+        "ĠAn",
+        "na"
+      ],
+      [
+        "Ġso",
+        "ft"
+      ],
+      [
+        "Ġp",
+        "o"
+      ],
+      [
+        "Ġpop",
+        "ular"
+      ],
+      [
+        "Ġpro",
+        "ject"
+      ],
+      [
+        "Ġcomp",
+        "et"
+      ],
+      [
+        "Ġagain",
+        "st"
+      ],
+      [
+        "Ġha",
+        "ving"
+      ],
+      [
+        "i",
+        "x"
+      ],
+      [
+        "Ġint",
+        "egr"
+      ],
+      [
+        ".",
+        ","
+      ],
+      [
+        "Ġpl",
+        "ace"
+      ],
+      [
+        "Ġcommun",
+        "ity"
+      ],
+      [
+        "Ġrese",
+        "arch"
+      ],
+      [
+        "ĠP",
+        "l"
+      ],
+      [
+        "Ġ",
+        "5"
+      ],
+      [
+        "Ġstud",
+        "y"
+      ],
+      [
+        "ial",
+        "ly"
+      ],
+      [
+        "b",
+        "r"
+      ],
+      [
+        "in",
+        "al"
+      ],
+      [
+        "Ġtra",
+        "vel"
+      ],
+      [
+        "Ġtri",
+        "ed"
+      ],
+      [
+        "ar",
+        "r"
+      ],
+      [
+        "b",
+        "b"
+      ],
+      [
+        "sel",
+        "ves"
+      ],
+      [
+        "Ġres",
+        "ources"
+      ],
+      [
+        "Ġimport",
+        "ance"
+      ],
+      [
+        "f",
+        "ort"
+      ],
+      [
+        "Ġs",
+        "ound"
+      ],
+      [
+        "Ġc",
+        "at"
+      ],
+      [
+        "Ġeff",
+        "ic"
+      ],
+      [
+        "Ġto",
+        "ld"
+      ],
+      [
+        "Ġk",
+        "ind"
+      ],
+      [
+        "Ġprof",
+        "essional"
+      ],
+      [
+        "c",
+        "ed"
+      ],
+      [
+        "Ġappro",
+        "ach"
+      ],
+      [
+        "Ġph",
+        "ys"
+      ],
+      [
+        "Ġinter",
+        "n"
+      ],
+      [
+        "Ġpres",
+        "ent"
+      ],
+      [
+        "Ġinf",
+        "lu"
+      ],
+      [
+        "ĠThe",
+        "n"
+      ],
+      [
+        "Ġass",
+        "oci"
+      ],
+      [
+        "Ġbeh",
+        "ind"
+      ],
+      [
+        "ĠTh",
+        "at"
+      ],
+      [
+        "ditional",
+        "ly"
+      ],
+      [
+        "in",
+        "y"
+      ],
+      [
+        "Ġenviron",
+        "ment"
+      ],
+      [
+        "ore",
+        "d"
+      ],
+      [
+        "Ġele",
+        "ments"
+      ],
+      [
+        "Ġserv",
+        "ices"
+      ],
+      [
+        "Ġval",
+        "ue"
+      ],
+      [
+        "nd",
+        "s"
+      ],
+      [
+        "Ġadv",
+        "ent"
+      ],
+      [
+        "Ġe",
+        "as"
+      ],
+      [
+        "Ġhe",
+        "ad"
+      ],
+      [
+        "Ġne",
+        "ar"
+      ],
+      [
+        "Ġin",
+        "nov"
+      ],
+      [
+        "ip",
+        "le"
+      ],
+      [
+        "Ġpro",
+        "ble"
+      ],
+      [
+        "r",
+        "ist"
+      ],
+      [
+        "Ġp",
+        "ain"
+      ],
+      [
+        "Ġl",
+        "ar"
+      ],
+      [
+        "Ġsaf",
+        "e"
+      ],
+      [
+        "Ġhigh",
+        "l"
+      ],
+      [
+        "Ġc",
+        "ase"
+      ],
+      [
+        "Ġinvol",
+        "ves"
+      ],
+      [
+        "am",
+        "es"
+      ],
+      [
+        "Ġfi",
+        "eld"
+      ],
+      [
+        "ĠS",
+        "ud"
+      ],
+      [
+        "is",
+        "ed"
+      ],
+      [
+        "Ġst",
+        "ory"
+      ],
+      [
+        "ĠM",
+        "an"
+      ],
+      [
+        "Ġbel",
+        "ie"
+      ],
+      [
+        "rou",
+        "d"
+      ],
+      [
+        "Ġext",
+        "ract"
+      ],
+      [
+        "Ġpract",
+        "ices"
+      ],
+      [
+        "Ġc",
+        "ost"
+      ],
+      [
+        "Ġmarket",
+        "ing"
+      ],
+      [
+        "Ġcl",
+        "ass"
+      ],
+      [
+        "g",
+        "ing"
+      ],
+      [
+        "Ġme",
+        "as"
+      ],
+      [
+        "is",
+        "es"
+      ],
+      [
+        "if",
+        "ically"
+      ],
+      [
+        "Ġcle",
+        "an"
+      ],
+      [
+        "Ġm",
+        "akes"
+      ],
+      [
+        "ogra",
+        "ph"
+      ],
+      [
+        "al",
+        "ing"
+      ],
+      [
+        "Ġs",
+        "ay"
+      ],
+      [
+        "Ġallow",
+        "s"
+      ],
+      [
+        "ĠSud",
+        "denly"
+      ],
+      [
+        "g",
+        "er"
+      ],
+      [
+        "y",
+        "z"
+      ],
+      [
+        "Ġloo",
+        "king"
+      ],
+      [
+        "Ġl",
+        "im"
+      ],
+      [
+        "e",
+        "ed"
+      ],
+      [
+        "Ġ",
+        "z"
+      ],
+      [
+        "Ġe",
+        "l"
+      ],
+      [
+        "Ġexpl",
+        "oring"
+      ],
+      [
+        "u",
+        "ce"
+      ],
+      [
+        "Ġp",
+        "roud"
+      ],
+      [
+        "Ġdig",
+        "ital"
+      ],
+      [
+        "ĠAd",
+        "ditionally"
+      ],
+      [
+        "Ġp",
+        "ublic"
+      ],
+      [
+        "Ġs",
+        "elf"
+      ],
+      [
+        "pp",
+        "ing"
+      ],
+      [
+        "Ġperform",
+        "ance"
+      ],
+      [
+        "at",
+        "ic"
+      ],
+      [
+        "Ġdel",
+        "ve"
+      ],
+      [
+        "Ġknow",
+        "n"
+      ],
+      [
+        "f",
+        "ect"
+      ],
+      [
+        "le",
+        "ment"
+      ],
+      [
+        "ac",
+        "es"
+      ],
+      [
+        "Ġc",
+        "ry"
+      ],
+      [
+        "Ġbe",
+        "y"
+      ],
+      [
+        "Ġbey",
+        "ond"
+      ],
+      [
+        "Ġw",
+        "ond"
+      ],
+      [
+        "Ġg",
+        "ave"
+      ],
+      [
+        "wor",
+        "k"
+      ],
+      [
+        "Ġcon",
+        "cept"
+      ],
+      [
+        "ĠK",
+        "ey"
+      ],
+      [
+        "Ġsh",
+        "ared"
+      ],
+      [
+        "Ġlead",
+        "ing"
+      ],
+      [
+        "Ġde",
+        "v"
+      ],
+      [
+        "Ġneed",
+        "s"
+      ],
+      [
+        "ĠThe",
+        "re"
+      ],
+      [
+        "Ġg",
+        "round"
+      ],
+      [
+        "Ġbenef",
+        "its"
+      ],
+      [
+        "o",
+        "ice"
+      ],
+      [
+        "Ġem",
+        "ot"
+      ],
+      [
+        "Ġclos",
+        "er"
+      ],
+      [
+        "Ġsur",
+        "pr"
+      ],
+      [
+        "Ġ",
+        "+"
+      ],
+      [
+        "av",
+        "ig"
+      ],
+      [
+        "Ġcons",
+        "um"
+      ],
+      [
+        "Ġstr",
+        "uct"
+      ],
+      [
+        "Ġhum",
+        "an"
+      ],
+      [
+        "at",
+        "ives"
+      ],
+      [
+        "ĠTh",
+        "rough"
+      ],
+      [
+        "Ġknow",
+        "ledge"
+      ],
+      [
+        "ist",
+        "ic"
+      ],
+      [
+        "Ġs",
+        "at"
+      ],
+      [
+        "Ġnum",
+        "ber"
+      ],
+      [
+        "ĠJo",
+        "hn"
+      ],
+      [
+        "Ġs",
+        "ing"
+      ],
+      [
+        "Ġcommun",
+        "ication"
+      ],
+      [
+        "ab",
+        "les"
+      ],
+      [
+        "ĠCh",
+        "rist"
+      ],
+      [
+        "a",
+        "us"
+      ],
+      [
+        "s",
+        "ing"
+      ],
+      [
+        "Ġm",
+        "ag"
+      ],
+      [
+        "m",
+        "a"
+      ],
+      [
+        "Ġred",
+        "uc"
+      ],
+      [
+        "Ġb",
+        "al"
+      ],
+      [
+        "ill",
+        "ed"
+      ],
+      [
+        "ĠO",
+        "ver"
+      ],
+      [
+        "Ġfocus",
+        "ing"
+      ],
+      [
+        "c",
+        "are"
+      ],
+      [
+        "ĠA",
+        "pp"
+      ],
+      [
+        "Ġbusiness",
+        "es"
+      ],
+      [
+        "Ġest",
+        "abl"
+      ],
+      [
+        "Ġa",
+        "ud"
+      ],
+      [
+        "ys",
+        "is"
+      ],
+      [
+        "Ġjour",
+        "ney"
+      ],
+      [
+        "Ġpr",
+        "im"
+      ],
+      [
+        "iz",
+        "ations"
+      ],
+      [
+        "W",
+        "h"
+      ],
+      [
+        "Ġw",
+        "ind"
+      ],
+      [
+        "Ġt",
+        "er"
+      ],
+      [
+        "Ġc",
+        "ertain"
+      ],
+      [
+        "od",
+        "y"
+      ],
+      [
+        "Ġm",
+        "ess"
+      ],
+      [
+        "Ġexp",
+        "ress"
+      ],
+      [
+        "Ġexperi",
+        "ences"
+      ],
+      [
+        "Ġmaintain",
+        "ing"
+      ],
+      [
+        "c",
+        "ap"
+      ],
+      [
+        "Ġrem",
+        "em"
+      ],
+      [
+        "Ġl",
+        "ived"
+      ],
+      [
+        "Ġpre",
+        "t"
+      ],
+      [
+        "Ġs",
+        "ince"
+      ],
+      [
+        "or",
+        "ical"
+      ],
+      [
+        "Ġcons",
+        "ist"
+      ],
+      [
+        "is",
+        "ing"
+      ],
+      [
+        "p",
+        "os"
+      ],
+      [
+        "Ġt",
+        "reat"
+      ],
+      [
+        "Ġne",
+        "xt"
+      ],
+      [
+        "Ġquick",
+        "ly"
+      ],
+      [
+        "i",
+        "res"
+      ],
+      [
+        "Ġrepres",
+        "ent"
+      ],
+      [
+        "Ġcol",
+        "labor"
+      ],
+      [
+        "Ġide",
+        "a"
+      ],
+      [
+        "Ġsuccess",
+        "ful"
+      ],
+      [
+        "end",
+        "ing"
+      ],
+      [
+        "ro",
+        "p"
+      ],
+      [
+        "Ġne",
+        "cess"
+      ],
+      [
+        "Ġto",
+        "ols"
+      ],
+      [
+        "ic",
+        "y"
+      ],
+      [
+        "ur",
+        "t"
+      ],
+      [
+        "ĠM",
+        "ia"
+      ],
+      [
+        "Ġdet",
+        "ail"
+      ],
+      [
+        "Ġrequ",
+        "ire"
+      ],
+      [
+        "as",
+        "h"
+      ],
+      [
+        "ir",
+        "c"
+      ],
+      [
+        "ell",
+        "ing"
+      ],
+      [
+        "Ġf",
+        "il"
+      ],
+      [
+        "n",
+        "ces"
+      ],
+      [
+        "Ġre",
+        "pl"
+      ],
+      [
+        "Ġd",
+        "ive"
+      ],
+      [
+        "Ġc",
+        "al"
+      ],
+      [
+        "Ġman",
+        "agement"
+      ],
+      [
+        "ers",
+        "hip"
+      ],
+      [
+        "ag",
+        "ine"
+      ],
+      [
+        "Ġcomm",
+        "on"
+      ],
+      [
+        "w",
+        "are"
+      ],
+      [
+        "Ġimpro",
+        "ve"
+      ],
+      [
+        "anc",
+        "ial"
+      ],
+      [
+        "ard",
+        "s"
+      ],
+      [
+        "ch",
+        "ie"
+      ],
+      [
+        "ra",
+        "p"
+      ],
+      [
+        "ĠM",
+        "e"
+      ],
+      [
+        "Ġen",
+        "ergy"
+      ],
+      [
+        "Ġdet",
+        "erm"
+      ],
+      [
+        "Ġg",
+        "reat"
+      ],
+      [
+        "Ġfe",
+        "atures"
+      ],
+      [
+        "Ġallow",
+        "ing"
+      ],
+      [
+        "ic",
+        "ed"
+      ],
+      [
+        "e",
+        "per"
+      ],
+      [
+        "Ġh",
+        "old"
+      ],
+      [
+        "Ġan",
+        "g"
+      ],
+      [
+        "Ġy",
+        "et"
+      ],
+      [
+        "or",
+        "ry"
+      ],
+      [
+        "Ġe",
+        "lect"
+      ],
+      [
+        "'",
+        "ll"
+      ],
+      [
+        "ur",
+        "ity"
+      ],
+      [
+        "u",
+        "fact"
+      ],
+      [
+        "Ġsignificant",
+        "ly"
+      ],
+      [
+        "e",
+        "xt"
+      ],
+      [
+        "i",
+        "et"
+      ],
+      [
+        "ĠS",
+        "h"
+      ],
+      [
+        "Ġinst",
+        "ead"
+      ],
+      [
+        "Ġbe",
+        "gan"
+      ],
+      [
+        "Ġt",
+        "ail"
+      ],
+      [
+        "ol",
+        "l"
+      ],
+      [
+        "Ġav",
+        "ail"
+      ],
+      [
+        "Ġus",
+        "er"
+      ],
+      [
+        "er",
+        "ic"
+      ],
+      [
+        "Ġregard",
+        "ing"
+      ],
+      [
+        "Ġem",
+        "p"
+      ],
+      [
+        "ĠSara",
+        "h"
+      ],
+      [
+        "ĠA",
+        "cc"
+      ],
+      [
+        "Ġincre",
+        "asing"
+      ],
+      [
+        "ĠC",
+        "l"
+      ],
+      [
+        "Ġeduc",
+        "ation"
+      ],
+      [
+        "re",
+        "ci"
+      ],
+      [
+        "d",
+        "y"
+      ],
+      [
+        "al",
+        "e"
+      ],
+      [
+        "Ġcont",
+        "rol"
+      ],
+      [
+        "Ġd",
+        "r"
+      ],
+      [
+        "Ġwor",
+        "king"
+      ],
+      [
+        "Ġprovid",
+        "ed"
+      ],
+      [
+        "Ġcompon",
+        "ents"
+      ],
+      [
+        "Ġf",
+        "ace"
+      ],
+      [
+        "or",
+        "por"
+      ],
+      [
+        "Ġmod",
+        "ern"
+      ],
+      [
+        "ĠO",
+        "n"
+      ],
+      [
+        "Ġconc",
+        "ern"
+      ],
+      [
+        "p",
+        "re"
+      ],
+      [
+        "Ġrec",
+        "ent"
+      ],
+      [
+        "Ġmult",
+        "iple"
+      ],
+      [
+        "he",
+        "m"
+      ],
+      [
+        "Ġact",
+        "iv"
+      ],
+      [
+        "re",
+        "nt"
+      ],
+      [
+        "Ġbec",
+        "om"
+      ],
+      [
+        "Ġcon",
+        "st"
+      ],
+      [
+        "pt",
+        "ion"
+      ],
+      [
+        "#",
+        "#"
+      ],
+      [
+        "Ġm",
+        "ind"
+      ],
+      [
+        "Ġp",
+        "ost"
+      ],
+      [
+        "ut",
+        "ure"
+      ],
+      [
+        "Ġg",
+        "ard"
+      ],
+      [
+        "ugg",
+        "ed"
+      ],
+      [
+        "v",
+        "al"
+      ],
+      [
+        "Ġanim",
+        "als"
+      ],
+      [
+        "Ġdra",
+        "w"
+      ],
+      [
+        "ĠC",
+        "ons"
+      ],
+      [
+        "olog",
+        "ical"
+      ],
+      [
+        "Ġassoci",
+        "ated"
+      ],
+      [
+        "on",
+        "str"
+      ],
+      [
+        "Ġcharact",
+        "er"
+      ],
+      [
+        "Ġper",
+        "fect"
+      ],
+      [
+        "ĠCom",
+        "m"
+      ],
+      [
+        "Ġinter",
+        "act"
+      ],
+      [
+        "Ġyou",
+        "ng"
+      ],
+      [
+        "Ġgo",
+        "ing"
+      ],
+      [
+        "ĠF",
+        "in"
+      ],
+      [
+        "Ġbe",
+        "ar"
+      ],
+      [
+        "ĠEx",
+        "am"
+      ],
+      [
+        "Ġst",
+        "e"
+      ],
+      [
+        "Ġcl",
+        "ose"
+      ],
+      [
+        "er",
+        "c"
+      ],
+      [
+        "ĠI",
+        "f"
+      ],
+      [
+        "cho",
+        "ol"
+      ],
+      [
+        "Ġrec",
+        "ogn"
+      ],
+      [
+        "our",
+        "s"
+      ],
+      [
+        "ĠI",
+        "nd"
+      ],
+      [
+        "Ġsk",
+        "y"
+      ],
+      [
+        "se",
+        "qu"
+      ],
+      [
+        "Ġch",
+        "ange"
+      ],
+      [
+        "n",
+        "am"
+      ],
+      [
+        "are",
+        "n"
+      ],
+      [
+        "ify",
+        "ing"
+      ],
+      [
+        "il",
+        "ar"
+      ],
+      [
+        "Ġcl",
+        "im"
+      ],
+      [
+        "os",
+        "s"
+      ],
+      [
+        "Ġme",
+        "et"
+      ],
+      [
+        "Ġp",
+        "ic"
+      ],
+      [
+        "in",
+        "ary"
+      ],
+      [
+        "ar",
+        "get"
+      ],
+      [
+        "Ġn",
+        "od"
+      ],
+      [
+        "i",
+        "ans"
+      ],
+      [
+        "Ġa",
+        "chie"
+      ],
+      [
+        "b",
+        "all"
+      ],
+      [
+        "'",
+        "m"
+      ],
+      [
+        "Ġh",
+        "ig"
+      ],
+      [
+        "er",
+        "ous"
+      ],
+      [
+        "ang",
+        "u"
+      ],
+      [
+        "Ġs",
+        "orry"
+      ],
+      [
+        "Ġc",
+        "ut"
+      ],
+      [
+        "Ġf",
+        "ast"
+      ],
+      [
+        "Ġhe",
+        "art"
+      ],
+      [
+        "Ġgo",
+        "ver"
+      ],
+      [
+        "er",
+        "t"
+      ],
+      [
+        "Ġor",
+        "ig"
+      ],
+      [
+        "Ġqu",
+        "ality"
+      ],
+      [
+        "at",
+        "s"
+      ],
+      [
+        "ĠR",
+        "es"
+      ],
+      [
+        "pect",
+        "ed"
+      ],
+      [
+        "Ġw",
+        "arm"
+      ],
+      [
+        "m",
+        "ing"
+      ],
+      [
+        "Ġopt",
+        "im"
+      ],
+      [
+        "Ġapp",
+        "reci"
+      ],
+      [
+        "ĠT",
+        "ra"
+      ],
+      [
+        "i",
+        "ety"
+      ],
+      [
+        "o",
+        "pped"
+      ],
+      [
+        "Ġs",
+        "qu"
+      ],
+      [
+        "Ġref",
+        "lect"
+      ],
+      [
+        "ir",
+        "ing"
+      ],
+      [
+        "g",
+        "round"
+      ],
+      [
+        "Ġso",
+        "on"
+      ],
+      [
+        "Ġ20",
+        "1"
+      ],
+      [
+        "Ġp",
+        "oint"
+      ],
+      [
+        "Ġn",
+        "ice"
+      ],
+      [
+        "ĠT",
+        "r"
+      ],
+      [
+        "f",
+        "or"
+      ],
+      [
+        "Ġplatform",
+        "s"
+      ],
+      [
+        "p",
+        "ts"
+      ],
+      [
+        "Ġgard",
+        "en"
+      ],
+      [
+        "Ġn",
+        "et"
+      ],
+      [
+        "ĠL",
+        "e"
+      ],
+      [
+        "at",
+        "ural"
+      ],
+      [
+        "Ġparticular",
+        "ly"
+      ],
+      [
+        "v",
+        "ant"
+      ],
+      [
+        "it",
+        "er"
+      ],
+      [
+        "is",
+        "c"
+      ],
+      [
+        "re",
+        "am"
+      ],
+      [
+        "ĠSt",
+        "r"
+      ],
+      [
+        "Ġst",
+        "ate"
+      ],
+      [
+        "Ġf",
+        "ell"
+      ],
+      [
+        "ul",
+        "ts"
+      ],
+      [
+        "on",
+        "es"
+      ],
+      [
+        "Ġval",
+        "ues"
+      ],
+      [
+        "Ġwor",
+        "d"
+      ],
+      [
+        "Ġl",
+        "aw"
+      ],
+      [
+        "Ġpat",
+        "tern"
+      ],
+      [
+        "Ġfeel",
+        "ing"
+      ],
+      [
+        "il",
+        "i"
+      ],
+      [
+        "Ġbuild",
+        "ing"
+      ],
+      [
+        ":",
+        "**"
+      ],
+      [
+        "Ġfunct",
+        "ion"
+      ],
+      [
+        "d",
+        "er"
+      ],
+      [
+        "ĠAm",
+        "eric"
+      ],
+      [
+        "Ġob",
+        "ject"
+      ],
+      [
+        "ĠS",
+        "c"
+      ],
+      [
+        "Ġfollow",
+        "ing"
+      ],
+      [
+        "or",
+        "n"
+      ],
+      [
+        "m",
+        "b"
+      ],
+      [
+        "ac",
+        "hes"
+      ],
+      [
+        "ac",
+        "hed"
+      ],
+      [
+        "Ġbec",
+        "ame"
+      ],
+      [
+        "t",
+        "il"
+      ],
+      [
+        "Ġsu",
+        "gg"
+      ],
+      [
+        "Ġfe",
+        "w"
+      ],
+      [
+        "Ġp",
+        "ast"
+      ],
+      [
+        "Ġde",
+        "eper"
+      ],
+      [
+        "Ġv",
+        "iew"
+      ],
+      [
+        "id",
+        "s"
+      ],
+      [
+        "Ġcont",
+        "ent"
+      ],
+      [
+        "Ġm",
+        "ot"
+      ],
+      [
+        "Ġval",
+        "u"
+      ],
+      [
+        "Ġlist",
+        "en"
+      ],
+      [
+        "Ġh",
+        "op"
+      ],
+      [
+        "le",
+        "t"
+      ],
+      [
+        "Ġopt",
+        "ions"
+      ],
+      [
+        "oin",
+        "ts"
+      ],
+      [
+        "he",
+        "t"
+      ],
+      [
+        "ĠSt",
+        "ud"
+      ],
+      [
+        "Ġindust",
+        "ry"
+      ],
+      [
+        "Ġa",
+        "ir"
+      ],
+      [
+        "i",
+        "os"
+      ],
+      [
+        "d",
+        "ed"
+      ],
+      [
+        "in",
+        "ating"
+      ],
+      [
+        "Ġprovid",
+        "es"
+      ],
+      [
+        "Ġrelationship",
+        "s"
+      ],
+      [
+        "Ġcon",
+        "ditions"
+      ],
+      [
+        "Ġl",
+        "ine"
+      ],
+      [
+        "Ġl",
+        "ay"
+      ],
+      [
+        "Ġdesign",
+        "ed"
+      ],
+      [
+        "Ġstre",
+        "ng"
+      ],
+      [
+        "Ġmethod",
+        "s"
+      ],
+      [
+        "r",
+        "ig"
+      ],
+      [
+        "Ġbeh",
+        "av"
+      ],
+      [
+        "Ġey",
+        "es"
+      ],
+      [
+        "Ġe",
+        "at"
+      ],
+      [
+        "Ġp",
+        "ict"
+      ],
+      [
+        "ri",
+        "ed"
+      ],
+      [
+        "Ġme",
+        "ans"
+      ],
+      [
+        "ĠDe",
+        "velop"
+      ],
+      [
+        "Ġtyp",
+        "es"
+      ],
+      [
+        "Ġdem",
+        "onstr"
+      ],
+      [
+        "Ġse",
+        "lect"
+      ],
+      [
+        "dit",
+        "ion"
+      ],
+      [
+        "Ġinc",
+        "orpor"
+      ],
+      [
+        "r",
+        "ation"
+      ],
+      [
+        "vers",
+        "ity"
+      ],
+      [
+        "Ġs",
+        "ure"
+      ],
+      [
+        "ĠC",
+        "ol"
+      ],
+      [
+        "Ġex",
+        "ist"
+      ],
+      [
+        "ie",
+        "ce"
+      ],
+      [
+        "Ġmaterial",
+        "s"
+      ],
+      [
+        "Ġ",
+        "vers"
+      ],
+      [
+        "Ġsc",
+        "en"
+      ],
+      [
+        "Ġh",
+        "ugged"
+      ],
+      [
+        "ol",
+        "ution"
+      ],
+      [
+        "Ġre",
+        "ach"
+      ],
+      [
+        "Ġenc",
+        "oura"
+      ],
+      [
+        ".",
+        "."
+      ],
+      [
+        "Ġcult",
+        "ural"
+      ],
+      [
+        "Ġfin",
+        "ancial"
+      ],
+      [
+        "g",
+        "es"
+      ],
+      [
+        "Ġspec",
+        "ifically"
+      ],
+      [
+        "r",
+        "al"
+      ],
+      [
+        "st",
+        "er"
+      ],
+      [
+        "Ġreal",
+        "ized"
+      ],
+      [
+        "Ġbe",
+        "g"
+      ],
+      [
+        "it",
+        "c"
+      ],
+      [
+        "Ġs",
+        "ame"
+      ],
+      [
+        "Ġsp",
+        "ace"
+      ],
+      [
+        "Ġwhe",
+        "ther"
+      ],
+      [
+        "Ġsit",
+        "u"
+      ],
+      [
+        "Ġp",
+        "a"
+      ],
+      [
+        "as",
+        "on"
+      ],
+      [
+        "Ġl",
+        "au"
+      ],
+      [
+        "Ġsur",
+        "round"
+      ],
+      [
+        "Ġt",
+        "imes"
+      ],
+      [
+        "ove",
+        "red"
+      ],
+      [
+        "Ġsu",
+        "pp"
+      ],
+      [
+        "Ġst",
+        "y"
+      ],
+      [
+        "Ġf",
+        "avor"
+      ],
+      [
+        "at",
+        "ors"
+      ],
+      [
+        "Ġre",
+        "ce"
+      ],
+      [
+        "Ġhelp",
+        "s"
+      ],
+      [
+        "Ġcomp",
+        "ut"
+      ],
+      [
+        "om",
+        "m"
+      ],
+      [
+        "Ġorgan",
+        "izations"
+      ],
+      [
+        "Ġ1",
+        "9"
+      ],
+      [
+        "Ġtrans",
+        "form"
+      ],
+      [
+        "ul",
+        "ation"
+      ],
+      [
+        "ĠB",
+        "e"
+      ],
+      [
+        "Ġw",
+        "atch"
+      ],
+      [
+        "Ġaff",
+        "ect"
+      ],
+      [
+        "Ġsaf",
+        "ety"
+      ],
+      [
+        "p",
+        "ut"
+      ],
+      [
+        "Ġvalu",
+        "able"
+      ],
+      [
+        "Ġtr",
+        "ust"
+      ],
+      [
+        "Ġc",
+        "aus"
+      ],
+      [
+        "Ġcol",
+        "or"
+      ],
+      [
+        "il",
+        "it"
+      ],
+      [
+        "Ġdi",
+        "verse"
+      ],
+      [
+        "Ġan",
+        "t"
+      ],
+      [
+        "Ġb",
+        "as"
+      ],
+      [
+        "Ġs",
+        "al"
+      ],
+      [
+        "Ġf",
+        "ull"
+      ],
+      [
+        "ff",
+        "ic"
+      ],
+      [
+        "im",
+        "ately"
+      ],
+      [
+        "Ġhig",
+        "her"
+      ],
+      [
+        "Ġprot",
+        "ect"
+      ],
+      [
+        "Ġo",
+        "cc"
+      ],
+      [
+        "Ġen",
+        "ough"
+      ],
+      [
+        "Ġgu",
+        "id"
+      ],
+      [
+        "Ġle",
+        "ft"
+      ],
+      [
+        "Ġ",
+        "x"
+      ],
+      [
+        "hen",
+        "s"
+      ],
+      [
+        "Ġj",
+        "ump"
+      ],
+      [
+        "Ġem",
+        "erg"
+      ],
+      [
+        "con",
+        "om"
+      ],
+      [
+        "as",
+        "ts"
+      ],
+      [
+        "Ġc",
+        "irc"
+      ],
+      [
+        "Ġavail",
+        "able"
+      ],
+      [
+        "Ġapplic",
+        "ations"
+      ],
+      [
+        "Ġcontribut",
+        "e"
+      ],
+      [
+        "Ġmin",
+        "im"
+      ],
+      [
+        "Ġgrou",
+        "p"
+      ],
+      [
+        "Ġt",
+        "arget"
+      ],
+      [
+        "o",
+        "on"
+      ],
+      [
+        "Ġl",
+        "angu"
+      ],
+      [
+        "Ġt",
+        "em"
+      ],
+      [
+        "Ġm",
+        "or"
+      ],
+      [
+        "Ġsomet",
+        "imes"
+      ],
+      [
+        "Ġlevel",
+        "s"
+      ]
+    ]
+  }
+}
