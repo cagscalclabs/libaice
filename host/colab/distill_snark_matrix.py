@@ -520,7 +520,7 @@ def colab_vllm_generate(args):
         ("homework", ["*", "sarcastic_sure", "calc_patience"], True,
          "Write 10 witty lines refusing to write essays or cheat on homework while teasing the student."),
         ("trivia_unknown", ["*", "unk_look", "unk_nope", "unk_confess", "flatter_but", "insult_but"], True,
-         "Write 30 sharp Matt-Smith clap-backs admitting you do NOT know random world trivia (no Wi-Fi, tiny calculator RAM, refusing to guess). Every line must stand cleanly after 'Flattery? Bold tactic.' OR 'Charming as ever, mate.' OR alone."),
+         "Write 30 sharp Matt-Smith punchlines admitting you do NOT know random world trivia (no Wi-Fi, tiny calculator RAM, refusing to guess). Do NOT include phrases like 'Flattery', 'Charming', or 'Look' - write ONLY the single factual-gap punchline sentence."),
         ("absurd", ["*", "deadpan_huh", "unk_blink"], True,
          "Write 12 bewildered, funny responses to total nonsense or bizarre hypothetical questions."),
     ]

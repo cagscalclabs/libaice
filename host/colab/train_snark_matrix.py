@@ -239,6 +239,44 @@ def main():
     bank = json.loads((work_dir / "phrase_bank.json").read_text())
     rows = [json.loads(line) for line in open(work_dir / "snark_matrix_data.jsonl") if line.strip()]
 
+    # Sanitize any duplicated opener clauses & hyphen spacing inside Qwen3-expanded cores
+    strip_prefixes = [o["text"] for o in bank["openers"] if o["text"]] + [
+        "Flattery? Bold tactic.", "Charming as ever, mate.", "Look, brilliant question.",
+        "Wait - hold on.", "Right, small confession time.",
+    ]
+    for c in bank["cores"]:
+        txt = c["text"].strip()
+        changed = True
+        while changed:
+            changed = False
+            for sp in strip_prefixes:
+                if txt.lower().startswith(sp.lower() + " "):
+                    rest = txt[len(sp):].strip()
+                    if len(rest) >= 18:
+                        txt = rest
+                        changed = True
+        # Add clean spaces around long clause dashes (e.g. "facts-I" -> "facts - I")
+        txt = re.sub(r"([a-z]{3,})-([a-z]{3,}|I\b)", r"\1 - \2", txt)
+        c["text"] = txt
+    (work_dir / "phrase_bank.json").write_text(json.dumps(bank, indent=2) + "\n")
+
+    # Add unseen-word nonsense examples so arbitrary gibberish maps cleanly to unk=1
+    fb_rng = random.Random(77)
+    gibber_words = [
+        "asdf", "qwerty", "pineapple", "banana", "penguin", "purple", "flamingo",
+        "saxophone", "kazoo", "avocado", "giraffe", "broccoli", "zebra", "toaster",
+        "waffle", "submarine", "tornado", "jellyfish", "noodle", "blarg", "zxcv",
+    ]
+    unk_cids = [c["id"] for c in bank["cores"] if "trivia_unknown" in c["tones"] or "absurd" in c["tones"]]
+    for _ in range(180):
+        gprompt = " ".join(fb_rng.sample(gibber_words, fb_rng.randint(2, 4)))
+        rows.append({
+            "prompt": gprompt,
+            "tones": ["absurd", "trivia_unknown"],
+            "is_unknown": 1,
+            "o": 0, "c": fb_rng.choice(unk_cids), "z": 0,
+        })
+
     tones = bank["tones"]
     t2i = {t: i for i, t in enumerate(tones)}
     n0, n1, n2 = len(bank["openers"]), len(bank["cores"]), len(bank["closers"])
