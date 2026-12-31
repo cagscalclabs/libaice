@@ -1,7 +1,5 @@
 """Train and pack LAIP 6 sparse concept classifiers. No teacher needed at build time."""
-import argparse
 from collections import Counter
-import json
 import math
 from pathlib import Path
 import struct
@@ -85,52 +83,3 @@ class ConceptModel:
             for score, term in weights:
                 out.extend(struct.pack("<HB", term, score))
         return out
-
-
-def build(source, annotations, out, name, title, desc, math_flag=False, part_size=64000):
-    pairs = conv.read_pairs(source)
-    notes = [] if not annotations else [json.loads(s) for s in annotations.read_text().splitlines() if s.strip()]
-    # A generated name may coincide with an existing prompt for another
-    # answer (e.g. two spellings of Newton's second law). Never shadow it.
-    indexed = {conv.qa_key(q) for q, _ in pairs}
-    for row in notes:
-        if not isinstance(row.get("paraphrases"), list) or not all(
-                isinstance(q, str) for q in row["paraphrases"]):
-            raise ValueError("Each concept needs a paraphrases array")
-        if row.get("name") and conv.qa_key(row["name"]) not in indexed:
-            answer = next(a for q, a in pairs if q == row["prompt"])
-            pairs.append((row["name"], answer))
-            indexed.add(conv.qa_key(row["name"]))
-    model = ConceptModel(notes)
-    stream, count = conv.compile_qa(pairs, title, desc, model=model)
-    group, shards = conv.pack_chain(stream, name, out, version=6, enable_math=math_flag,
-                                    max_part_bytes=part_size)
-    print(name, count, "answers,", len(notes), "enriched,", len(stream), "bytes", group or shards)
-    return group, shards
-
-
-def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", type=Path, default=ROOT/"out"/"v6")
-    ap.add_argument("--subjects", nargs="+")
-    ap.add_argument("--concepts", type=Path, default=ROOT/"data"/"concepts")
-    ap.add_argument("--input", type=Path)
-    ap.add_argument("--name")
-    ap.add_argument("--math", action="store_true")
-    args = ap.parse_args()
-    if args.input:
-        if not args.name:
-            ap.error("--input requires --name")
-        sources = [(args.name, args.input, args.name, "", args.math)]
-    else:
-        from colab.build_subject_packs import SUBFIELD_META
-        sources = [(n, ROOT/"data"/"subfields"/(n+".jsonl"), SUBFIELD_META[n]["title"],
-                    SUBFIELD_META[n]["desc"], SUBFIELD_META[n]["math_flag"])
-                   for n in args.subjects or SUBFIELD_META]
-    for name, source, title, desc, math_flag in sources:
-        path = args.concepts/(name+".jsonl")
-        build(source, path if path.exists() else None, args.out, name, title, desc, math_flag)
-
-
-if __name__ == "__main__":
-    main()

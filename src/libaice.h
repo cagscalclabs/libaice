@@ -88,7 +88,7 @@ uint8_t ai_Close(void);
 uint8_t ai_SaveContext(const char *name);
 uint8_t ai_LoadContext(const char *name);
 
-/* Enumerate installed LAIP v4 head AppVars in Flash/RAM. Returns count written
+/* Enumerate installed LAIP v4-v7 head AppVars in Flash/RAM. Returns count written
  * (up to max_packs). */
 uint8_t ai_ScanPacks(ai_pack_info_t *out, uint8_t max_packs);
 

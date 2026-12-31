@@ -11,7 +11,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from calibrate import ROOT, Model, unpack, conv
 from generalize import learn, BASE
 
-OUT = ROOT/"out/v7"
+OUT = ROOT.parent/"obj/local-v7"
 # The topic marker separates left and right context. Plan 7 consumes a final verb.
 SEEDS = {
     1: ["why do i need @", "why do we need @", "why use @", "what is @ for",
@@ -138,7 +138,7 @@ def build(run):
 
 def bundle(run):
     report = json.loads((run/"report.json").read_text())
-    files = [ROOT.parent/"bin/LIBAICE.8xv",ROOT.parent/"chat/bin/AICHAT.8xp",
+    files = [ROOT.parent/"bin/LIBAICE.8xv",ROOT.parent/"bin/AICHAT.8xp",
              run/"LANG.8xv",run/"REASON.8xv",run/"report.json",run/"validation.json"]
     with ZipFile(run/"libaice-v7.zip","w",ZIP_DEFLATED) as z:
         for p in files:

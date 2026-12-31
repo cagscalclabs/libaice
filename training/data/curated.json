@@ -1,0 +1,114 @@
+{
+  "ALGEBRA": [
+    "what is a function",
+    "what is the quadratic formula",
+    "what is slope intercept form",
+    "how do you factor difference of squares",
+    "what is a logarithm",
+    "what is an eigenvalue",
+    "how do you solve systems of equations",
+    "what are exponent rules"
+  ],
+  "GEOM": [
+    "what is the pythagorean theorem",
+    "what are triangle congruence rules",
+    "what is the sum of angles in a triangle",
+    "what is the area and circumference of a circle",
+    "what is the volume of a sphere and cylinder",
+    "what are complementary vs supplementary angles",
+    "what is the distance formula",
+    "what is a tangent line to a circle"
+  ],
+  "TRIG": [
+    "what is soh cah toa",
+    "what is the pythagorean trig identity",
+    "how do you convert degrees to radians",
+    "what is the law of cosines",
+    "what is the law of sines",
+    "what are double angle identities",
+    "what are exact sin cos values for 30 45 60",
+    "what is the unit circle"
+  ],
+  "CALC": [
+    "what is a derivative",
+    "what is the power rule",
+    "what is the product and quotient rule",
+    "what is the chain rule",
+    "what is the fundamental theorem of calculus",
+    "when do you use integration by parts",
+    "what is lhopitals rule",
+    "what is a taylor series"
+  ],
+  "STATS": [
+    "what is bayes theorem",
+    "what is standard deviation vs variance",
+    "what is conditional probability",
+    "what is the normal distribution empirical rule",
+    "what is the central limit theorem",
+    "what is a p value",
+    "what is expected value",
+    "what is permutation vs combination"
+  ],
+  "PHYSICS": [
+    "what is newtons second law",
+    "what is conservation of momentum",
+    "what is kinetic vs potential energy",
+    "what is ohms law",
+    "why is the sky blue",
+    "what is a black hole",
+    "how does the sun make energy",
+    "what is doppler effect"
+  ],
+  "CHEM": [
+    "why does ice float",
+    "what is covalent vs ionic bonding",
+    "what is ph scale",
+    "what is a mole and avogadros number",
+    "what is the ideal gas law",
+    "what is oxidation vs reduction",
+    "what is le chateliers principle",
+    "what determines atomic number and isotopes"
+  ],
+  "BIOLOGY": [
+    "what is photosynthesis",
+    "what is cellular respiration",
+    "what is dna vs rna",
+    "what is mitosis vs meiosis",
+    "what is natural selection",
+    "what do ribosomes do",
+    "what is osmosis",
+    "what is an enzyme"
+  ],
+  "CLANG": [
+    "what is a pointer in c",
+    "how big is int on ez80 ce",
+    "how do i read an appvar in cedev",
+    "what is ti_GetDataPtr used for",
+    "how do i use 8bpp lcd mode on ti84 ce",
+    "how do i prevent stack overflow in ez80 c",
+    "how do i make a libload library in cedev",
+    "what is undefined behavior in c",
+    "what is volatile in c",
+    "what is the difference between memcpy and memmove"
+  ],
+  "EZ80": [
+    "what does djnz do",
+    "what is adl mode on ez80",
+    "why does my ez80 asm crash on return",
+    "where is vram on ti84 plus ce",
+    "where is usermem on ti84 plus ce",
+    "what are scratch registers in cedev abi",
+    "what does lea do on ez80",
+    "how do interrupts and timers work on ce"
+  ],
+  "CYBER": [
+    "what is a buffer overflow",
+    "what is fuzzing",
+    "how do i test an untrusted 8xp safely",
+    "what is crc32 vs sha256",
+    "what is sql injection",
+    "what is xss cross site scripting",
+    "what is privilege escalation",
+    "what is responsible disclosure"
+  ]
+}

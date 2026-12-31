@@ -1,18 +1,15 @@
 """Train compact semantic rows from existing v6 evidence, entirely on the host."""
 from collections import Counter, defaultdict
-from pathlib import Path
 import json
 import math
 import re
 import struct
-from zipfile import ZipFile
 
-from calibrate import ROOT, Model, conv, unpack
-from colab.build_subject_packs import CURATED
+from calibrate import ROOT, conv
 from semantic import NOISE
 
-BASE = ROOT.parent/"bin/libaice-v6-calibrated.zip"
-OUT = ROOT/"out/generalized"
+BASE = ROOT/"data/inputs/calibrated.zip"
+CURATED = json.loads((ROOT/"data/curated.json").read_text())
 FILLER = set("""get give find about example such also like known way thing called
 what one two any all same each both another only other explain which does need
 something understand type name different know always usually often just actual
@@ -64,7 +61,7 @@ def learn(model, subject):
     offsets = {off:i for i,off in enumerate(model.offsets)}
     vocab = [""]+list(model.vocab)
     questions = defaultdict(list)
-    curated = {conv.qa_key(q)[1] for q,_ in CURATED[subject]}
+    curated = {conv.qa_key(q)[1] for q in CURATED[subject]}
     reviewed = json.loads((ROOT/"data/rank_examples.json").read_text()).get(subject,{})
     for line in (ROOT/"data/concepts"/(subject+".jsonl")).read_text().splitlines():
         record = json.loads(line)
@@ -142,22 +139,3 @@ def learn(model, subject):
             if key(w) in row and key(w) not in focus:
                 row[key(w)] *= 0.35
     return len(trusted)
-
-
-def main():
-    report = {}
-    with ZipFile(BASE) as z:
-        for path,stream,math_flag in unpack(z):
-            m = Model(stream)
-            trusted = learn(m,path.stem)
-            result = m.serialize()
-            if Model(result).prefix != m.prefix:
-                raise ValueError("Fact bank changed")
-            _,parts = conv.pack_chain(result,path.stem,OUT,enable_math=math_flag,version=6)
-            report[path.stem] = dict(concepts=len(m.weights),parts=len(parts),
-                                     bytes=len(result), curated=trusted)
-    (OUT/"calibration.json").write_text(json.dumps(report,indent=2)+"\n")
-
-
-if __name__ == "__main__":
-    main()

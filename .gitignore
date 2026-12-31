@@ -1,67 +1,32 @@
-# Build output (library, packs, demo, smoke test, benchmark, Flash App, release)
+# Products and local working files
 /bin/
 /obj/
 /release/
-/training/out/
-/app/bin/
-/app/obj/
-/app/installer/bin/
-/app/installer/obj/
-/app/verify/bin/
-/app/verify/obj/
-/app/verify/chat_launch/bin/
-/app/verify/chat_launch/obj/
-/smoke/bin/
-/smoke/obj/
-/proof/bin/
-/proof/obj/
-/bench/bin/
-/bench/obj/
-/gentest/bin/
-/gentest/obj/
-/gentest/lib/
-/chat/obj/
-
-# Calculator files built or copied in: ROMs, library bundles, CEmu dumps
+/.local/
 *.rom
 *.8xg
 *.8ek
 *.rgba
 *.tar.gz
 failure_hash*_dump.bin
-
 *.key
 *.p8
 *.p12
 *.pfx
-
-# Downloaded weights, teacher model, generated corpus, training checkpoints
-/host/open/
-/host/teacher/
-/host/distill/out/
-/host/lm/model.pt
-/host/lm/vocab.json
 *.pt
-!host/lm/xformer_v8_rag2.pt
 *.safetensors
 *.gguf
 *.npz
 *.log
-
-# Python
 /.venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
 *.egg-info/
-
-# Editors and OS
 .DS_Store
 .vscode/
 .idea/
 *.swp
 *~
-
-# Local agent settings
 .claude/settings.local.json

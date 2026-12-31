@@ -1,5 +1,0 @@
-{"transfer_files": ["clibs.8xg", "libaice.8xv", "AILANG.8xv", "AIGEN.8xp"],
- "target": {"name": "AIGEN", "isASM": true},
- "sequence": ["delay|5000", "action|launch", "delay|180000", "hashWait|1"],
- "hashes": {"1": {"description": "result block, dumped on purpose", "start": "0xD65409", "size": "1015",
-                  "expected_CRCs": ["00000000"]}}}
