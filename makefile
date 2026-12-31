@@ -1,61 +1,41 @@
 CEDEV_TOOLCHAIN ?= $(shell cedev-config --prefix)
-LIBAICE_INCLUDE ?= $(CEDEV_TOOLCHAIN)/meta/libify
-FASMG ?= fasmg
-CONVBIN ?= $(CEDEV_TOOLCHAIN)/bin/convbin
+CE_LIBIFY ?= $(CEDEV_TOOLCHAIN)/bin/ce-libify
+FASMG ?= $(CEDEV_TOOLCHAIN)/bin/fasmg
+PYTHON ?= $(shell test -x /opt/homebrew/bin/python3.11 && echo /opt/homebrew/bin/python3.11 || echo python3)
 
-.PHONY: all app installer stub clean install chat test
-MINIMAL_PACKS = obj/minimal/AIWORDS.8xv obj/minimal/AIRED.8xv obj/minimal/AIMATH.8xv obj/minimal/AISCI.8xv obj/minimal/AIEZ80.8xv obj/minimal/AIBLUE.8xv
+.PHONY: all lib clean install chat packs test
 
-# Default release build:
-#   bin/AICEINST.8xp   - app_tools Flash App installer
-#   bin/AICE.0..7.8xv  - split shards of libAICE.8ek (<= 512 KiB Flash App)
-#   bin/libaice.8xv    - tiny 415-byte LibLoad jump-table stub
-#   bin/libaice.lib    - CEdev LibLoad import descriptor (installed via make install)
-all: stub app installer
+# Default build:
+#   bin/LIBAICE.8xv - LibLoad LAIP v4 HyperNet engine (~28 KiB, uses FILEIOC)
+#   bin/libaice.lib - CEdev LibLoad import descriptor
+#   bin/AICHAT.8xp  - Interactive chat client (zx0 compressed, archived)
+all: lib chat
 
-stub: bin/libaice.8xv bin/libaice.lib
+lib: bin/LIBAICE.8xv bin/LIBAICE.lib
 
-bin/libaice.8xv bin/libaice.lib: src/stub.asm $(LIBAICE_INCLUDE)/library.inc
-	mkdir -p bin
-	INCLUDE="$(LIBAICE_INCLUDE);$(CEDEV_TOOLCHAIN)/lib/libload" "$(FASMG)" src/stub.asm bin/libaice.8xv
-
-app:
-	$(MAKE) -C app
-	mkdir -p bin
-	rm -f bin/AICE.*.8xv
-	"$(CONVBIN)" -j 8ek -k 8xv-split -n AICE -i app/bin/libAICE.8ek -o bin/AICE -m 65200
-
-installer:
-	$(MAKE) -C app/installer
-	mkdir -p bin
-	cp app/installer/bin/AICEINST.8xp bin/AICEINST.8xp
-
-$(MINIMAL_PACKS): obj/network.inc
-	@test -f "$@" || python3 host/export_net.py
-
-obj/network.inc: host/export_net.py host/dialogue.py host/neural.py host/policy.py src/network.json src/lexicon.json
-	mkdir -p obj/minimal
-	python3 host/export_net.py
+bin/LIBAICE.8xv bin/LIBAICE.lib: src/libaice.h lib/aice_pack.h lib/hypernet.c lib/snark_math.c lib/exports.txt host/fix_libify_asm.py
+	mkdir -p bin obj/lib
+	"$(CE_LIBIFY)" build --name LIBAICE --lib-version 1 --src lib --headers src --exports lib/exports.txt --depend fileioc --bin bin --obj obj/lib
+	$(PYTHON) host/fix_libify_asm.py obj/lib/LIBAICE.asm
+	"$(FASMG)" obj/lib/LIBAICE.asm bin/LIBAICE.8xv
 
 clean:
-	$(MAKE) -C app clean
-	$(MAKE) -C app/installer clean
 	$(MAKE) -C chat clean
-	$(MAKE) -C app/verify clean
 	$(RM) -r obj bin
 
-.PHONY: smoke
-smoke: all
-	$(MAKE) -C smoke
-
-install: bin/libaice.8xv bin/libaice.lib
+install: lib
 	cp src/libaice.h "$(CEDEV_TOOLCHAIN)/include/libaice.h"
-	cp bin/libaice.lib "$(CEDEV_TOOLCHAIN)/lib/libload/libaice.lib"
+	rm -f "$(CEDEV_TOOLCHAIN)/lib/libload/LIBAICE.lib"
+	cp bin/LIBAICE.lib "$(CEDEV_TOOLCHAIN)/lib/libload/libaice.lib"
 
 chat: install
 	$(MAKE) -C chat
 	mkdir -p bin
 	cp chat/bin/AICHAT.8xp bin/AICHAT.8xp
+
+packs:
+	$(PYTHON) host/colab/build_subject_packs.py --snark-bank data/snark/phrase_bank.json --snark-data data/snark/snark_matrix_data.jsonl --out bin/packs
+	rm -rf bin/packs/_tmp
 
 test:
 	python3 -m unittest discover -s host -v

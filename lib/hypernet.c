@@ -1,0 +1,1012 @@
+/* libaice: LAIP v4 Chained AppVar HyperNet Runtime Engine.
+ *
+ * Reads weights and phrase/knowledge banks directly from chained TI-84+ CE
+ * AppVars in Flash/RAM via FILEIOC (ti_Open + ti_GetDataPtr), supporting
+ * arbitrarily large datasets across N AppVars with < 2 KiB RAM overhead.
+ */
+#include <fileioc.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+#include "../src/libaice.h"
+#include "aice_pack.h"
+
+#define TOPK_CAP 24u
+#define SAVE_MAGIC_0 'A'
+#define SAVE_MAGIC_1 'I'
+#define SAVE_MAGIC_2 'S'
+#define SAVE_MAGIC_3 'V'
+#define SAVE_VER     4u
+
+typedef struct {
+    char name[9];
+    const uint8_t *payload;
+    uint32_t stream_start;
+    uint16_t part_bytes;
+} chain_seg_t;
+
+typedef struct __attribute__((packed)) {
+    char magic[4];
+    uint8_t ver;
+    char pack_name[9];
+    uint8_t turn_counter;
+    uint8_t recent_n;
+    uint8_t recent_cores[6];
+} aice_save_t;
+
+typedef struct {
+    uint16_t idx;
+    int24_t score;
+} topk_item_t;
+
+/* Active session state (lives in library RAM). */
+static bool g_open = false;
+static bool g_busy = false;
+static char g_head_name[9];
+static uint8_t g_pack_flags = 0;
+static uint8_t g_n_segs = 0;
+static uint32_t g_total_bytes = 0;
+static chain_seg_t g_segs[LAIP_MAX_CHAIN];
+static laip_pack_hdr_t g_hdr;
+
+/* Logical stream offsets for every table inside the active chain. */
+static uint32_t off_is_unk;
+static uint32_t off_has_topic;
+static uint32_t off_w1;
+static uint32_t off_b1;
+static uint32_t off_wm;
+static uint32_t off_bm;
+static uint32_t off_w2;
+static uint32_t off_b2;
+static uint32_t off_wu;
+static uint32_t off_eo;
+static uint32_t off_bo;
+static uint32_t off_ec;
+static uint32_t off_bc;
+static uint32_t off_ez;
+static uint32_t off_bz;
+static uint32_t off_t01;
+static uint32_t off_t12;
+static uint32_t off_m01;
+static uint32_t off_m12;
+static uint32_t off_open_offs;
+static uint32_t off_core_offs;
+static uint32_t off_close_offs;
+static uint32_t off_str_pool;
+
+/* Conversation & PRNG state */
+static uint8_t g_turn = 0;
+static uint32_t g_prng = 0x5A17C3E1UL;
+static uint8_t g_recent_cores[6];
+static uint8_t g_recent_n = 0;
+static char g_directions[161];
+
+/* Static scratch buffers (eliminates large stack frames under ez80-clang -Oz) */
+static int16_t feat_acc[LAIP_MAX_DIN];
+static char feat_words[24][24];
+static int8_t comp_x[LAIP_MAX_DIN];
+static int8_t comp_h[LAIP_MAX_HDIM];
+static uint8_t comp_h_mod[LAIP_MAX_HDIM];
+static int8_t comp_u0[LAIP_MAX_HDIM];
+static int8_t comp_u1[LAIP_MAX_HDIM];
+static int8_t comp_u2[LAIP_MAX_HDIM];
+static uint8_t row_scratch[LAIP_MAX_DIN];
+static topk_item_t g_topk[TOPK_CAP];
+static char g_reply_scratch[384];
+
+/* ------------------------------------------------------------------------- */
+/* Chained AppVar Reader                                                     */
+/* ------------------------------------------------------------------------- */
+
+static bool valid_link(const uint8_t *raw, uint16_t fsz, uint8_t expected_kind, uint16_t expected_seq) {
+    if (!raw || fsz < sizeof(laip_link_hdr_t)) return false;
+    const laip_link_hdr_t *lh = (const laip_link_hdr_t *)raw;
+    if (lh->magic[0] != LAIP_MAGIC_0 || lh->magic[1] != LAIP_MAGIC_1 ||
+        lh->magic[2] != LAIP_MAGIC_2 || lh->magic[3] != LAIP_MAGIC_3) return false;
+    if (lh->version != LAIP_VER_4) return false;
+    if (lh->kind != expected_kind || lh->seq_idx != expected_seq) return false;
+    if ((uint32_t)sizeof(laip_link_hdr_t) + (uint32_t)lh->part_bytes > (uint32_t)fsz) return false;
+    return true;
+}
+
+static bool resolve_chain(const char *head_name) {
+    char cur[9];
+    uint8_t k = 0;
+    while (head_name[k] && k < 8) { cur[k] = head_name[k]; ++k; }
+    cur[k] = '\0';
+
+    g_n_segs = 0;
+    g_total_bytes = 0;
+
+    while (cur[0] && g_n_segs < LAIP_MAX_CHAIN) {
+        uint8_t h = ti_Open(cur, "r");
+        if (!h) return false;
+        uint16_t fsz = ti_GetSize(h);
+        const uint8_t *raw = (const uint8_t *)ti_GetDataPtr(h);
+        uint8_t expected_kind = (g_n_segs == 0) ? LAIP_KIND_HEAD : LAIP_KIND_PART;
+        if (!valid_link(raw, fsz, expected_kind, (uint16_t)g_n_segs)) {
+            ti_Close(h);
+            return false;
+        }
+        const laip_link_hdr_t *lh = (const laip_link_hdr_t *)raw;
+        if (g_n_segs == 0) g_pack_flags = lh->flags;
+
+        chain_seg_t *seg = &g_segs[g_n_segs];
+        memcpy(seg->name, cur, 9);
+        seg->payload = raw + sizeof(laip_link_hdr_t);
+        seg->stream_start = g_total_bytes;
+        seg->part_bytes = lh->part_bytes;
+        g_total_bytes += lh->part_bytes;
+        ++g_n_segs;
+
+        char nxt[9];
+        memcpy(nxt, lh->next_name, 9);
+        nxt[8] = '\0';
+        ti_Close(h);
+
+        /* Reject self-cycles */
+        for (uint8_t p = 0; p < g_n_segs; ++p) {
+            if (nxt[0] && strcmp(g_segs[p].name, nxt) == 0) return false;
+        }
+        memcpy(cur, nxt, 9);
+    }
+    if (cur[0] != '\0') return false; /* chain exceeded LAIP_MAX_CHAIN */
+    return g_n_segs > 0;
+}
+
+static bool chain_read(uint32_t off, void *dst, uint16_t len) {
+    if (off + len > g_total_bytes) return false;
+    uint8_t *out = (uint8_t *)dst;
+    uint16_t rem = len;
+    uint32_t cur = off;
+
+    for (uint8_t i = 0; i < g_n_segs && rem > 0; ++i) {
+        const chain_seg_t *seg = &g_segs[i];
+        uint32_t seg_end = seg->stream_start + seg->part_bytes;
+        if (cur >= seg->stream_start && cur < seg_end) {
+            uint16_t local_off = (uint16_t)(cur - seg->stream_start);
+            uint16_t avail = (uint16_t)(seg->part_bytes - local_off);
+            uint16_t take = (rem < avail) ? rem : avail;
+            memcpy(out, seg->payload + local_off, take);
+            out += take;
+            cur += take;
+            rem -= take;
+        }
+    }
+    return rem == 0;
+}
+
+static const void *chain_ptr(uint32_t off, uint16_t len, void *scratch) {
+    if (off + len > g_total_bytes) return NULL;
+    for (uint8_t i = 0; i < g_n_segs; ++i) {
+        const chain_seg_t *seg = &g_segs[i];
+        uint32_t seg_end = seg->stream_start + seg->part_bytes;
+        if (off >= seg->stream_start && off + len <= seg_end) {
+            return seg->payload + (uint16_t)(off - seg->stream_start);
+        }
+    }
+    if (!chain_read(off, scratch, len)) return NULL;
+    return scratch;
+}
+
+static int32_t chain_i32(uint32_t off) {
+    int32_t v = 0;
+    chain_read(off, &v, sizeof v);
+    return v;
+}
+
+static uint32_t chain_u32(uint32_t off) {
+    uint32_t v = 0;
+    chain_read(off, &v, sizeof v);
+    return v;
+}
+
+static uint8_t chain_u8(uint32_t off) {
+    uint8_t v = 0;
+    chain_read(off, &v, 1);
+    return v;
+}
+
+static bool compute_offsets(void) {
+    if (g_total_bytes < sizeof g_hdr) return false;
+    if (!chain_read(0, &g_hdr, sizeof g_hdr)) return false;
+    if (g_hdr.d_in != LAIP_MAX_DIN || g_hdr.n_cue != LAIP_MAX_CUE ||
+        g_hdr.h_dim == 0 || g_hdr.h_dim > LAIP_MAX_HDIM ||
+        g_hdr.n_open == 0 || g_hdr.n_core == 0 || g_hdr.n_close == 0) {
+        return false;
+    }
+
+    uint32_t D = g_hdr.d_in;
+    uint32_t H = g_hdr.h_dim;
+    uint32_t O = g_hdr.n_open;
+    uint32_t C = g_hdr.n_core;
+    uint32_t Z = g_hdr.n_close;
+
+    uint32_t p = sizeof g_hdr;
+    off_is_unk    = p; p += C;
+    off_has_topic = p; p += C;
+    off_w1        = p; p += H * D;
+    off_b1        = p; p += H * 4u;
+    off_wm        = p; p += H * D;
+    off_bm        = p; p += H * 4u;
+    off_w2        = p; p += H * H;
+    off_b2        = p; p += H * 4u;
+    off_wu        = p; p += H;
+    off_eo        = p; p += O * H;
+    off_bo        = p; p += O * 4u;
+    off_ec        = p; p += C * H;
+    off_bc        = p; p += C * 4u;
+    off_ez        = p; p += Z * H;
+    off_bz        = p; p += Z * 4u;
+    off_t01       = p; p += O * H;
+    off_t12       = p; p += C * H;
+    off_m01       = p; p += O * C;
+    off_m12       = p; p += C * Z;
+    off_open_offs = p; p += (O + 1u) * 4u;
+    off_core_offs = p; p += (C + 1u) * 4u;
+    off_close_offs= p; p += (Z + 1u) * 4u;
+    off_str_pool  = p;
+
+    uint32_t last_len = chain_u32(off_close_offs + Z * 4u);
+    if (off_str_pool + last_len > g_total_bytes) return false;
+    return true;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Featurizer & Topic Extraction (bit-exact with host/pack_builder.py)       */
+/* ------------------------------------------------------------------------- */
+
+static uint32_t djb2_str(const char *s, size_t n) {
+    uint32_t h = 5381UL;
+    for (size_t i = 0; i < n; ++i) {
+        h = ((h << 5) + h) + (uint8_t)s[i];
+    }
+    return h;
+}
+
+static bool str_eq(const char *a, const char *b) {
+    while (*a) {
+        if (*a != *b) return false;
+        ++a;
+        ++b;
+    }
+    return *b == '\0';
+}
+
+__attribute__((noinline))
+static bool word_in_list(const char *w, const char * const *lst) {
+    for (uint8_t i = 0; lst[i]; ++i) {
+        if (str_eq(w, lst[i])) return true;
+    }
+    return false;
+}
+
+static const char * const W_COMP[] = {
+    "smart","genius","brilliant","clever","cool","awesome","funny",
+    "hilarious","good","great","best","nice","amazing","love","thank",
+    "thanks","thx","ty","rock","impressive","favorite","sweet",NULL
+};
+static const char * const W_INS[] = {
+    "dumb","stupid","idiot","moron","suck","sucks","trash","garbage",
+    "useless","shut","hate","bad","worst","terrible","ugly","annoying",
+    "lag","slow","lame","pathetic","broken","loser",NULL
+};
+static const char * const W_TRIV[] = {
+    "capital","president","invented","born","died","won","painted",
+    "country","city","ocean","mountain","planet","moon","moons","history",
+    "war","king","queen","movie","song","population","tall","deep",
+    "distance","year","century","author","wrote","discovered","matter",
+    "quantum","photosynthesis","pyramids","eiffel","breakfast","dog",
+    "recipe","stock","price","boiling","dolphins","gravity","explain",
+    "define","meaning",NULL
+};
+static const char * const W_DOC[] = {
+    "doctor","tardis","fez","fezzes","bowtie","bow","tie","ties",
+    "geronimo","dalek","daleks","cyberman","cybermen","custard","sonic",
+    "screwdriver","gallifrey","angel","angels","pond","rory","river",
+    "toaster","ti84","ti","84","ez80","calculator","ram","flash",
+    "battery","batteries","48","mhz",NULL
+};
+static const char * const W_WH[] = {
+    "who","what","where","when","why","how","which","whose",NULL
+};
+static const char * const W_MATH[] = {
+    "math","calculus","algebra","derivative","integral","equation","solve",
+    "homework","essay","test","exam","worksheet",NULL
+};
+static const char * const W_AI[] = {
+    "chatgpt","gpt","gpt4","claude","gemini","siri","alexa","openai","llm","ai",NULL
+};
+static const char * const W_TIME[] = {
+    "time","weather","rain","raining","day","date","hot","cold","outside","clock",NULL
+};
+static const char * const W_YOU[] = {
+    "you","your","youre","you're","u","ur",NULL
+};
+static const char * const W_ME[] = {
+    "i","me","my","im","i'm",NULL
+};
+static const char * const W_TOPIC_STOP[] = {
+    "a","an","the","is","are","was","were","be","do","does","did",
+    "can","could","would","should","will","about","of","in","on",
+    "to","for","with","tell","me","explain","define","give","and",
+    "calculator","geronimo","you","your","youre","u","ur",
+    "please","bro","mate","now","this","that","it",
+    "re","ve","ll","im","am","have","has","had","been",
+    "dont","cant","whats","whos","isnt","arent",NULL
+};
+
+__attribute__((noinline))
+static void matrix_featurize(const char *text, int8_t feat[LAIP_MAX_DIN]) {
+    memset(feat_acc, 0, sizeof feat_acc);
+    uint16_t hash_mod = (uint16_t)(g_hdr.d_in - g_hdr.n_cue);
+
+    bool has_q = false, has_ex = false, has_dig = false;
+    for (const char *t = text; *t; ++t) {
+        if (*t == '?') has_q = true;
+        if (*t == '!') has_ex = true;
+        if (*t >= '0' && *t <= '9') has_dig = true;
+    }
+
+    uint8_t nw = 0;
+    const char *p = text;
+    while (*p && nw < 24) {
+        uint8_t wl = 0;
+        while (*p) {
+            char c = *p++;
+            if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '\'') {
+                if (wl < 23) feat_words[nw][wl++] = c;
+            } else {
+                break;
+            }
+        }
+        if (wl > 0) {
+            feat_words[nw][wl] = '\0';
+            ++nw;
+        }
+    }
+
+    bool has_comp = false, has_ins = false, has_triv = false, has_doc = false;
+    bool has_wh = false, has_you = false, has_me = false;
+    bool has_math = false, has_ai = false, has_time = false;
+
+    for (uint8_t i = 0; i < nw; ++i) {
+        const char *w = feat_words[i];
+        size_t wl = strlen(w);
+        if (word_in_list(w, W_COMP)) has_comp = true;
+        if (word_in_list(w, W_INS))  has_ins = true;
+        if (word_in_list(w, W_TRIV)) has_triv = true;
+        if (word_in_list(w, W_DOC))  has_doc = true;
+        if (word_in_list(w, W_WH))   has_wh = true;
+        if (word_in_list(w, W_YOU))  has_you = true;
+        if (word_in_list(w, W_ME))   has_me = true;
+        if (word_in_list(w, W_MATH)) has_math = true;
+        if (word_in_list(w, W_AI))   has_ai = true;
+        if (word_in_list(w, W_TIME)) has_time = true;
+
+        uint32_t h = djb2_str(w, wl);
+        uint16_t idx = (uint16_t)(h % hash_mod);
+        feat_acc[idx] += (((h >> 8) & 1u) == 0) ? 4 : -4;
+
+        if (wl >= 4) {
+            char tg[4];
+            tg[0] = '#';
+            for (size_t k = 0; k + 2 < wl; ++k) {
+                tg[1] = w[k]; tg[2] = w[k + 1]; tg[3] = w[k + 2];
+                uint32_t hg = djb2_str(tg, 4);
+                uint16_t gidx = (uint16_t)(hg % hash_mod);
+                feat_acc[gidx] += (((hg >> 8) & 1u) == 0) ? 1 : -1;
+            }
+        }
+        if (i + 1 < nw) {
+            char bg[50];
+            size_t l2 = strlen(feat_words[i + 1]);
+            memcpy(bg, w, wl);
+            bg[wl] = '_';
+            memcpy(bg + wl + 1, feat_words[i + 1], l2);
+            uint32_t hb = djb2_str(bg, wl + 1 + l2);
+            uint16_t bidx = (uint16_t)(hb % hash_mod);
+            feat_acc[bidx] += (((hb >> 8) & 1u) == 0) ? 6 : -6;
+        }
+    }
+
+    int8_t cues[LAIP_MAX_CUE] = {
+        (has_q || has_wh) ? 1 : 0,
+        has_ex ? 1 : 0,
+        has_dig ? 1 : 0,
+        (nw <= 2) ? 1 : 0,
+        (nw >= 6) ? 1 : 0,
+        has_comp ? 1 : 0,
+        has_ins ? 1 : 0,
+        has_triv ? 1 : 0,
+        has_doc ? 1 : 0,
+        has_you ? 1 : 0,
+        has_me ? 1 : 0,
+        has_math ? 1 : 0,
+        has_ai ? 1 : 0,
+        has_time ? 1 : 0,
+        has_wh ? 1 : 0,
+        (has_comp && (has_q || has_wh || has_triv)) ? 1 :
+            ((has_ins && (has_q || has_wh || has_triv)) ? -1 : 0),
+    };
+    for (uint8_t k = 0; k < LAIP_MAX_CUE; ++k) {
+        feat_acc[hash_mod + k] = (cues[k] > 0) ? 8 : ((cues[k] < 0) ? -8 : 0);
+    }
+
+    for (uint16_t i = 0; i < g_hdr.d_in; ++i) {
+        int16_t v = feat_acc[i];
+        if (v > 16) v = 16;
+        if (v < -16) v = -16;
+        int16_t s = (v >= 0) ? (int16_t)((v * 15 + 1) / 2) : (int16_t)(-(((-v) * 15 + 1) / 2));
+        feat[i] = (int8_t)s;
+    }
+}
+
+static bool extract_topic(const char *prompt, char *out, size_t cap) {
+    out[0] = '\0';
+    size_t pos = 0;
+    uint8_t kept = 0;
+    const char *p = prompt;
+    while (*p && kept < 3) {
+        char w[24];
+        uint8_t wl = 0;
+        while (*p) {
+            char c = *p++;
+            if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                if (wl < 23) w[wl++] = c;
+            } else {
+                break;
+            }
+        }
+        if (wl < 2) continue;
+        w[wl] = '\0';
+        if (word_in_list(w, W_COMP) || word_in_list(w, W_INS) ||
+            word_in_list(w, W_WH)   || word_in_list(w, W_TOPIC_STOP)) {
+            continue;
+        }
+        size_t need = (kept > 0 ? 1u : 0u) + wl;
+        if (pos + need > 22 || pos + need >= cap) break;
+        if (kept > 0) out[pos++] = ' ';
+        memcpy(out + pos, w, wl);
+        pos += wl;
+        out[pos] = '\0';
+        ++kept;
+    }
+    if (pos < 3 || pos > 22) {
+        out[0] = '\0';
+        return false;
+    }
+    return true;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Streaming Top-K Probabilistic Sampler                                     */
+/* ------------------------------------------------------------------------- */
+
+static uint8_t topk_n = 0;
+static int24_t topk_best = -8000000;
+
+static void topk_reset(void) {
+    topk_n = 0;
+    topk_best = -8000000;
+}
+
+static void topk_push(uint16_t idx, int24_t sc) {
+    if (sc <= -100000) return;
+    if (sc > topk_best) topk_best = sc;
+    if (topk_n < TOPK_CAP) {
+        g_topk[topk_n].idx = idx;
+        g_topk[topk_n].score = sc;
+        ++topk_n;
+        return;
+    }
+    uint8_t min_i = 0;
+    int24_t min_s = g_topk[0].score;
+    for (uint8_t k = 1; k < TOPK_CAP; ++k) {
+        if (g_topk[k].score < min_s) {
+            min_s = g_topk[k].score;
+            min_i = k;
+        }
+    }
+    if (sc > min_s) {
+        g_topk[min_i].idx = idx;
+        g_topk[min_i].score = sc;
+    }
+}
+
+static uint16_t topk_sample(int24_t min_p_gap) {
+    if (topk_n == 0) return 0;
+    uint16_t best_idx = g_topk[0].idx;
+    int24_t best_sc = g_topk[0].score;
+    uint16_t w[TOPK_CAP];
+    uint32_t tot = 0;
+
+    for (uint8_t k = 0; k < topk_n; ++k) {
+        if (g_topk[k].score > best_sc) {
+            best_sc = g_topk[k].score;
+            best_idx = g_topk[k].idx;
+        }
+    }
+    for (uint8_t k = 0; k < topk_n; ++k) {
+        int24_t diff = best_sc - g_topk[k].score;
+        if (diff >= 0 && diff <= min_p_gap) {
+            int24_t idx = diff * 2;
+            if (idx > 255) idx = 255;
+            uint16_t wi = (uint16_t)g_hdr.exp_lut[idx];
+            w[k] = wi;
+            tot += wi;
+        } else {
+            w[k] = 0;
+        }
+    }
+    if (tot == 0) return best_idx;
+
+    g_prng = g_prng * 1664525UL + 1013904223UL;
+    uint32_t r = (g_prng >> 8) % tot;
+    uint32_t acc = 0;
+    for (uint8_t k = 0; k < topk_n; ++k) {
+        acc += w[k];
+        if (r < acc) return g_topk[k].idx;
+    }
+    return best_idx;
+}
+
+static void read_pool_str(uint32_t offs_base, uint16_t idx, char *dst, size_t cap) {
+    if (cap == 0) return;
+    uint32_t s0 = chain_u32(offs_base + (uint32_t)idx * 4u);
+    uint32_t s1 = chain_u32(offs_base + (uint32_t)(idx + 1u) * 4u);
+    uint32_t slen = (s1 > s0) ? (s1 - s0) : 0u;
+    if (slen >= cap) slen = (uint32_t)(cap - 1u);
+    if (slen > 0) chain_read(off_str_pool + s0, dst, (uint16_t)slen);
+    dst[slen] = '\0';
+}
+
+__attribute__((noinline))
+static void matrix_compose(const char *prompt, char *out, size_t cap) {
+    matrix_featurize(prompt, comp_x);
+
+    /* Mix RTC seconds + turn counter + prompt hash for non-repeating draws */
+    uint8_t rtc_sec = *(volatile const uint8_t *)0xF30000u;
+    g_prng ^= ((uint32_t)rtc_sec << 16) ^ ((uint32_t)g_turn * 0x9E3779B1UL);
+    g_prng ^= djb2_str(prompt, strlen(prompt));
+    if (g_prng == 0) g_prng = 0xA1CE8401UL;
+
+    uint16_t D = g_hdr.d_in;
+    uint8_t H = g_hdr.h_dim;
+
+    for (uint8_t i = 0; i < H; ++i) {
+        const int8_t *w1 = (const int8_t *)chain_ptr(off_w1 + (uint32_t)i * D, D, row_scratch);
+        int24_t s1_w = (int24_t)chain_i32(off_b1 + (uint32_t)i * 4u);
+        for (uint16_t j = 0; j < D; ++j) {
+            if (comp_x[j]) s1_w += (int24_t)w1[j] * (int24_t)comp_x[j];
+        }
+        const int8_t *wm = (const int8_t *)chain_ptr(off_wm + (uint32_t)i * D, D, row_scratch);
+        int24_t sm_w = (int24_t)chain_i32(off_bm + (uint32_t)i * 4u);
+        for (uint16_t j = 0; j < D; ++j) {
+            if (comp_x[j]) sm_w += (int24_t)wm[j] * (int24_t)comp_x[j];
+        }
+
+        int24_t v = (int24_t)(((int32_t)s1_w * (int32_t)g_hdr.k1_mul) >> 9);
+        if (v < 0) v = 0;
+        if (v > 127) v = 127;
+        comp_h[i] = (int8_t)v;
+
+        int24_t mw = (int24_t)(((int32_t)sm_w * (int32_t)g_hdr.km_mul) >> 9);
+        if (mw < -48) mw = -48;
+        if (mw > 48) mw = 48;
+
+        int24_t hm = (v * (64 + mw)) >> 6;
+        if (hm < 0) hm = 0;
+        if (hm > 191) hm = 191;
+        comp_h_mod[i] = (uint8_t)hm;
+    }
+
+    for (uint8_t i = 0; i < H; ++i) {
+        const int8_t *w = (const int8_t *)chain_ptr(off_w2 + (uint32_t)i * H, H, row_scratch);
+        int24_t s = (int24_t)chain_i32(off_b2 + (uint32_t)i * 4u);
+        for (uint8_t j = 0; j < H; ++j) {
+            if (comp_h[j]) s += (int24_t)w[j] * (int24_t)comp_h[j];
+        }
+        int24_t v = (int24_t)(((int32_t)s * (int32_t)g_hdr.k2_mul) >> 9) + (int24_t)comp_h_mod[i];
+        if (v < 0) v = 0;
+        if (v > 127) v = 127;
+        comp_u0[i] = (int8_t)v;
+    }
+
+    const int8_t *wu = (const int8_t *)chain_ptr(off_wu, H, row_scratch);
+    int24_t us = (int24_t)g_hdr.bu;
+    for (uint8_t j = 0; j < H; ++j) us += (int24_t)wu[j] * (int24_t)comp_u0[j];
+    int24_t unk_s = (int24_t)(((int32_t)us * (int32_t)g_hdr.m_u) >> 10);
+
+    /* 1. Probabilistic Opener selection */
+    topk_reset();
+    for (uint16_t i = 0; i < g_hdr.n_open; ++i) {
+        const int8_t *w = (const int8_t *)chain_ptr(off_eo + (uint32_t)i * H, H, row_scratch);
+        int24_t s = (int24_t)chain_i32(off_bo + (uint32_t)i * 4u);
+        for (uint8_t j = 0; j < H; ++j) s += (int24_t)w[j] * (int24_t)comp_u0[j];
+        topk_push(i, (int24_t)(((int32_t)s * (int32_t)g_hdr.m_o) >> 10));
+    }
+    uint16_t oid = topk_sample(72);
+
+    /* 2. Autoregressive weight modulation conditioned on sampled Opener */
+    const int8_t *t01 = (const int8_t *)chain_ptr(off_t01 + (uint32_t)oid * H, H, row_scratch);
+    for (uint8_t d = 0; d < H; ++d) {
+        int32_t v = ((int32_t)comp_u0[d] * (64 + (int32_t)t01[d])) >> 6;
+        if (v < 0) v = 0;
+        if (v > 127) v = 127;
+        comp_u1[d] = (int8_t)v;
+    }
+
+    char topic[24];
+    bool has_topic = extract_topic(prompt, topic, sizeof topic);
+    int24_t unk_boost = (unk_s > 0) ? (unk_s * 2 + 128) : 0;
+    if (unk_boost > 640) unk_boost = 640;
+
+    uint32_t m01_row = off_m01 + (uint32_t)oid * g_hdr.n_core;
+    topk_reset();
+    for (uint16_t j = 0; j < g_hdr.n_core; ++j) {
+        int8_t tr = (int8_t)chain_u8(m01_row + j);
+        if (tr == (int8_t)-128) continue;
+        if (chain_u8(off_has_topic + j) && !has_topic) continue;
+
+        const int8_t *w = (const int8_t *)chain_ptr(off_ec + (uint32_t)j * H, H, row_scratch);
+        int24_t s = (int24_t)chain_i32(off_bc + (uint32_t)j * 4u);
+        for (uint8_t d = 0; d < H; ++d) s += (int24_t)w[d] * (int24_t)comp_u1[d];
+        int24_t sc = (int24_t)(((int32_t)s * (int32_t)g_hdr.m_c) >> 10);
+        sc += (int24_t)tr * 4;
+        if (chain_u8(off_is_unk + j)) sc += unk_boost;
+        for (uint8_t r = 0; r < g_recent_n; ++r) {
+            if (g_recent_cores[r] == (uint8_t)(j & 0xFFu)) { sc -= 80; break; }
+        }
+        topk_push(j, sc);
+    }
+    uint16_t cid = topk_sample(68);
+
+    if (g_recent_n < 6) g_recent_cores[g_recent_n++] = (uint8_t)(cid & 0xFFu);
+    else {
+        memmove(g_recent_cores, g_recent_cores + 1, 5);
+        g_recent_cores[5] = (uint8_t)(cid & 0xFFu);
+    }
+
+    /* 3. Autoregressive weight modulation conditioned on sampled Core */
+    const int8_t *t12 = (const int8_t *)chain_ptr(off_t12 + (uint32_t)cid * H, H, row_scratch);
+    for (uint8_t d = 0; d < H; ++d) {
+        int32_t v = ((int32_t)comp_u1[d] * (64 + (int32_t)t12[d])) >> 6;
+        if (v < 0) v = 0;
+        if (v > 127) v = 127;
+        comp_u2[d] = (int8_t)v;
+    }
+
+    uint32_t m12_row = off_m12 + (uint32_t)cid * g_hdr.n_close;
+    topk_reset();
+    for (uint16_t k = 0; k < g_hdr.n_close; ++k) {
+        int8_t tr = (int8_t)chain_u8(m12_row + k);
+        if (tr == (int8_t)-128) continue;
+        const int8_t *w = (const int8_t *)chain_ptr(off_ez + (uint32_t)k * H, H, row_scratch);
+        int24_t s = (int24_t)chain_i32(off_bz + (uint32_t)k * 4u);
+        for (uint8_t d = 0; d < H; ++d) s += (int24_t)w[d] * (int24_t)comp_u2[d];
+        int24_t sc = (int24_t)(((int32_t)s * (int32_t)g_hdr.m_z) >> 10);
+        sc += (int24_t)tr * 4;
+        topk_push(k, sc);
+    }
+    uint16_t zid = topk_sample(64);
+
+    /* 4. Assemble Opener + Core (with optional {TOPIC}) + Closer */
+    char p0[96], p1[240], p2[96];
+    read_pool_str(off_open_offs, oid, p0, sizeof p0);
+    read_pool_str(off_core_offs, cid, p1, sizeof p1);
+    read_pool_str(off_close_offs, zid, p2, sizeof p2);
+
+    size_t pos = 0;
+    if (p0[0] && pos + 1 < cap) {
+        size_t l = strlen(p0);
+        if (l >= cap - pos) l = cap - pos - 1;
+        memcpy(out + pos, p0, l);
+        pos += l;
+    }
+    if (p1[0] && pos + 1 < cap) {
+        if (pos > 0 && pos + 1 < cap) out[pos++] = ' ';
+        const char *ph = (has_topic && chain_u8(off_has_topic + cid)) ? strstr(p1, "{TOPIC}") : NULL;
+        if (ph) {
+            size_t pre = (size_t)(ph - p1);
+            size_t tl = strlen(topic);
+            const char *post = ph + 7;
+            size_t postl = strlen(post);
+            if (pre >= cap - pos) pre = cap - pos - 1;
+            memcpy(out + pos, p1, pre); pos += pre;
+            if (tl >= cap - pos) tl = cap - pos - 1;
+            memcpy(out + pos, topic, tl); pos += tl;
+            if (postl >= cap - pos) postl = cap - pos - 1;
+            memcpy(out + pos, post, postl); pos += postl;
+        } else {
+            size_t l = strlen(p1);
+            if (l >= cap - pos) l = cap - pos - 1;
+            memcpy(out + pos, p1, l);
+            pos += l;
+        }
+    }
+    if (p2[0] && pos + 1 < cap) {
+        if (pos > 0 && pos + 1 < cap) out[pos++] = ' ';
+        size_t l = strlen(p2);
+        if (l >= cap - pos) l = cap - pos - 1;
+        memcpy(out + pos, p2, l);
+        pos += l;
+    }
+    out[pos] = '\0';
+}
+
+/* ------------------------------------------------------------------------- */
+/* Public LibLoad API                                                        */
+/* ------------------------------------------------------------------------- */
+
+static uint8_t count_chain_parts(const char *head_name, uint16_t *n_cores_out,
+                                   char title_out[24], char desc_out[40], uint8_t *flags_out) {
+    char cur[9];
+    uint8_t k = 0;
+    while (head_name[k] && k < 8) { cur[k] = head_name[k]; ++k; }
+    cur[k] = '\0';
+
+    uint8_t parts = 0;
+    while (cur[0] && parts < LAIP_MAX_CHAIN) {
+        uint8_t h = ti_Open(cur, "r");
+        if (!h) return 0;
+        uint16_t fsz = ti_GetSize(h);
+        const uint8_t *raw = (const uint8_t *)ti_GetDataPtr(h);
+        if (!valid_link(raw, fsz, parts == 0 ? LAIP_KIND_HEAD : LAIP_KIND_PART, parts)) {
+            ti_Close(h);
+            return 0;
+        }
+        const laip_link_hdr_t *lh = (const laip_link_hdr_t *)raw;
+        if (parts == 0) {
+            if (lh->part_bytes < sizeof(laip_pack_hdr_t)) { ti_Close(h); return 0; }
+            const laip_pack_hdr_t *ph = (const laip_pack_hdr_t *)(raw + sizeof(laip_link_hdr_t));
+            if (n_cores_out) *n_cores_out = ph->n_core;
+            if (title_out) { memcpy(title_out, ph->title, 24); title_out[23] = '\0'; }
+            if (desc_out)  { memcpy(desc_out, ph->desc, 40);  desc_out[39]  = '\0'; }
+            if (flags_out) *flags_out = lh->flags;
+        }
+        char nxt[9];
+        memcpy(nxt, lh->next_name, 9);
+        nxt[8] = '\0';
+        ti_Close(h);
+        ++parts;
+        memcpy(cur, nxt, 9);
+    }
+    return (cur[0] == '\0') ? parts : 0;
+}
+
+uint8_t ai_ScanPacks(ai_pack_info_t *out, uint8_t max_packs) {
+    if (g_busy) return 0;
+    if (!out || max_packs == 0) return 0;
+
+    static const char det[] = { LAIP_MAGIC_0, LAIP_MAGIC_1, LAIP_MAGIC_2, LAIP_MAGIC_3, LAIP_VER_4, '\0' };
+    void *vat = NULL;
+    char *vname;
+    uint8_t found = 0;
+
+    while (found < max_packs && (vname = ti_Detect(&vat, det)) != NULL) {
+        uint8_t h = ti_Open(vname, "r");
+        if (!h) continue;
+        uint16_t fsz = ti_GetSize(h);
+        const uint8_t *raw = (const uint8_t *)ti_GetDataPtr(h);
+        bool is_head = valid_link(raw, fsz, LAIP_KIND_HEAD, 0);
+        ti_Close(h);
+        if (!is_head) continue;
+
+        ai_pack_info_t info;
+        memset(&info, 0, sizeof info);
+        uint8_t k = 0;
+        while (vname[k] && k < 8) { info.name[k] = vname[k]; ++k; }
+        info.name[k] = '\0';
+
+        uint8_t np = count_chain_parts(info.name, &info.n_cores, info.title, info.desc, &info.flags);
+        if (np == 0) continue;
+        info.n_parts = np;
+        out[found++] = info;
+    }
+    return found;
+}
+
+uint8_t ai_Init(const ai_options_t *options) {
+    if (g_busy) return AI_ERR_BUSY;
+    g_open = false;
+
+    const char *req_pack = NULL;
+    uint8_t mode = AI_MODE_CHAT;
+    uint8_t reasoning = AI_REASONING_NORMAL;
+    uint24_t seed = 0;
+
+    if (options) {
+        if (options->size < 12) return AI_ERR_ARGUMENT;
+        mode = options->mode;
+        req_pack = options->pack;
+        reasoning = options->reasoning;
+        if (options->size >= sizeof(ai_options_t)) seed = options->seed;
+    }
+    if (mode != AI_MODE_CHAT) return AI_ERR_MODE;
+    if (reasoning != AI_REASONING_MINIMAL && reasoning != AI_REASONING_NORMAL) return AI_ERR_MODE;
+
+    char chosen[9];
+    chosen[0] = '\0';
+    if (req_pack && req_pack[0]) {
+        uint8_t k = 0;
+        while (req_pack[k] && k < 8) { chosen[k] = req_pack[k]; ++k; }
+        chosen[k] = '\0';
+    } else {
+        ai_pack_info_t first;
+        if (resolve_chain("SNARK")) {
+            memcpy(chosen, "SNARK", 6);
+        } else if (ai_ScanPacks(&first, 1) > 0) {
+            memcpy(chosen, first.name, 9);
+        } else {
+            return AI_ERR_NO_LANGUAGE;
+        }
+    }
+
+    if (!resolve_chain(chosen)) return AI_ERR_PACK;
+    if (!compute_offsets()) return AI_ERR_MODEL;
+
+    memcpy(g_head_name, chosen, 9);
+    g_turn = 0;
+    g_recent_n = 0;
+    g_directions[0] = '\0';
+    g_prng = seed ? ((uint32_t)seed ^ 0xA1CE8401UL) : 0x5A17C3E1UL;
+    g_open = true;
+    return AI_OK;
+}
+
+uint8_t ai_SetDirections(const char *directions) {
+    if (g_busy) return AI_ERR_BUSY;
+    if (!g_open) return AI_ERR_NOT_INITIALIZED;
+    if (!directions) {
+        g_directions[0] = '\0';
+        return AI_OK;
+    }
+    size_t l = strlen(directions);
+    if (l >= sizeof g_directions) l = sizeof g_directions - 1;
+    memcpy(g_directions, directions, l);
+    g_directions[l] = '\0';
+    return AI_OK;
+}
+
+uint8_t ai_Request(const char *input, char *output, size_t output_size,
+                   ai_callback_t callback, void *user) {
+    if (g_busy) return AI_ERR_BUSY;
+    if (!g_open) return AI_ERR_NOT_INITIALIZED;
+    if (!input || !output || output_size == 0) return AI_ERR_ARGUMENT;
+
+    g_busy = true;
+    output[0] = '\0';
+
+    /* Re-resolve Flash/RAM pointers in case caller saved/created variables */
+    if (!resolve_chain(g_head_name)) {
+        g_busy = false;
+        return AI_ERR_PACK;
+    }
+
+    if (callback) {
+        ai_progress_t p = { sizeof p, AI_STATUS_INPUT, 1, 1, 0, 0, output, 0 };
+        if (callback(&p, user) != 0) {
+            g_busy = false;
+            return AI_ERR_CANCELLED;
+        }
+    }
+
+    g_reply_scratch[0] = '\0';
+    size_t mlen = 0;
+    if (g_pack_flags & LAIP_FLAG_MATH) {
+        mlen = aice_match_math(input, g_reply_scratch, sizeof g_reply_scratch, g_turn);
+    }
+    if (mlen == 0) {
+        matrix_compose(input, g_reply_scratch, sizeof g_reply_scratch);
+    }
+    ++g_turn;
+
+    size_t rlen = strlen(g_reply_scratch);
+    if (rlen >= output_size) rlen = output_size - 1;
+    memcpy(output, g_reply_scratch, rlen);
+    output[rlen] = '\0';
+
+    if (callback) {
+        ai_progress_t p = {
+            sizeof p, AI_STATUS_REPLY, 1, 1, 1, rlen, output, (uint8_t)(rlen > 255 ? 255 : rlen)
+        };
+        if (callback(&p, user) != 0) {
+            g_busy = false;
+            return AI_ERR_CANCELLED;
+        }
+        p.status = AI_STATUS_DONE;
+        p.text_len = 0;
+        callback(&p, user);
+    }
+
+    g_busy = false;
+    return AI_OK;
+}
+
+uint8_t ai_Forget(void) {
+    if (g_busy) return AI_ERR_BUSY;
+    if (!g_open) return AI_ERR_NOT_INITIALIZED;
+    g_recent_n = 0;
+    g_turn = 0;
+    return AI_OK;
+}
+
+uint8_t ai_Close(void) {
+    if (g_busy) return AI_ERR_BUSY;
+    g_open = false;
+    g_n_segs = 0;
+    g_head_name[0] = '\0';
+    return AI_OK;
+}
+
+static bool valid_var_name(const char *s) {
+    if (!s || !s[0]) return false;
+    if (!(s[0] >= 'A' && s[0] <= 'Z')) return false;
+    size_t n = 0;
+    while (s[n]) {
+        char c = s[n];
+        if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) return false;
+        if (++n > 8) return false;
+    }
+    return true;
+}
+
+uint8_t ai_SaveContext(const char *name) {
+    if (g_busy) return AI_ERR_BUSY;
+    if (!g_open) return AI_ERR_NOT_INITIALIZED;
+    if (!valid_var_name(name)) return AI_ERR_ARGUMENT;
+
+    uint8_t rh = ti_Open(name, "r");
+    if (rh) {
+        uint16_t fsz = ti_GetSize(rh);
+        aice_save_t hdr;
+        bool ok = (fsz == sizeof hdr && ti_Read(&hdr, sizeof hdr, 1, rh) == 1 &&
+                   hdr.magic[0] == SAVE_MAGIC_0 && hdr.magic[1] == SAVE_MAGIC_1 &&
+                   hdr.magic[2] == SAVE_MAGIC_2 && hdr.magic[3] == SAVE_MAGIC_3 &&
+                   hdr.ver == SAVE_VER);
+        ti_Close(rh);
+        if (!ok) return AI_ERR_STORAGE;
+    }
+
+    uint8_t wh = ti_Open(name, "w");
+    if (!wh) return AI_ERR_STORAGE;
+    aice_save_t sv;
+    memset(&sv, 0, sizeof sv);
+    sv.magic[0] = SAVE_MAGIC_0; sv.magic[1] = SAVE_MAGIC_1;
+    sv.magic[2] = SAVE_MAGIC_2; sv.magic[3] = SAVE_MAGIC_3;
+    sv.ver = SAVE_VER;
+    memcpy(sv.pack_name, g_head_name, 9);
+    sv.turn_counter = g_turn;
+    sv.recent_n = g_recent_n;
+    memcpy(sv.recent_cores, g_recent_cores, sizeof g_recent_cores);
+    size_t w = ti_Write(&sv, sizeof sv, 1, wh);
+    ti_Close(wh);
+    return (w == 1) ? AI_OK : AI_ERR_STORAGE;
+}
+
+uint8_t ai_LoadContext(const char *name) {
+    if (g_busy) return AI_ERR_BUSY;
+    if (!g_open) return AI_ERR_NOT_INITIALIZED;
+    if (!valid_var_name(name)) return AI_ERR_ARGUMENT;
+
+    uint8_t rh = ti_Open(name, "r");
+    if (!rh) return AI_ERR_STORAGE;
+    uint16_t fsz = ti_GetSize(rh);
+    aice_save_t sv;
+    size_t r = (fsz == sizeof sv) ? ti_Read(&sv, sizeof sv, 1, rh) : 0;
+    ti_Close(rh);
+
+    if (r != 1 || sv.magic[0] != SAVE_MAGIC_0 || sv.magic[1] != SAVE_MAGIC_1 ||
+        sv.magic[2] != SAVE_MAGIC_2 || sv.magic[3] != SAVE_MAGIC_3 || sv.ver != SAVE_VER) {
+        return AI_ERR_STORAGE;
+    }
+    if (strcmp(sv.pack_name, g_head_name) != 0) return AI_ERR_STORAGE;
+    g_turn = sv.turn_counter;
+    g_recent_n = (sv.recent_n <= 6) ? sv.recent_n : 6;
+    memcpy(g_recent_cores, sv.recent_cores, sizeof g_recent_cores);
+    return AI_OK;
+}

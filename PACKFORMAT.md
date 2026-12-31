@@ -1,124 +1,61 @@
-# Model pack format, version 3 (draft)
+# Model Pack Format (`LAIP` v4 Chained AppVar Groups)
 
-Status: implemented for single-AppVar language and subject packs (arch 1, 2, 5),
-2-AppVar fast whole-word packs (`ARCH_WORD1 = 7`), and 4-AppVar 2-layer whole-word
-packs (`ARCH_WORD2 = 6`, up to 3 part AppVars).
-See Implemented below. Replaces the fixed 16-byte LAIP version 2 header. All
-integers little-endian. A pack is one main AppVar plus up to 3 part AppVars
-(see Parts), 4 AppVars in all, each at most 65,500 bytes.
+`libaice` reads HyperNet weights and phrase/knowledge banks directly out of
+Flash-archived TI-84+ CE AppVars (`ti_Open` + `ti_GetDataPtr`), chained across
+as many AppVars (`1..16`, up to `~1 MiB` total) as needed to hold a pack's
+training data. Packs are distributed as standard `.8xg` TI Group files (plus
+optional individual `.8xv` shards).
 
-## Prefix
+## 1. Chain Link Header (`laip_link_hdr_t`, 24 bytes at offset 0 of every AppVar)
 
-| Offset | Size | Field |
-| ---: | ---: | --- |
-| 0 | 4 | Magic `LAIP` |
-| 4 | 1 | Format version, 3 |
-| 5 | 1 | Pack type: 0 subject, 2 language, 3 part. Anything else is invalid. |
+| Offset | Size | Type | Field | Description |
+| ---: | ---: | --- | --- | --- |
+| 0 | 4 | `char[4]` | `magic` | `"LAIP"` (`0x4C 0x41 0x49 0x50`) |
+| 4 | 1 | `uint8_t` | `version` | `4` |
+| 5 | 1 | `uint8_t` | `kind` | `0` = Head weights AppVar (`seq_idx == 0`), `1` = Continuation part (`seq_idx >= 1`) |
+| 6 | 2 | `uint16_t` | `seq_idx` | `0, 1, 2, ...` |
+| 8 | 9 | `char[9]` | `next_name` | NUL-terminated AppVar name of next shard (`""` if tail of chain) |
+| 17 | 4 | `uint32_t` | `next_crc32` | CRC-32 of next AppVar body, or `0` if tail |
+| 21 | 2 | `uint16_t` | `part_bytes` | Logical stream payload bytes following this 24-byte header (`<= 65000`) |
+| 23 | 1 | `uint8_t` | `flags` | Bit `0`: enable built-in symbolic math router (`aice_match_math`) |
 
-The body starts at offset 6. Packs are not signed, and none needs to be: a
-pack is data, never executed, and holds no permissions. Every pack gets the
-same treatment, so there is nothing a forged or edited pack could unlock.
-What a subject pack teaches, and how (hints first, the full answer when the
-student asks for it), is trained behaviour in its weights.
+Concatenating `part_bytes` slices for `seq_idx = 0, 1, ...` yields a single
+contiguous little-endian byte stream. `lib/hypernet.c` resolves all Flash/RAM
+pointers into `g_segs[]` and reads across segment boundaries seamlessly.
 
-## Body
+## 2. Logical Pack Stream Layout (starting at stream offset `0`)
 
-| Size | Field |
-| ---: | --- |
-| 3 | Body length. Must equal file size minus body start exactly. |
-| 3 | Reserved. Must be 0, or the pack is rejected. |
-| 2 | Pack version, for display and rollback checks |
-| 8 | AppVar name, NUL padded. Must match the name it was opened by. |
-| 1 | Subject count n, 1 to 8 |
-| n | Subject IDs. 1 general, 2 math, 3 science, 4 eZ80, 5 blue team, 6 red team, 128 to 255 community |
-| 1+t | Title length t (0 to 24), printable ASCII |
-| 1+p | Starting prompt length p (0 to 160), printable ASCII |
-| 1 | Architecture ID. The library rejects IDs it does not implement. |
-| 4 | Subject packs: CRC-32 of the language pack body they were trained on. Rejected with any other language pack. 0 in the language pack. |
-| 6 | Dimensions: vocabulary size (2: up to 1,024 for arch 1/2/5, up to 2,048 for arch 6/7), embedding width (1: 64 or 128), hidden width (1: 192 or 220), layers (1: 1 or 2), maximum reply tokens (1: 1..192) |
-| 1 | Part count k, 0 to 3 |
-| 12k | Parts: AppVar name (8, NUL padded), CRC-32 of the part file (4) |
-| 1 | Section count s, at most 20 |
-| 8s | Sections: type (1), part (1, 0 for this AppVar, 1..k for a part), offset from that part's body start (3), length (3) |
-| rest | Section data held in this AppVar. Language pack: vocabulary, embeddings, base recurrent weights, output head, per-row scales, default-directions state. Subject pack: expert weights and scales, starting-directions state. Either may add a next-token memory table, usually in a part. |
-| 4 | CRC-32 (IEEE) over the body up to this field. Catches damage only and grants nothing. |
+1. **`laip_pack_hdr_t` (348 bytes):**
+   - `title[24]` (`char[24]`, NUL-terminated display title)
+   - `desc[40]` (`char[40]`, NUL-terminated short subtitle)
+   - `d_in` (`uint16_t`, `128`), `n_cue` (`uint8_t`, `16`), `h_dim` (`uint8_t`, `24..48`)
+   - `n_open`, `n_core`, `n_close` (`uint16_t` × 3)
+   - `k1_mul`, `km_mul`, `k2_mul`, `m_u`, `m_o`, `m_c`, `m_z` (`uint16_t` × 7)
+   - `bu` (`int32_t`)
+   - `exp_lut[256]` (`uint8_t[256]`, `round(255 * exp(-i / 32))`)
+2. **Flags & Quantized HyperNet Weights:**
+   - `is_unk_core[n_core]` (`uint8_t`), `has_topic_core[n_core]` (`uint8_t`)
+   - `W1[h_dim * d_in]` (`int8_t`), `B1[h_dim]` (`int32_t`)
+   - `WM[h_dim * d_in]` (`int8_t`), `BM[h_dim]` (`int32_t`)
+   - `W2[h_dim * h_dim]` (`int8_t`), `B2[h_dim]` (`int32_t`)
+   - `WU[h_dim]` (`int8_t`)
+   - `EO[n_open * h_dim]` (`int8_t`), `BO[n_open]` (`int32_t`)
+   - `EC[n_core * h_dim]` (`int8_t`), `BC[n_core]` (`int32_t`)
+   - `EZ[n_close * h_dim]` (`int8_t`), `BZ[n_close]` (`int32_t`)
+   - `T01[n_open * h_dim]` (`int8_t`), `T12[n_core * h_dim]` (`int8_t`)
+   - `M01[n_open * n_core]` (`int8_t`, `-128` = disallowed), `M12[n_core * n_close]` (`int8_t`)
+3. **String Offset Tables & Pool:**
+   - `open_offs[n_open + 1]` (`uint32_t`)
+   - `core_offs[n_core + 1]` (`uint32_t`)
+   - `close_offs[n_close + 1]` (`uint32_t`)
+   - `string_pool`: concatenated ASCII strings (lengths `offs[i+1] - offs[i]`)
 
-Before using any byte the library checks that every length and offset stays
-inside the body, with no overlap and no 24-bit wrap, and that each section's
-length is exactly what the dimensions require. A pack whose dimensions need
-more scratch RAM than the library has is rejected, never truncated. Pack
-bytes are data and are never executed.
+## 3. Building Custom Packs
 
-## Parts
+Use [`host/pack_builder.py`](host/pack_builder.py) to convert any Q&A `.jsonl`,
+`.csv`/`.tsv`, or `phrase_bank.json` dataset into a ready-to-transfer `.8xg` pack:
 
-A pack too large for one AppVar keeps sections in part AppVars. The client
-names only the main AppVar. Opening it opens every listed part, and the pack
-loads only if all of them are present, archived or in RAM, and match.
-
-A part file is the prefix with type 3 followed by:
-
-| Size | Field |
-| ---: | --- |
-| 3 | Body length, as in the main body |
-| 8 | Main AppVar name, NUL padded |
-| 1 | Part number, 1..3 |
-| rest | Section data |
-
-- **Binding.** The main body records each part's CRC-32 over the whole part
-  file, so a part from another pack or another build is caught before use.
-  This guards against mix-ups and damage, not tampering: there is nothing to
-  tamper for.
-- **Parts carry nothing of their own.** No title, no header fields.
-  A part cannot be selected as a pack. Its back-reference (main name and part
-  number) must match, which catches mix-ups between packs early.
-- **Cost.** Each part is checked once per session on first use and cached
-  by address and length, like the main pack's CRC.
-- **Errors.** A missing part fails as "Pack is not installed", naming the
-  part. A part that does not match fails as "Pack is damaged".
-
-## Implemented
-
-What the library accepts today:
-
-- Language pack (type 2) `AILANG`: architecture 1 (GRU), architecture 2
-  (GRU with user-turn attention, section 12), architecture 5 (`ARCH_ATTN2`:
-  1-layer `H=192, E=64, V<=1024` subword GRU with post-`tanh` output,
-  128-token sliding-window self-attention with bit-15 copyability flags,
-  Min-P `gap <= 40736`, and no-repeat 3-gram blocking), or architecture 6
-  (`ARCH_WORD2`: 4-AppVar multi-part whole-word 2-layer residual GRU,
-  `H=220, E=128, V<=2048, L=2, K=32`, sections `1..12`, `14`, and layer-2
-  sections `17..20` (`IX2`, `IX2P`, `HH2`, `HH2P`) split across `AILANG` +
-  parts `AILANG1..AILANG3`, optional 11-bit `SEC_NGRAM`, Min-P `gap <= 30599`,
-  whole-word encoder with digit/letter OOV splitting), or architecture 7
-  (`ARCH_WORD1`: fast 2-AppVar whole-word 1-layer GRU, `H=192, E=64, V<=2048,
-  L=1, K=32`, post-`tanh` output, causal content-word attention without copy
-  gate, optional 11-bit `SEC_NGRAM`, split across `AILANG` + `AILANG1`, ~75–85
-  ms/word on 48 MHz eZ80).
-  temperature `0.35`, repetition penalty `1.2`, no-repeat 3-gram blocking).
-  TABLES (section 14, 813 bytes) must match the reference tables (checked by
-  CRC-32). Caller context RAM for NORMAL is `AI_GEN_CONTEXT` = 27,135 bytes
-  (2-stripe 22-group 5-trit LUTs, up to 192 reply tokens, 0% 64 KiB bank-crossing fallback).
-- Subject pack (type 0, reserved bytes 0): architecture 3 (expert width
-  `U = 64`) or 4 (`U = 192`, arch 1/2/5 only), requiring section 13 (expert:
-  `XW` and `XP` codes and params matching the open `AILANG`'s `H` and `E`)
-  and optionally carrying section 15 (`SEC_NGRAM`, pruned 2/3-gram Flash
-  logit boost table, `4 + 12*count` bytes, `count <= 4096`: 10-bit tokens
-  with `boost6*512` for arch 1/2/5, 11-bit tokens with `boost5*1024` for
-  arch 6; also optionally allowed in `AILANG`, overridden by `AISUBJ`) and
-  section 16 (`SEC_FACTS`, verified Tiny RAG fact/hint cards, `count <= 512`,
-  DJB2-16 weighted keyword matching emitting the matched card verbatim when
-  `score >= 2` and syncing GRU/attention state). Its language pack CRC field
-  and dimensions `(V, E, H, L)` must match the open `AILANG`.
-- Multi-part loading (`k = 1..3`) is implemented for `AILANG`: each part
-  AppVar is opened sequentially, verified by magic/type/body length/back-ref
-  and cached whole-file CRC-32, and its `fileioc` slot closed immediately to
-  stay within the 5-slot OS limit.
-
-## Answers and hints
-
-The library does not mask digits or operators or intercept "just tell me"
-prompts. Exam mode on the CE already disables programs, so a structural block
-added little and got in the way of legitimate use. Subject experts are
-trained to encourage the student to work a problem through (ask what they
-tried, give the next step) rather than hand over answers, but nothing stops
-an answer. That is a tendency of the weights, not a rule.
+```sh
+python3 host/pack_builder.py --input my_notes.jsonl --name MYPACK \
+    --title "My Notes" --desc "Custom study flashcards" --out bin/packs
+```

@@ -1,0 +1,8 @@
+ai_Init
+ai_SetDirections
+ai_Request
+ai_Forget
+ai_Close
+ai_SaveContext
+ai_LoadContext
+ai_ScanPacks
