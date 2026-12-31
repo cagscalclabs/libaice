@@ -12,8 +12,8 @@
  *   DEL         : Backspace
  *   UP / DOWN   : Scroll chat history
  *   Y= or MODE  : Select training source & reload chat (installed LAIP v4 packs)
- *   WINDOW      : Load saved chat (AICHATSV)
- *   ZOOM        : Save current chat (AICHATSV)
+ *   WINDOW      : Load saved chat (LibAISav)
+ *   ZOOM        : Save current chat (LibAISav)
  *   GRAPH       : New chat (ai_Forget)
  *   CLEAR       : Cancel / clear input / exit when input empty
  */
@@ -77,7 +77,7 @@ static const uint16_t PALETTE_14[14] = {
 #define INPUT_Y     192
 #define INPUT_H      26
 #define FTR_Y       220
-#define SAVE_NAME   "AICHATSV"
+#define SAVE_NAME   "LibAISav"
 
 #define MAX_PACKS    24
 

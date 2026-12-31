@@ -30,8 +30,8 @@ Markdown/Parquet flashcards into calculator packs with
 
 | Component | File | Size | Role |
 | --- | --- | ---: | --- |
-| Runtime Engine (`LIBAICE`) | `bin/LIBAICE.8xv` (archived) | `27,573 B` (`26.9 KiB`) | LibLoad HyperNet + symbolic math engine reading `LAIP` v4 chains directly from Flash via `FILEIOC` (`ti_Open` + `ti_GetDataPtr`). |
-| Chat Client (`AICHAT`) | `bin/AICHAT.8xp` (`zx0`, archived) | `9,565 B` (`9.3 KiB`) | 8bpp interactive chat UI with `ai_ScanPacks()` training-source picker, chat reload, prefix-free colored output, and `AICHATSV` save/load. |
+| Runtime Engine (`LIBAICE`) | `bin/LIBAICE.8xv` (archived) | `30,464 B` (`29.8 KiB`) | LibLoad HyperNet + symbolic math engine reading `LAIP` v4 chains directly from Flash via `FILEIOC` (`ti_Open` + `ti_GetDataPtr`). |
+| Chat Client (`AICHAT`) | `bin/AICHAT.8xp` (`zx0`, archived) | `9,560 B` (`9.3 KiB`) | 8bpp interactive chat UI with `ai_ScanPacks()` training-source picker, chat reload, prefix-free colored output, and `LibAISav` save/load. |
 | Knowledge & Persona Packs | `training/out/*.8xg` (archived) | `9.8–35 KiB` local (up to `~1 MiB` chained) | Chained `LAIP` v4 AppVars (`SNARK` + 11 individual subfields, or custom user-converted datasets). |
 
 *(Do not copy `bin/LIBAICE.lib` to the calculator — `make install` installs it
@@ -65,7 +65,7 @@ When `ai_Request()` runs on a prompt:
    - Hidden projection: `h = clamp(relu((W1 * x + B1) * k1_mul >> 9), 0, 127)`
    - Multiplicative modulation bias: `mw = clamp((WM * x + BM) * km_mul >> 9, -48, 48)`,
      producing `h_mod = clamp((h * (64 + mw)) >> 6, 0, 191)`
-   - Residual mix: `u0 = clamp(((W2 * h + B2) * k2_mul >> 9) + h_mod, 0, 127)`
+   - Residual mix + feedback bias: `u0 = clamp(((W2 * h + B2) * k2_mul >> 9) + h_mod + g_pref_bias, 0, 127)`
    - Honest-unknown trivia head: `unk_s = (WU * u0 + bu) * m_u >> 10`, boosting
      honest `"not in my pack"` / fallback cores when `unk_s > 0` (`unk_boost <= 640`).
 4. **Autoregressive Probabilistic Slot Assembly:**
@@ -102,10 +102,10 @@ When `ai_Request()` runs on a prompt:
 
 | Resource | Requirement |
 | --- | --- |
-| `LIBAICE.8xv` (archived in Flash) | `27,573 B` |
+| `LIBAICE.8xv` (archived in Flash) | `30,464 B` |
 | `AI_GEN_CONTEXT` | `0 bytes` (`ai_Init` accepts `context = NULL`) |
 | Pack storage in Flash (`LAIP` v4) | `~10–35 KiB` per local pack; chains up to 16 parts (`~1 MiB`) |
-| Save AppVar (`AICHATSV` / `AISV` v4) | `22 bytes` (RAM) |
+| Save AppVar (`LibAISav.8xv` / `AISV` v5) | `104 bytes` (RAM) |
 | Symbolic math latency | `< 5 ms` at 48 MHz |
 | HyperNet composition latency | Interactive sub-second reply on 48 MHz eZ80 |
 
@@ -123,8 +123,8 @@ Built from [`chat/src/main.c`](../chat/src/main.c) via `make chat`:
     current session, clears history, and reloads chat on the selected pack
   - `ALPHA` / `TRACE` — Cycle `abc` / `ABC` / `123`
   - `2ND` — One-shot digits & punctuation
-  - `ZOOM` — Save chat state (`AICHATSV`)
-  - `WINDOW` — Load saved chat (`AICHATSV`), switching back to the saved pack
+  - `ZOOM` — Save chat state & feedback memory (`LibAISav`)
+  - `WINDOW` — Load saved chat (`LibAISav`), switching back to the saved pack
     automatically if it is installed
   - `GRAPH` — Start a new chat (`ai_Forget`)
   - `UP` / `DOWN` — Scroll history
@@ -155,10 +155,14 @@ struct fields and error codes.
 
 ## Saved conversations
 
-`ai_SaveContext` writes a 22-byte `AISV` v4 AppVar storing `pack_name[9]`,
-`turn_counter`, `recent_n`, and `recent_cores[6]`. `ai_LoadContext` validates
-magic/version and automatically resolves `sv.pack_name` if the save was created
-with a different installed `LAIP` v4 pack.
+`ai_SaveContext` writes a 104-byte `AISV` v5 AppVar (`LibAISav` by default in
+`AICHAT`) storing `pack_name[9]`, `turn_counter`, `recent_n`, `recent_cores[6]`,
+and conversation feedback memory (`pref_bias[48]`, `liked_cores[8]`,
+`disliked_cores[8]`). `ai_Init` preloads matching-pack preferences from
+`LibAISav` automatically, `ai_Close` persists dirty feedback updates to
+`LibAISav`, and `ai_LoadContext` automatically switches pack chains if a save
+was created under another installed `LAIP` v4 pack. `ai_Forget()` clears
+in-session feedback back to baseline pack weights.
 
 ---
 

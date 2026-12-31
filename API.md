@@ -47,8 +47,10 @@ uint8_t ai_LoadContext(const char *name);
   streaming top-24 `EXP_LUT` softmax sampling directly from Flash pointers, and
   substitutes `{TOPIC}` when applicable.
 - **`ai_SaveContext` / `ai_LoadContext`**: Saves/restores turn & anti-repeat state
-  into an AppVar (`AISV` v4), automatically switching back to the saved pack chain
-  if `sv.pack_name` differs from the currently active pack.
+  plus conversation preference memory (`pref_bias`, liked/disliked cores) into
+  `LibAISav.8xv` (`AISV` v5, `104 B`), automatically preloading matching-pack
+  preferences on `ai_Init`, auto-saving dirty feedback on `ai_Close`, and
+  switching pack chains on `ai_LoadContext` if `sv.pack_name` differs.
 
 ## Error Codes
 

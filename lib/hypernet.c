@@ -13,11 +13,13 @@
 #include "aice_pack.h"
 
 #define TOPK_CAP 24u
+#define PREF_CAP 8u
+#define DEFAULT_SAVE_NAME "LibAISav"
 #define SAVE_MAGIC_0 'A'
 #define SAVE_MAGIC_1 'I'
 #define SAVE_MAGIC_2 'S'
 #define SAVE_MAGIC_3 'V'
-#define SAVE_VER     4u
+#define SAVE_VER     5u
 
 typedef struct {
     char name[9];
@@ -33,6 +35,11 @@ typedef struct __attribute__((packed)) {
     uint8_t turn_counter;
     uint8_t recent_n;
     uint8_t recent_cores[6];
+    int8_t pref_bias[LAIP_MAX_HDIM];
+    uint8_t liked_n;
+    uint8_t disliked_n;
+    uint16_t liked_cores[PREF_CAP];
+    uint16_t disliked_cores[PREF_CAP];
 } aice_save_t;
 
 typedef struct {
@@ -75,12 +82,24 @@ static uint32_t off_core_offs;
 static uint32_t off_close_offs;
 static uint32_t off_str_pool;
 
-/* Conversation & PRNG state */
+/* Conversation, feedback memory & PRNG state */
 static uint8_t g_turn = 0;
 static uint32_t g_prng = 0x5A17C3E1UL;
 static uint8_t g_recent_cores[6];
 static uint8_t g_recent_n = 0;
 static char g_directions[161];
+
+/* Conversation feedback overlay applied on top of active Flash weights */
+static bool g_has_last = false;
+static bool g_pref_dirty = false;
+static uint16_t g_last_oid = 0;
+static uint16_t g_last_cid = 0;
+static int8_t g_last_u0[LAIP_MAX_HDIM];
+static int8_t g_pref_bias[LAIP_MAX_HDIM];
+static uint16_t g_liked_cores[PREF_CAP];
+static uint8_t g_liked_n = 0;
+static uint16_t g_disliked_cores[PREF_CAP];
+static uint8_t g_disliked_n = 0;
 
 /* Static scratch buffers (eliminates large stack frames under ez80-clang -Oz) */
 static int16_t feat_acc[LAIP_MAX_DIN];
@@ -327,6 +346,22 @@ static const char * const W_YOU[] = {
 static const char * const W_ME[] = {
     "i","me","my","im","i'm",NULL
 };
+static const char * const W_FB_POS[] = {
+    "good","great","nice","funny","hilarious","clever","awesome","amazing",
+    "cool","love","loved","like","liked","correct","right","helpful",
+    "thanks","thank","thx","ty","yes","yep","based","brilliant",NULL
+};
+static const char * const W_FB_NEG[] = {
+    "bad","wrong","nope","terrible","awful","horrible","trash","garbage",
+    "useless","annoying","lame","stupid","dumb","boring","suck","sucks",
+    "hate","hated","unhelpful","nonsense","weird","stop",NULL
+};
+static const char * const W_FB_NEGATE[] = {
+    "not","no","never","dont","don't","isnt","isn't","wasnt","wasn't",NULL
+};
+static const char * const W_FB_TARGET[] = {
+    "answer","reply","response","joke","that","one","this","it",NULL
+};
 static const char * const W_TOPIC_STOP[] = {
     "a","an","the","is","are","was","were","be","do","does","did",
     "can","could","would","should","will","about","of","in","on",
@@ -564,9 +599,119 @@ static void read_pool_str(uint32_t offs_base, uint16_t idx, char *dst, size_t ca
     dst[slen] = '\0';
 }
 
+static bool core_in_list(uint16_t cid, const uint16_t *arr, uint8_t n) {
+    for (uint8_t i = 0; i < n; ++i) {
+        if (arr[i] == cid) return true;
+    }
+    return false;
+}
+
+static void core_list_remove(uint16_t cid, uint16_t *arr, uint8_t *n) {
+    uint8_t cnt = *n;
+    for (uint8_t i = 0; i < cnt; ++i) {
+        if (arr[i] == cid) {
+            if (i + 1 < cnt) memmove(&arr[i], &arr[i + 1], (size_t)(cnt - i - 1) * sizeof arr[0]);
+            --(*n);
+            return;
+        }
+    }
+}
+
+static void core_list_push(uint16_t cid, uint16_t *arr, uint8_t *n) {
+    core_list_remove(cid, arr, n);
+    if (*n < PREF_CAP) {
+        arr[(*n)++] = cid;
+    } else {
+        memmove(arr, arr + 1, (PREF_CAP - 1) * sizeof arr[0]);
+        arr[PREF_CAP - 1] = cid;
+    }
+}
+
+static void reset_pref_memory(void) {
+    g_has_last = false;
+    g_pref_dirty = false;
+    g_last_oid = 0;
+    g_last_cid = 0;
+    memset(g_last_u0, 0, sizeof g_last_u0);
+    memset(g_pref_bias, 0, sizeof g_pref_bias);
+    g_liked_n = 0;
+    g_disliked_n = 0;
+    memset(g_liked_cores, 0, sizeof g_liked_cores);
+    memset(g_disliked_cores, 0, sizeof g_disliked_cores);
+}
+
+static int8_t detect_feedback(const char *prompt) {
+    if (!prompt || !g_has_last) return 0;
+    for (const char *t = prompt; *t; ++t) {
+        if (*t == '?') return 0;
+    }
+
+    char words[12][20];
+    uint8_t nw = 0;
+    const char *p = prompt;
+    while (*p && nw < 12) {
+        uint8_t wl = 0;
+        while (*p) {
+            char c = *p++;
+            if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '\'') {
+                if (wl < 19) words[nw][wl++] = c;
+            } else {
+                break;
+            }
+        }
+        if (wl > 0) {
+            words[nw][wl] = '\0';
+            ++nw;
+        }
+    }
+    if (nw == 0 || nw > 8) return 0;
+
+    int8_t pos = 0, neg = 0;
+    bool has_target = false;
+    for (uint8_t i = 0; i < nw; ++i) {
+        bool negated = (i > 0 && word_in_list(words[i - 1], W_FB_NEGATE));
+        if (word_in_list(words[i], W_FB_POS)) {
+            if (negated) ++neg;
+            else ++pos;
+        } else if (word_in_list(words[i], W_FB_NEG)) {
+            if (negated) ++pos;
+            else ++neg;
+        }
+        if (word_in_list(words[i], W_FB_TARGET)) has_target = true;
+    }
+    if (pos == neg) return 0;
+    if (nw > 5 && !has_target) return 0;
+    return (pos > neg) ? 1 : -1;
+}
+
+static void apply_feedback_step(const char *prompt, uint8_t h_dim) {
+    int8_t fb = detect_feedback(prompt);
+    if (fb == 0) return;
+
+    for (uint8_t d = 0; d < h_dim && d < LAIP_MAX_HDIM; ++d) {
+        int16_t delta = (int16_t)g_last_u0[d] * (int16_t)fb;
+        delta = (delta >= 0) ? (delta >> 4) : -((-delta) >> 4);
+        int16_t nv = (int16_t)g_pref_bias[d] + delta;
+        if (nv < -40) nv = -40;
+        if (nv > 40) nv = 40;
+        g_pref_bias[d] = (int8_t)nv;
+    }
+
+    if (fb > 0) {
+        core_list_remove(g_last_cid, g_disliked_cores, &g_disliked_n);
+        core_list_push(g_last_cid, g_liked_cores, &g_liked_n);
+    } else {
+        core_list_remove(g_last_cid, g_liked_cores, &g_liked_n);
+        core_list_push(g_last_cid, g_disliked_cores, &g_disliked_n);
+    }
+    g_pref_dirty = true;
+}
+
 __attribute__((noinline))
 static void matrix_compose(const char *prompt, char *out, size_t cap) {
     matrix_featurize(prompt, comp_x);
+    apply_feedback_step(prompt, g_hdr.h_dim);
 
     /* Mix RTC seconds + turn counter + prompt hash for non-repeating draws */
     uint8_t rtc_sec = *(volatile const uint8_t *)0xF30000u;
@@ -610,7 +755,8 @@ static void matrix_compose(const char *prompt, char *out, size_t cap) {
         for (uint8_t j = 0; j < H; ++j) {
             if (comp_h[j]) s += (int24_t)w[j] * (int24_t)comp_h[j];
         }
-        int24_t v = (int24_t)(((int32_t)s * (int32_t)g_hdr.k2_mul) >> 9) + (int24_t)comp_h_mod[i];
+        int24_t v = (int24_t)(((int32_t)s * (int32_t)g_hdr.k2_mul) >> 9) +
+                    (int24_t)comp_h_mod[i] + (int24_t)g_pref_bias[i];
         if (v < 0) v = 0;
         if (v > 127) v = 127;
         comp_u0[i] = (int8_t)v;
@@ -658,12 +804,19 @@ static void matrix_compose(const char *prompt, char *out, size_t cap) {
         int24_t sc = (int24_t)(((int32_t)s * (int32_t)g_hdr.m_c) >> 10);
         sc += (int24_t)tr * 4;
         if (chain_u8(off_is_unk + j)) sc += unk_boost;
+        if (core_in_list(j, g_liked_cores, g_liked_n)) sc += 48;
+        if (core_in_list(j, g_disliked_cores, g_disliked_n)) sc -= 140;
         for (uint8_t r = 0; r < g_recent_n; ++r) {
             if (g_recent_cores[r] == (uint8_t)(j & 0xFFu)) { sc -= 80; break; }
         }
         topk_push(j, sc);
     }
     uint16_t cid = topk_sample(68);
+
+    g_last_oid = oid;
+    g_last_cid = cid;
+    memcpy(g_last_u0, comp_u0, H);
+    g_has_last = true;
 
     if (g_recent_n < 6) g_recent_cores[g_recent_n++] = (uint8_t)(cid & 0xFFu);
     else {
@@ -810,6 +963,68 @@ uint8_t ai_ScanPacks(ai_pack_info_t *out, uint8_t max_packs) {
     return found;
 }
 
+static bool read_save_file(const char *name, aice_save_t *sv) {
+    uint8_t rh = ti_Open(name, "r");
+    if (!rh) return false;
+    uint16_t fsz = ti_GetSize(rh);
+    size_t r = (fsz == sizeof *sv) ? ti_Read(sv, sizeof *sv, 1, rh) : 0;
+    ti_Close(rh);
+    if (r != 1 || sv->magic[0] != SAVE_MAGIC_0 || sv->magic[1] != SAVE_MAGIC_1 ||
+        sv->magic[2] != SAVE_MAGIC_2 || sv->magic[3] != SAVE_MAGIC_3 ||
+        sv->ver != SAVE_VER) {
+        return false;
+    }
+    sv->pack_name[8] = '\0';
+    return true;
+}
+
+static uint8_t write_save_file(const char *name) {
+    uint8_t rh = ti_Open(name, "r");
+    if (rh) {
+        uint16_t fsz = ti_GetSize(rh);
+        aice_save_t hdr;
+        bool ok = (fsz == sizeof hdr && ti_Read(&hdr, sizeof hdr, 1, rh) == 1 &&
+                   hdr.magic[0] == SAVE_MAGIC_0 && hdr.magic[1] == SAVE_MAGIC_1 &&
+                   hdr.magic[2] == SAVE_MAGIC_2 && hdr.magic[3] == SAVE_MAGIC_3 &&
+                   (hdr.ver == 4u || hdr.ver == SAVE_VER));
+        ti_Close(rh);
+        if (!ok) return AI_ERR_STORAGE;
+    }
+
+    uint8_t wh = ti_Open(name, "w");
+    if (!wh) return AI_ERR_STORAGE;
+    aice_save_t sv;
+    memset(&sv, 0, sizeof sv);
+    sv.magic[0] = SAVE_MAGIC_0; sv.magic[1] = SAVE_MAGIC_1;
+    sv.magic[2] = SAVE_MAGIC_2; sv.magic[3] = SAVE_MAGIC_3;
+    sv.ver = SAVE_VER;
+    memcpy(sv.pack_name, g_head_name, 9);
+    sv.turn_counter = g_turn;
+    sv.recent_n = g_recent_n;
+    memcpy(sv.recent_cores, g_recent_cores, sizeof g_recent_cores);
+    memcpy(sv.pref_bias, g_pref_bias, sizeof g_pref_bias);
+    sv.liked_n = (g_liked_n <= PREF_CAP) ? g_liked_n : PREF_CAP;
+    sv.disliked_n = (g_disliked_n <= PREF_CAP) ? g_disliked_n : PREF_CAP;
+    memcpy(sv.liked_cores, g_liked_cores, sizeof g_liked_cores);
+    memcpy(sv.disliked_cores, g_disliked_cores, sizeof g_disliked_cores);
+    size_t w = ti_Write(&sv, sizeof sv, 1, wh);
+    ti_Close(wh);
+    if (w == 1) {
+        g_pref_dirty = false;
+        return AI_OK;
+    }
+    return AI_ERR_STORAGE;
+}
+
+static void apply_saved_prefs(const aice_save_t *sv) {
+    memcpy(g_pref_bias, sv->pref_bias, sizeof g_pref_bias);
+    g_liked_n = (sv->liked_n <= PREF_CAP) ? sv->liked_n : PREF_CAP;
+    g_disliked_n = (sv->disliked_n <= PREF_CAP) ? sv->disliked_n : PREF_CAP;
+    memcpy(g_liked_cores, sv->liked_cores, sizeof g_liked_cores);
+    memcpy(g_disliked_cores, sv->disliked_cores, sizeof g_disliked_cores);
+    g_pref_dirty = false;
+}
+
 uint8_t ai_Init(const ai_options_t *options) {
     if (g_busy) return AI_ERR_BUSY;
     g_open = false;
@@ -853,6 +1068,12 @@ uint8_t ai_Init(const ai_options_t *options) {
     g_turn = 0;
     g_recent_n = 0;
     g_directions[0] = '\0';
+    reset_pref_memory();
+    aice_save_t saved_prefs;
+    if (read_save_file(DEFAULT_SAVE_NAME, &saved_prefs) &&
+        strcmp(saved_prefs.pack_name, chosen) == 0) {
+        apply_saved_prefs(&saved_prefs);
+    }
     g_prng = seed ? ((uint32_t)seed ^ 0xA1CE8401UL) : 0x5A17C3E1UL;
     g_open = true;
     return AI_OK;
@@ -932,24 +1153,29 @@ uint8_t ai_Forget(void) {
     if (!g_open) return AI_ERR_NOT_INITIALIZED;
     g_recent_n = 0;
     g_turn = 0;
+    reset_pref_memory();
     return AI_OK;
 }
 
 uint8_t ai_Close(void) {
     if (g_busy) return AI_ERR_BUSY;
+    if (g_open && g_pref_dirty && g_head_name[0]) {
+        write_save_file(DEFAULT_SAVE_NAME);
+    }
     g_open = false;
     g_n_segs = 0;
     g_head_name[0] = '\0';
+    reset_pref_memory();
     return AI_OK;
 }
 
 static bool valid_var_name(const char *s) {
     if (!s || !s[0]) return false;
-    if (!(s[0] >= 'A' && s[0] <= 'Z')) return false;
+    if (!((s[0] >= 'A' && s[0] <= 'Z') || (s[0] >= 'a' && s[0] <= 'z'))) return false;
     size_t n = 0;
     while (s[n]) {
         char c = s[n];
-        if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) return false;
+        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))) return false;
         if (++n > 8) return false;
     }
     return true;
@@ -959,33 +1185,7 @@ uint8_t ai_SaveContext(const char *name) {
     if (g_busy) return AI_ERR_BUSY;
     if (!g_open) return AI_ERR_NOT_INITIALIZED;
     if (!valid_var_name(name)) return AI_ERR_ARGUMENT;
-
-    uint8_t rh = ti_Open(name, "r");
-    if (rh) {
-        uint16_t fsz = ti_GetSize(rh);
-        aice_save_t hdr;
-        bool ok = (fsz == sizeof hdr && ti_Read(&hdr, sizeof hdr, 1, rh) == 1 &&
-                   hdr.magic[0] == SAVE_MAGIC_0 && hdr.magic[1] == SAVE_MAGIC_1 &&
-                   hdr.magic[2] == SAVE_MAGIC_2 && hdr.magic[3] == SAVE_MAGIC_3 &&
-                   hdr.ver == SAVE_VER);
-        ti_Close(rh);
-        if (!ok) return AI_ERR_STORAGE;
-    }
-
-    uint8_t wh = ti_Open(name, "w");
-    if (!wh) return AI_ERR_STORAGE;
-    aice_save_t sv;
-    memset(&sv, 0, sizeof sv);
-    sv.magic[0] = SAVE_MAGIC_0; sv.magic[1] = SAVE_MAGIC_1;
-    sv.magic[2] = SAVE_MAGIC_2; sv.magic[3] = SAVE_MAGIC_3;
-    sv.ver = SAVE_VER;
-    memcpy(sv.pack_name, g_head_name, 9);
-    sv.turn_counter = g_turn;
-    sv.recent_n = g_recent_n;
-    memcpy(sv.recent_cores, g_recent_cores, sizeof g_recent_cores);
-    size_t w = ti_Write(&sv, sizeof sv, 1, wh);
-    ti_Close(wh);
-    return (w == 1) ? AI_OK : AI_ERR_STORAGE;
+    return write_save_file(name);
 }
 
 uint8_t ai_LoadContext(const char *name) {
@@ -993,18 +1193,9 @@ uint8_t ai_LoadContext(const char *name) {
     if (!g_open) return AI_ERR_NOT_INITIALIZED;
     if (!valid_var_name(name)) return AI_ERR_ARGUMENT;
 
-    uint8_t rh = ti_Open(name, "r");
-    if (!rh) return AI_ERR_STORAGE;
-    uint16_t fsz = ti_GetSize(rh);
     aice_save_t sv;
-    size_t r = (fsz == sizeof sv) ? ti_Read(&sv, sizeof sv, 1, rh) : 0;
-    ti_Close(rh);
+    if (!read_save_file(name, &sv)) return AI_ERR_STORAGE;
 
-    if (r != 1 || sv.magic[0] != SAVE_MAGIC_0 || sv.magic[1] != SAVE_MAGIC_1 ||
-        sv.magic[2] != SAVE_MAGIC_2 || sv.magic[3] != SAVE_MAGIC_3 || sv.ver != SAVE_VER) {
-        return AI_ERR_STORAGE;
-    }
-    sv.pack_name[8] = '\0';
     if (strcmp(sv.pack_name, g_head_name) != 0) {
         if (!valid_var_name(sv.pack_name)) return AI_ERR_STORAGE;
         if (count_chain_parts(sv.pack_name, NULL, NULL, NULL, NULL) == 0) {
@@ -1021,5 +1212,7 @@ uint8_t ai_LoadContext(const char *name) {
     g_turn = sv.turn_counter;
     g_recent_n = (sv.recent_n <= 6) ? sv.recent_n : 6;
     memcpy(g_recent_cores, sv.recent_cores, sizeof g_recent_cores);
+    apply_saved_prefs(&sv);
+    g_has_last = false;
     return AI_OK;
 }

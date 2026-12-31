@@ -1,6 +1,6 @@
 # On-Device Inference Architecture (`LAIP` v4 HyperNet)
 
-`libaice` (`LIBAICE.8xv`, `27,573 B`) runs a **multiplicative prompt-modulated
+`libaice` (`LIBAICE.8xv`, `30,464 B`) runs a **multiplicative prompt-modulated
 HyperNetwork** plus an optional **exact symbolic math solver** directly against
 Flash-archived AppVar chains (`ti_Open` + `ti_GetDataPtr`), with **zero caller
 workspace (`AI_GEN_CONTEXT = 0`)**.
@@ -36,8 +36,12 @@ workspace (`AI_GEN_CONTEXT = 0`)**.
    - **Prompt-dependent weight modulation:**
      `mw[i] = clamp(((sum_j WM[i,j]*x[j] + BM[i]) * km_mul) >> 9, -48, 48)`
      `h_mod[i] = clamp((h[i] * (64 + mw[i])) >> 6, 0, 191)`
-   - **Residual hidden state:**
-     `u0[i] = clamp(((sum_j W2[i,j]*h[j] + B2[i]) * k2_mul >> 9) + h_mod[i], 0, 127)`
+   - **Residual hidden state + session preference overlay:**
+     `u0[i] = clamp(((sum_j W2[i,j]*h[j] + B2[i]) * k2_mul >> 9) + h_mod[i] + g_pref_bias[i], 0, 127)`
+     where `g_pref_bias[0..H-1]` (`[-40, 40]`) accumulates feedback nudges
+     (`+/-last_u0[d] >> 4`) from short good/bad user follow-ups (`<= 5` words,
+     or `<= 8` words with an explicit reply target, no `?`, negation-aware)
+     and persists to `LibAISav.8xv`.
    - **Honest-unknown trivia gate (`unk_head`):**
      `unk_s = ((sum_j WU[j]*u0[j] + bu) * m_u) >> 10`
      Positive `unk_s` adds `unk_boost = min(unk_s * 2 + 128, 640)` to cores
@@ -52,6 +56,7 @@ workspace (`AI_GEN_CONTEXT = 0`)**.
    - **Core (`cid`):** Scores `EC * u1 + BC` (scaled by `m_c >> 10`), skips
      entries with `M01[oid][cid] == -128` or missing `{TOPIC}` (`off_has_topic`
      when `extract_topic()` finds `< 3` chars), adds compatibility `4 * M01`,
+     adds `+48` for liked cores / `-140` for disliked cores (`8`-entry rings),
      adds `unk_boost` if `is_unk`, applies a `-80` penalty to the last 6 recent
      cores, and samples top-24 (`min_p_gap = 68`).
    - **Core-conditioned modulation (`u1 -> u2`):**
