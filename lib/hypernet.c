@@ -1004,7 +1004,20 @@ uint8_t ai_LoadContext(const char *name) {
         sv.magic[2] != SAVE_MAGIC_2 || sv.magic[3] != SAVE_MAGIC_3 || sv.ver != SAVE_VER) {
         return AI_ERR_STORAGE;
     }
-    if (strcmp(sv.pack_name, g_head_name) != 0) return AI_ERR_STORAGE;
+    sv.pack_name[8] = '\0';
+    if (strcmp(sv.pack_name, g_head_name) != 0) {
+        if (!valid_var_name(sv.pack_name)) return AI_ERR_STORAGE;
+        if (count_chain_parts(sv.pack_name, NULL, NULL, NULL, NULL) == 0) {
+            return AI_ERR_PACK;
+        }
+        if (!resolve_chain(sv.pack_name) || !compute_offsets()) {
+            g_open = false;
+            g_n_segs = 0;
+            g_head_name[0] = '\0';
+            return AI_ERR_MODEL;
+        }
+        memcpy(g_head_name, sv.pack_name, 9);
+    }
     g_turn = sv.turn_counter;
     g_recent_n = (sv.recent_n <= 6) ? sv.recent_n : 6;
     memcpy(g_recent_cores, sv.recent_cores, sizeof g_recent_cores);

@@ -30,9 +30,10 @@ JSONL/CSV Q&A data into custom `.8xg` AppVar chains in seconds.
     needed to hold the training data, read directly from Flash archive via
     `ti_Open` + `ti_GetDataPtr` (`FILEIOC`).
 - **Dynamic Pack Discovery in [`chat/src/main.c`](chat/src/main.c) (`bin/AICHAT.8xp`, `9.4 KiB`):**
-  - Scans Flash/RAM on startup via `ai_ScanPacks()`, supports switching installed
-    packs live (`Y=` / `MODE`), displays color-differentiated prefix-free AI
-    replies, and restores 16bpp TI-OS Homescreen cleanly on exit.
+  - Scans Flash/RAM on startup via `ai_ScanPacks()`, supports reloading the chat
+    on any installed training-source pack (`Y=` / `MODE`), displays
+    color-differentiated prefix-free AI replies, and restores 16bpp TI-OS
+    Homescreen cleanly on exit.
 
 ## Building From Source
 
@@ -43,21 +44,22 @@ Requires [CEdev](https://ce-programming.github.io/toolchain/) (with `ce-libify`,
 # 1. Build LIBAICE.8xv, LIBAICE.lib, install headers/lib, and build AICHAT.8xp
 make all
 
-# 2. Build SNARK.8xg + all 11 individual subfield .8xg packs into bin/packs/
+# 2. Build SNARK.8xg + all 11 individual subfield .8xg packs into training/out/
 make packs
 ```
 
 ## Converting Your Own Training Data to AppVar Groups
 
-Convert any JSONL (`{"prompt": "...", "response": "..."}`, `{"question": "...", "answer": "..."}`, or chat `messages`), CSV, or TSV file into an installable `.8xg` pack group using [`host/pack_builder.py`](host/pack_builder.py):
+Convert any JSONL (`{"prompt": "...", "response": "..."}`, `{"question": "...", "answer": "..."}`, ShareGPT `conversations`, Alpaca, or OpenAI `messages`), JSON, CSV/TSV, Markdown/Text (`Q:`/`A:`, headings, `::`, `=>`), or Parquet file into `.8xv` shards and/or an installable `.8xg` pack group using [`training/converter.py`](training/converter.py):
 
 ```sh
-python3 host/pack_builder.py \
-    --input my_flashcards.csv \
+python3 training/converter.py \
+    --input training/data/sample_flashcards.csv \
     --name BIO101 \
     --title "Biology 101" \
     --desc "Cells, DNA & ecology" \
-    --out bin/packs
+    --format both \
+    --out training/out
 ```
 
-Send **`LibLoad` + `FILEIOC`** (`clibs.8xg`), **`bin/LIBAICE.8xv`**, **`bin/AICHAT.8xp`**, and any desired **`bin/packs/*.8xg`** pack groups to your calculator (keep AppVars archived in Flash). To distill larger multi-AppVar Qwen3 packs on Google Colab, run [`host/colab/subject_packs_colab.ipynb`](host/colab/subject_packs_colab.ipynb).
+Send **`LibLoad` + `FILEIOC`** (`clibs.8xg`), **`bin/LIBAICE.8xv`**, **`bin/AICHAT.8xp`**, and any desired **`training/out/*.8xg`** (or shard `.8xv`) packs to your calculator (keep AppVars archived in Flash). To distill larger multi-AppVar Qwen3 packs on Google Colab, run [`training/colab/subject_packs_colab.ipynb`](training/colab/subject_packs_colab.ipynb). All training scripts, datasets, Colab notebooks, and pack outputs live under `training/`.

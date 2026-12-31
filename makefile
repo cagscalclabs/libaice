@@ -34,8 +34,8 @@ chat: install
 	cp chat/bin/AICHAT.8xp bin/AICHAT.8xp
 
 packs:
-	$(PYTHON) host/colab/build_subject_packs.py --snark-bank data/snark/phrase_bank.json --snark-data data/snark/snark_matrix_data.jsonl --out bin/packs
-	rm -rf bin/packs/_tmp
+	$(PYTHON) training/colab/build_subject_packs.py --snark-bank training/data/snark/phrase_bank.json --snark-data training/data/snark/snark_matrix_data.jsonl --out training/out
+	rm -rf training/out/_tmp
 
 test:
 	python3 -m unittest discover -s host -v

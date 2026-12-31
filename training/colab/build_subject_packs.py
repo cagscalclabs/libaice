@@ -2,7 +2,7 @@
 """Generate individual subfield & character LAIP v4 AppVar packs (.8xg) for libaice.
 
 Packs:
-  - SNARK   : Matt Smith 11th-Doctor sarcastic calculator persona (from data/snark/)
+  - SNARK   : Matt Smith 11th-Doctor sarcastic calculator persona (from training/data/snark/)
   - ALGEBRA : Algebra (linear/quadratic equations, factoring, polynomials)
   - GEOM    : Geometry (proofs, triangles, circles, area/volume)
   - TRIG    : Trigonometry (unit circle, identities, law of sines/cosines)
@@ -29,11 +29,11 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "host"))
+sys.path.insert(0, str(ROOT / "training"))
 sys.path.insert(0, str(ROOT / "host" / "lm"))
 
 import fact_cards  # noqa: E402
-import pack_builder  # noqa: E402
+import converter as pack_builder  # noqa: E402
 
 CURATED = {
     "ALGEBRA": [
@@ -291,7 +291,7 @@ def vllm_expand_subfield(llm, pack_name: str, topics: list[str], target_per_topi
 
 def main():
     ap = argparse.ArgumentParser(description="Build subfield & character LAIP v4 AppVar packs (.8xg)")
-    ap.add_argument("--out", default="bin/packs", help="Output directory for .8xg packs")
+    ap.add_argument("--out", default="training/out", help="Output directory for .8xg packs")
     ap.add_argument("--subjects", nargs="*", default=list(SUBFIELD_META.keys()),
                     help=f"Subfields to build ({' '.join(SUBFIELD_META.keys())})")
     ap.add_argument("--snark-bank", default="", help="Optional snark phrase_bank.json")

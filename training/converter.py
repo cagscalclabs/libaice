@@ -17,7 +17,9 @@ Usage examples:
 """
 import argparse
 import csv
+import gzip
 import json
+import lzma
 import math
 from pathlib import Path
 import random
@@ -262,54 +264,159 @@ def build_compat_masks(bank: dict):
     return m01, m12, o_by_id, z_by_id
 
 
+def _extract_obj_pairs(obj: dict, pairs: list):
+    if "messages" in obj and isinstance(obj["messages"], list):
+        msgs = obj["messages"]
+        for i in range(len(msgs) - 1):
+            if msgs[i].get("role") == "user" and msgs[i + 1].get("role") == "assistant":
+                q = str(msgs[i].get("content", "")).strip()
+                a = str(msgs[i + 1].get("content", "")).strip()
+                if q and a:
+                    pairs.append((q, a))
+        return
+    if "conversations" in obj and isinstance(obj["conversations"], list):
+        convs = obj["conversations"]
+        for i in range(len(convs) - 1):
+            r0 = str(convs[i].get("from") or convs[i].get("role") or "").lower()
+            r1 = str(convs[i + 1].get("from") or convs[i + 1].get("role") or "").lower()
+            if r0 in ("human", "user") and r1 in ("gpt", "assistant", "bot"):
+                q = str(convs[i].get("value") or convs[i].get("content") or "").strip()
+                a = str(convs[i + 1].get("value") or convs[i + 1].get("content") or "").strip()
+                if q and a:
+                    pairs.append((q, a))
+        return
+    if "value" in obj and isinstance(obj["value"], list) and len(obj["value"]) >= 2:
+        vals = obj["value"]
+        for i in range(0, len(vals) - 1, 2):
+            q, a = str(vals[i]).strip(), str(vals[i + 1]).strip()
+            if q and a:
+                pairs.append((q, a))
+        return
+
+    norm = {str(k).strip().lower(): v for k, v in obj.items()}
+    q = str(
+        norm.get("prompt") or norm.get("question") or norm.get("q")
+        or norm.get("instruction") or norm.get("input") or norm.get("front")
+        or norm.get("term") or norm.get("query") or ""
+    ).strip()
+    inp = str(norm.get("input") or "").strip()
+    if norm.get("instruction") and inp and q != inp:
+        q = f"{q} {inp}".strip()
+    a = str(
+        norm.get("response") or norm.get("answer") or norm.get("a")
+        or norm.get("output") or norm.get("back") or norm.get("definition")
+        or norm.get("completion") or norm.get("target") or norm.get("text") or ""
+    ).strip()
+    if q and a:
+        pairs.append((q, a))
+
+
+def _open_text(path: Path):
+    s = path.name.lower()
+    if s.endswith(".xz"):
+        return lzma.open(path, "rt", encoding="utf-8", errors="replace")
+    if s.endswith(".gz"):
+        return gzip.open(path, "rt", encoding="utf-8", errors="replace")
+    return path.open("r", encoding="utf-8", errors="replace", newline="")
+
+
 def parse_user_dataset(path: Path, max_cores: int = 800, title: str = ""):
-    """Load JSONL or CSV/TSV Q&A/flashcards into a phrase_bank + training rows."""
+    """Load JSONL/JSON/CSV/TSV/Markdown/Text/Parquet Q&A into a phrase_bank + training rows."""
     pairs = []
+    name_low = path.name.lower()
     suf = path.suffix.lower()
+    if suf in (".xz", ".gz"):
+        suf = Path(path.stem).suffix.lower()
+
     if suf in (".csv", ".tsv"):
         delim = "\t" if suf == ".tsv" else ","
-        with path.open("r", encoding="utf-8", errors="replace", newline="") as f:
+        with _open_text(path) as f:
             sample = f.read(2048)
             f.seek(0)
             has_hdr = csv.Sniffer().has_header(sample) if sample.strip() else False
             if has_hdr:
-                reader = csv.DictReader(f, delimiter=delim)
-                for row in reader:
-                    norm = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
-                    q = norm.get("question") or norm.get("prompt") or norm.get("q") or norm.get("input") or norm.get("front") or ""
-                    a = norm.get("answer") or norm.get("response") or norm.get("a") or norm.get("output") or norm.get("back") or ""
-                    if q and a:
-                        pairs.append((q, a))
+                for row in csv.DictReader(f, delimiter=delim):
+                    _extract_obj_pairs(row, pairs)
             else:
                 for row in csv.reader(f, delimiter=delim):
                     if len(row) >= 2 and row[0].strip() and row[1].strip():
                         pairs.append((row[0].strip(), row[1].strip()))
+    elif suf == ".json":
+        data = json.loads(_open_text(path).read())
+        if isinstance(data, list):
+            for obj in data:
+                if isinstance(obj, dict):
+                    _extract_obj_pairs(obj, pairs)
+        elif isinstance(data, dict):
+            seq = None
+            for k in ("data", "pairs", "items", "examples", "rows"):
+                if isinstance(data.get(k), list):
+                    seq = data[k]
+                    break
+            if seq is not None:
+                for obj in seq:
+                    if isinstance(obj, dict):
+                        _extract_obj_pairs(obj, pairs)
+            else:
+                for k, v in data.items():
+                    if isinstance(v, str) and k.strip() and v.strip():
+                        pairs.append((k.strip(), v.strip()))
+    elif suf in (".md", ".txt"):
+        lines = _open_text(path).read().splitlines()
+        cur_q, cur_a = None, []
+        for raw_ln in lines:
+            ln = raw_ln.strip()
+            if ln.startswith("Q:") or ln.startswith("q:"):
+                if cur_q and cur_a:
+                    pairs.append((cur_q, " ".join(cur_a)))
+                cur_q, cur_a = ln[2:].strip(), []
+            elif (ln.startswith("A:") or ln.startswith("a:")) and cur_q is not None:
+                cur_a.append(ln[2:].strip())
+            elif re.match(r"^#{1,4}\s+", ln):
+                if cur_q and cur_a:
+                    pairs.append((cur_q, " ".join(cur_a)))
+                cur_q, cur_a = re.sub(r"^#{1,4}\s+", "", ln).strip(), []
+            elif cur_q is not None and ln:
+                cur_a.append(ln)
+            elif not ln and cur_q and cur_a:
+                pairs.append((cur_q, " ".join(cur_a)))
+                cur_q, cur_a = None, []
+            elif "::" in ln:
+                q, a = ln.split("::", 1)
+                if q.strip() and a.strip():
+                    pairs.append((q.strip(), a.strip()))
+            elif "=>" in ln:
+                q, a = ln.split("=>", 1)
+                if q.strip() and a.strip():
+                    pairs.append((q.strip(), a.strip()))
+            elif "\t" in ln:
+                q, a = ln.split("\t", 1)
+                if q.strip() and a.strip():
+                    pairs.append((q.strip(), a.strip()))
+        if cur_q and cur_a:
+            pairs.append((cur_q, " ".join(cur_a)))
+    elif suf == ".parquet":
+        try:
+            import pandas as pd
+            df = pd.read_parquet(path)
+            for rec in df.to_dict(orient="records"):
+                _extract_obj_pairs(rec, pairs)
+        except ImportError:
+            try:
+                import pyarrow.parquet as pq
+                for rec in pq.read_table(path).to_pylist():
+                    _extract_obj_pairs(rec, pairs)
+            except ImportError as exc:
+                raise RuntimeError("Parquet input requires 'pyarrow' or 'pandas'") from exc
     else:
-        with path.open("r", encoding="utf-8", errors="replace") as f:
+        with _open_text(path) as f:
             for line in f:
                 line = line.strip()
                 if not line:
                     continue
                 obj = json.loads(line)
-                if "messages" in obj and isinstance(obj["messages"], list):
-                    msgs = obj["messages"]
-                    for i in range(len(msgs) - 1):
-                        if msgs[i].get("role") == "user" and msgs[i + 1].get("role") == "assistant":
-                            q = str(msgs[i].get("content", "")).strip()
-                            a = str(msgs[i + 1].get("content", "")).strip()
-                            if q and a:
-                                pairs.append((q, a))
-                elif "value" in obj and isinstance(obj["value"], list) and len(obj["value"]) >= 2:
-                    vals = obj["value"]
-                    for i in range(0, len(vals) - 1, 2):
-                        q, a = str(vals[i]).strip(), str(vals[i + 1]).strip()
-                        if q and a:
-                            pairs.append((q, a))
-                else:
-                    q = (obj.get("prompt") or obj.get("question") or obj.get("q") or obj.get("input") or "").strip()
-                    a = (obj.get("response") or obj.get("answer") or obj.get("a") or obj.get("output") or "").strip()
-                    if q and a:
-                        pairs.append((q, a))
+                if isinstance(obj, dict):
+                    _extract_obj_pairs(obj, pairs)
 
     if not pairs:
         raise ValueError(f"No valid Q&A pairs found in {path}")
@@ -661,7 +768,7 @@ def wrap_ti8x(entries: list[bytes], comment: str = "libaice LAIPv4 pack") -> byt
 
 def pack_laip4_chain(stream: bytes, head_name: str, out_dir: Path,
                      enable_math: bool = False, max_part_bytes: int = 64000,
-                     also_shards: bool = True) -> tuple[Path, list[Path]]:
+                     also_shards: bool = True, emit_8xg: bool = True) -> tuple[Path | None, list[Path]]:
     head_name = valid_var_name(head_name)
     if max_part_bytes < 512 or max_part_bytes > 65000:
         raise ValueError("max_part_bytes must be in 512..65000")
@@ -693,12 +800,14 @@ def pack_laip4_chain(stream: bytes, head_name: str, out_dir: Path,
 
     out_dir.mkdir(parents=True, exist_ok=True)
     entries = [build_var_entry(names[i], raw_vars[i], archived=True) for i in range(len(slices))]
-    xg_path = out_dir / f"{head_name}.8xg"
-    xg_path.write_bytes(wrap_ti8x(entries, comment=f"libaice pack {head_name}"))
+    xg_path = None
+    if emit_8xg:
+        xg_path = out_dir / f"{head_name}.8xg"
+        xg_path.write_bytes(wrap_ti8x(entries, comment=f"libaice pack {head_name}"))
 
     xv_paths = []
     if also_shards:
-        sdir = out_dir / "shards" / head_name
+        sdir = out_dir if len(names) == 1 and not emit_8xg else (out_dir / "shards" / head_name)
         sdir.mkdir(parents=True, exist_ok=True)
         for i, nm in enumerate(names):
             xp = sdir / f"{nm}.8xv"
@@ -709,15 +818,16 @@ def pack_laip4_chain(stream: bytes, head_name: str, out_dir: Path,
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Build chained TI-84+ CE LAIP v4 AppVar packs (.8xg)")
+    ap = argparse.ArgumentParser(description="Convert training data into chained TI-84+ CE LAIP v4 AppVar packs (.8xg / .8xv)")
     ap.add_argument("--name", required=True, help="Head AppVar name (1-8 chars A-Z0-9, e.g. SNARK, BIO101)")
     ap.add_argument("--title", default="", help="Display title (<=23 chars)")
     ap.add_argument("--desc", default="", help="Short pack description (<=39 chars)")
-    ap.add_argument("--out", default="bin/packs", help="Output directory")
+    ap.add_argument("--out", default="training/out", help="Output directory (default: training/out)")
+    ap.add_argument("--format", choices=["both", "8xg", "8xv"], default="both", help="Emit .8xg group, .8xv shards, or both")
     ap.add_argument("--ckpt", default="", help="Existing snark_matrix_ckpt.pt to export directly")
     ap.add_argument("--bank", default="", help="phrase_bank.json to train from")
     ap.add_argument("--data", default="", help="Training rows JSONL (used with --bank)")
-    ap.add_argument("--input", default="", help="User Q&A JSONL/CSV/TSV dataset to convert & train")
+    ap.add_argument("--input", default="", help="User Q&A (.jsonl/.json/.csv/.tsv/.md/.txt/.parquet) dataset")
     ap.add_argument("--epochs", type=int, default=65)
     ap.add_argument("--h-dim", type=int, default=24)
     ap.add_argument("--max-cores", type=int, default=800)
@@ -747,9 +857,12 @@ def main():
     xg_path, xv_paths = pack_laip4_chain(
         stream, head_name=head_name, out_dir=Path(args.out),
         enable_math=args.math, max_part_bytes=args.max_part_bytes,
+        also_shards=(args.format in ("both", "8xv")),
+        emit_8xg=(args.format in ("both", "8xg")),
     )
+    out_msg = str(xg_path) if xg_path else ", ".join(str(p) for p in xv_paths)
     print(f"Packed {head_name}: {len(ckpt['bank']['cores'])} cores, {len(stream):,} B stream -> "
-          f"{len(xv_paths)} AppVar(s) ({', '.join(p.stem for p in xv_paths)}) -> {xg_path} ({xg_path.stat().st_size:,} B)")
+          f"{len(xv_paths) or 1} AppVar(s) -> {out_msg}")
 
 
 if __name__ == "__main__":

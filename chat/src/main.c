@@ -11,12 +11,13 @@
  *   ENTER       : Send prompt
  *   DEL         : Backspace
  *   UP / DOWN   : Scroll chat history
- *   Y= or MODE  : Open Pack Selector (all installed LAIP v4 AppVar groups)
+ *   Y= or MODE  : Select training source & reload chat (installed LAIP v4 packs)
  *   WINDOW      : Load saved chat (AICHATSV)
  *   ZOOM        : Save current chat (AICHATSV)
  *   GRAPH       : New chat (ai_Forget)
  *   CLEAR       : Cancel / clear input / exit when input empty
  */
+#include <fileioc.h>
 #include <libaice.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -322,7 +323,7 @@ static void draw_main(void) {
     draw_header();
     draw_chat_area();
     draw_input_bar();
-    draw_footer("Y=:Packs  WIN:Load  ZM:Save  TR:Key  GR:New");
+    draw_footer("Y=:Source WIN:Load  ZM:Save  TR:Key  GR:New");
 }
 
 /* ------------------------------------------------------------------------- */
@@ -392,17 +393,17 @@ static uint8_t on_progress(const ai_progress_t *p, void *user) {
 static void draw_subj_menu(uint8_t cursor) {
     fill_rect(0, 0, LCD_WIDTH, LCD_HEIGHT, COL_BG);
     fill_rect(0, 0, LCD_WIDTH, HDR_H, COL_HDR_BG);
-    draw_text("Installed Packs", 6, 5, COL_HDR_FG, COL_HDR_BG);
+    draw_text("Select Training Source", 6, 5, COL_HDR_FG, COL_HDR_BG);
 
     if (num_packs == 0) {
         draw_text("No LAIP v4 packs found in Flash/RAM.", 8, 36, COL_ERR, COL_BG);
-        draw_text("Transfer SNARK.8xg or a subject .8xg pack.", 8, 50, COL_SYS, COL_BG);
+        draw_text("Transfer SNARK.8xg or custom .8xg pack.", 8, 50, COL_SYS, COL_BG);
         draw_footer("CLEAR:Back");
         return;
     }
 
     char sub[52];
-    snprintf(sub, sizeof sub, "Found %u pack(s). Select active persona/pack:", (unsigned)num_packs);
+    snprintf(sub, sizeof sub, "Found %u source(s). ENTER reloads chat:", (unsigned)num_packs);
     draw_text(sub, 8, 22, COL_SYS, COL_BG);
 
     uint8_t vis = 5;
@@ -452,9 +453,16 @@ static void run_subj_menu(void) {
             cursor = (uint8_t)((cursor + 1) % num_packs);
             draw_subj_menu(cursor);
         } else if (k == sk_Enter) {
+            ai_Close();
+            line_count = 0;
+            scroll_top = 0;
+            input_len = 0;
+            input_buf[0] = '\0';
             if (init_session(cursor)) {
-                char msg[52];
-                snprintf(msg, sizeof msg, "Loaded %s (%s).", packs[cursor].title, packs[cursor].name);
+                char msg[64];
+                snprintf(msg, sizeof msg, "Reloaded %s (%s, %uC).",
+                         packs[cursor].title, packs[cursor].name,
+                         (unsigned)packs[cursor].n_cores);
                 append_wrapped(ROLE_SYS, "", msg);
             }
             return;
@@ -638,7 +646,7 @@ int main(void) {
         snprintf(msg, sizeof msg, "Ready! %s (%u cores, %u pack(s) found).",
                  packs[initial].title, (unsigned)packs[initial].n_cores, (unsigned)num_packs);
         append_wrapped(ROLE_SYS, "", msg);
-        append_wrapped(ROLE_SYS, "", "Ask anything or press Y= to switch packs.");
+        append_wrapped(ROLE_SYS, "", "Ask anything or press Y= to pick training source.");
     }
     draw_main();
 
@@ -692,7 +700,25 @@ int main(void) {
         } else if (k == sk_Window) {
             uint8_t rc = ai_LoadContext(SAVE_NAME);
             if (rc == AI_OK) {
-                append_wrapped(ROLE_SYS, "", "Loaded saved chat (" SAVE_NAME ").");
+                char pname[9];
+                pname[0] = '\0';
+                uint8_t rh = ti_Open(SAVE_NAME, "r");
+                if (rh) {
+                    ti_Seek(5, SEEK_SET, rh);
+                    if (ti_Read(pname, sizeof pname, 1, rh) != 1) pname[0] = '\0';
+                    pname[8] = '\0';
+                    ti_Close(rh);
+                }
+                num_packs = ai_ScanPacks(packs, MAX_PACKS);
+                if (pname[0]) {
+                    for (uint8_t i = 0; i < num_packs; ++i) {
+                        if (strcmp(packs[i].name, pname) == 0) { active_subj = i; break; }
+                    }
+                }
+                draw_header();
+                char msg[48];
+                snprintf(msg, sizeof msg, "Loaded saved chat (%s).", pname[0] ? pname : SAVE_NAME);
+                append_wrapped(ROLE_SYS, "", msg);
             } else {
                 char msg[48];
                 snprintf(msg, sizeof msg, "Load failed: %s", err_name(rc));

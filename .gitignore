@@ -1,6 +1,7 @@
 # Build output (library, packs, demo, smoke test, benchmark, Flash App)
 /bin/
 /obj/
+/training/out/
 /app/bin/
 /app/obj/
 /app/installer/bin/
@@ -27,7 +28,7 @@
 *.rgba
 *.tar.gz
 failure_hash*_dump.bin
-/host/colab/libaice_colab_src.zip
+/training/colab/libaice_colab_src.zip
 
 *.key
 *.p8

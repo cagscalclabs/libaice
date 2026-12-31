@@ -52,10 +52,11 @@ pointers into `g_segs[]` and reads across segment boundaries seamlessly.
 
 ## 3. Building Custom Packs
 
-Use [`host/pack_builder.py`](host/pack_builder.py) to convert any Q&A `.jsonl`,
-`.csv`/`.tsv`, or `phrase_bank.json` dataset into a ready-to-transfer `.8xg` pack:
+Use [`training/converter.py`](training/converter.py) to convert any Q&A `.jsonl`,
+`.json`, `.csv`/`.tsv`, `.md`/`.txt`, `.parquet`, or `phrase_bank.json` dataset
+into ready-to-transfer `.8xv` shards and/or a `.8xg` pack group (`--format both|8xg|8xv`):
 
 ```sh
-python3 host/pack_builder.py --input my_notes.jsonl --name MYPACK \
-    --title "My Notes" --desc "Custom study flashcards" --out bin/packs
+python3 training/converter.py --input my_notes.jsonl --name MYPACK \
+    --title "My Notes" --desc "Custom study flashcards" --out training/out
 ```
