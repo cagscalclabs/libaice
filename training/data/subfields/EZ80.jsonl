@@ -1,0 +1,266 @@
+{"prompt": "what does djnz do", "response": "In eZ80 assembly, DJNZ decrements B by 1 and jumps relative (-128..+127 B) if B != 0."}
+{"prompt": "what is adl mode on ez80", "response": "ADL=1 mode uses 24-bit addresses and 24-bit HL/DE/BC/IX/IY/SP registers across the TI-84+ CE's 16 MiB address space."}
+{"prompt": "why does my ez80 asm crash on return", "response": "Save/restore IX and IY if modified (TI-OS uses IY for system flags) and keep SP balanced on return."}
+{"prompt": "where is vram on ti84 plus ce", "response": "LCD VRAM spans 0xD40000..0xD657FF (153,600 B); in 8bpp mode, screen uses 0xD40000..0xD52BFF leaving 76,800 B free."}
+{"prompt": "where is usermem on ti84 plus ce", "response": "User programs load at userMem (0xD1A881); keep uncompressed binaries under ~61 KiB and archive large data in AppVars."}
+{"prompt": "what are scratch registers in cedev abi", "response": "AF, BC, DE, and HL are caller-saved scratch registers; IX is typically frame pointer and IY holds TI-OS flags."}
+{"prompt": "what does lea do on ez80", "response": "LEA reg, IX+d (or IY+d) computes a 24-bit address offset without modifying memory or flags."}
+{"prompt": "how do interrupts and timers work on ce", "response": "Hardware timers 1-3 at 0xF20000 count up/down at 32 KHz or 48 MHz CPU clock; use timer_GetSafe() for CPU-rate timers."}
+{"prompt": "what about djnz loop loops decrement", "response": "DJNZ decrements B and jumps relative (-128 to +127 bytes) if B is not zero. It does not change flags."}
+{"prompt": "what about jp jr jump jumps", "response": "JR is a 2-byte relative jump (-128 to +127 bytes). JP is a 4-byte absolute jump to any 24-bit ADL address."}
+{"prompt": "what about ret return returns crash", "response": "In ADL mode CALL pushes a 3-byte return address and RET pops it. Every PUSH needs a matching POP or RET crashes."}
+{"prompt": "what about mlt multiply multiplies unsigned", "response": "MLT BC (also DE, HL, SP) multiplies the two low 8-bit halves as unsigned bytes into a 16-bit result in the pair."}
+{"prompt": "what about ldir lddr memcpy copy", "response": "LDIR copies BC bytes from (HL) to (DE) incrementing both. LDDR decrements. In ADL mode BC=0 copies 16 MB and crashes."}
+{"prompt": "what about adl register registers 24bit", "response": "TI-84+ CE runs eZ80 at 48 MHz in ADL mode: BC, DE, HL, IX, IY and SP are 24-bit; A and F are 8-bit."}
+{"prompt": "what about iy d00080 d00080h os", "response": "TI-OS uses IY as its flags pointer at D00080h. Save and restore IY before calling OS routines or returning to C."}
+{"prompt": "what about vram d40000 d40000h lcd", "response": "VRAM starts at D40000h. The 320x240 LCD defaults to 16bpp (153600 bytes); writing past the end corrupts RAM."}
+{"prompt": "what about cedev abi calling convention", "response": "CEdev pushes C args right-to-left in 3-byte slots (first at SP+3). Return in A (8b), HL (16/24b), E:UHL (32b). Keep IX."}
+{"prompt": "what about keypadc keypad scan kb", "response": "The CE keypad matrix registers live at F50010h. In C, keypadc calls kb_Scan to update key group state."}
+{"prompt": "what about fasmg assembler assemble libload", "response": "CEdev uses clang for C/C++ and fasmg with macros for assembly and LibLoad libraries (.8xv plus .lib descriptors)."}
+{"prompt": "what about cemu debugger breakpoint breakpoints", "response": "CEmu is a TI-84+ CE emulator with a debugger: breakpoints, watchpoints, memory/register views, and cycle counts."}
+{"prompt": "what about flag flags carry zero", "response": "eZ80 flags are S (sign), Z (zero), H (half carry), P/V (parity/overflow), N (subtract), C (carry). 8-bit INC/DEC keep C."}
+{"prompt": "what about lea pea ix index", "response": "LEA HL,IX+d computes an indexed 24-bit address into HL without modifying flags. PEA IX+d pushes that address."}
+{"prompt": "what about exx shadow ex swap", "response": "EX AF,AF' and EXX swap A/F or BC/DE/HL with shadow registers in 1 cycle. Avoid them if TI-OS interrupts are enabled."}
+{"prompt": "what about usermem d1a881 d1a881h ram", "response": "TI-84+ CE has ~150 KB user RAM and ~3 MB archive flash. Assembly programs copy to userMem (D1A881h) to execute."}
+{"prompt": "what about ld load store pointer", "response": "In ADL mode, 24-bit loads and stores like LD HL,(addr) and LD (HL),DE transfer three bytes in little-endian order."}
+{"prompt": "what about mnemonic mnemonics mov mvi", "response": "The eZ80 uses Z80 mnemonics like LD, ADD, CP, JP, JR, CALL, RET and DJNZ. It has no MOV, MVI, or x86 instructions."}
+{"prompt": "what about optimize optimization faster speed", "response": "To optimize eZ80 code: count cycles in CEmu, keep hot values in registers, unroll loops, use LUTs, and prefer JR/DJNZ."}
+{"prompt": "what about add adc sbc sub", "response": "ADD/SUB ignore carry while ADC/SBC include it. In ADL mode, ADD HL,DE and SBC HL,BC operate on full 24-bit registers."}
+{"prompt": "what about sp stack push pop", "response": "The eZ80 stack grows downward in RAM. In ADL mode PUSH/POP move 3 bytes; mismatched pushes corrupt the RET address."}
+{"prompt": "what about interrupt interrupts di ei", "response": "DI disables maskable interrupts and EI re-enables them. Preserve interrupt state and never corrupt IY during interrupts."}
+{"prompt": "what about port ports in0 out0", "response": "eZ80 uses IN0/OUT0 for I/O ports and memory-mapped I/O (like LCD at E30000h and keypad at F50010h) for CE peripherals."}
+{"prompt": "can boolean logic optimize calculator app memory usage?", "response": "Yes, boolean logic optimizes memory by using bit flags. For example, store multiple true/false states in a single byte using AND, OR, and bit masking to reduce variable count."}
+{"prompt": "does adc affect the carry flag in eZ80 assembly", "response": "ADC affects the carry flag in eZ80 assembly. It uses the carry flag as input and updates it based"}
+{"prompt": "how do nested function calls work in ez80 for the ti-84 ce?", "response": "Nested calls use CALL to push 3-byte return addresses. Each CALL adds to the stack; RET pops the last address. Balance PUSH/POP to avoid crashes. The OS uses IY, so preserve it."}
+{"prompt": "what does ld sp, hl do exactly in ez80?", "response": "LD SP, HL copies the 24-bit value in HL into the stack pointer (SP). This sets the stack's top address to HL's value. No flags are affected."}
+{"prompt": "my program crashes when trying to read the lz77 header - any idea why?", "response": "Check if ti_Open succeeded and the AppVar's data pointer is valid. Ensure the LZ77 header size and structure match expectations to avoid reading beyond allocated memory. Test in CEmu or check Cemetech"}
+{"prompt": "why is the accumulator important for math operations in assembly?", "response": "The accumulator (A) holds operands/results for most math operations (ADD, SUB, etc.) and affects flags (Z, C) based on its state. It's central for arithmetic and conditional checks."}
+{"prompt": "can index registers point to variables on the ti-84?", "response": "Yes, index registers IX and IY can point to variables by holding their memory addresses. Use indirect addressing like LD A,(IX+0) to access data at that address."}
+{"prompt": "what's flag checking in ez80 asm again?", "response": "Flag checking uses CPU flags (like Z, C) set by operations (ADD, CP) to control flow with JP, JR, or DJNZ. For example, JP Z,label jumps if the zero flag is set."}
+{"prompt": "how do logic ops work in assembly?", "response": "Logic ops include AND, OR, XOR, CPL (bitwise NOT). They affect flags: Z (result zero), S (sign), P/V (parity for XOR). Carry flag remains unchanged. Use registers or immediate values."}
+{"prompt": "what happens if stack pointer overflows on ti-84 ce", "response": "The TI-84 Plus CE's eZ80 stack pointer (SP) can overflow if it points to invalid memory. Behavior is undefined; the OS may crash or trigger an error. Test in CEmu or ask on Cemetech forums for specifics."}
+{"prompt": "my program crashes when calling os interrupts after redraw - why?", "response": "Save and restore IY before/after OS calls. Check stack balance (matching PUSH/POP) in ADL mode to avoid RET popping garbage."}
+{"prompt": "does unrolling loops use more ram on ti-84 plus ce", "response": "Yes, unrolling loops increases code size, using more RAM for the program. However, it reduces runtime overhead by minimizing loop control instructions. Balance unrolling with available RAM (about 150 KB)."}
+{"prompt": "can i see what's in the registers while debugging?", "response": "Yes, use CEmu's debugger to view register contents. It shows registers, memory, ports, and cycle counts for debugging."}
+{"prompt": "what does the lcdinit command do exactly for video mode setup?", "response": "The reference notes do not describe the exact behavior of the `lcdinit` command. For details, test in CEmu or check Cemetech forums, as it likely configures display settings like resolution or color depth."}
+{"prompt": "should i use call or jp to preserve return address?", "response": "Use CALL to automatically push the return address onto the stack. JP only jumps without saving the address, requiring manual stack management."}
+{"prompt": "does using rom calls save ram or just run faster?", "response": "Using ROM calls saves RAM by reusing OS code instead of duplicating it. They also run faster due to optimized OS routines."}
+{"prompt": "can i nest multiple call functions in ez80 asm on the ti-84 plus ce?", "response": "Yes, you can nest multiple CALLs in eZ80 assembly on the TI-84 Plus CE. Each CALL pushes"}
+{"prompt": "what's the easiest way to check if bit 3 is set in a register?", "response": "Use the BIT instruction: BIT 3, register. This sets the zero flag if bit 3 is 0 (not set) or resets it if bit 3 is 1 (set). Follow with a conditional jump like JR NZ, label."}
+{"prompt": "how do i return a register value from a function", "response": "Return 8-bit values in A, 16/24-bit in HL, 32-bit in E:UHL. Use RET to exit, ensuring these registers hold the result before returning"}
+{"prompt": "unrolled a tight loop and now it glitches randomly-what did i break?", "response": "Unrolling might have broken loop counters or register usage. Check for off-by-one errors, missing EX/EXX swaps, or corrupted variables. Use CEmu's debugger to trace register states and memory at the glitch point."}
+{"prompt": "what happens to the stack pointer during a call instruction?", "response": "During a CALL instruction, the stack pointer (SP) decreases by 3 bytes to push the return address onto the stack."}
+{"prompt": "function prologue overwrites something important?", "response": "Function prologues must save IY and shadow registers (AF', BC, DE, HL) if used. Overwriting these or the argument area (SP+3) without saving can corrupt OS data or return addresses. Always preserve IY"}
+{"prompt": "how do i check the contents of a register in ez80 assembly on ti84ce?", "response": "Use CEmu's debugger to view register contents. Run your program in CEmu, open the debugger, and check the register view for A, B, HL, etc."}
+{"prompt": "is there a better way to loop than using di/ea?", "response": "For tight loops, prefer JR or DJNZ over DI/EA. DI/EA disables interrupts, which is unnecessary for basic looping and adds overhead. Use JR (for short jumps) or DJNZ (for decrement-and-jump loops) for efficiency."}
+{"prompt": "can i get a pointer to the lcd buffer in ti-84 ce asm?", "response": "Yes, the LCD buffer starts at VRAM address D40000h. Use this fixed address directly in your code; no function is needed to obtain it."}
+{"prompt": "what's the eZ80 opcode for masking interrupts?", "response": "The eZ80 opcode for disabling interrupts (masking) is DI (0xF3). Use EI (0xFB) to enable them again."}
+{"prompt": "can i save data to archived vars without using os functions?", "response": "No, you must use OS functions like ti_Open and ti_Write to save data to AppVars. The OS manages file storage, and bypassing it risks invalid pointers or corrupted data."}
+{"prompt": "can i use a timer for debouncing keys in ez80 code?", "response": "Yes, use a timer or delay loop to debounce keys. Check key state, wait 10-20ms (via RTC or software delay), then recheck for stability. The keypadc library handles basic input but not debouncing."}
+{"prompt": "how to inspect memory addresses in ez80 asm on ti-84 plus ce", "response": "Use CEmu's memory view to inspect addresses. Set breakpoints/watchpoints, then view memory contents directly in the debugger. Addresses are 24-bit in ADL mode."}
+{"prompt": "i'm confused about how sysvars are stored in memory", "response": "Sysvars are stored in OS-managed memory starting at D00080h. The OS uses IY as a pointer to these flags; modify IY carefully or use OS routines to access them safely. For details, check Cemetech forums or test in CEmu."}
+{"prompt": "why does my flag check crash when the os is in ram?", "response": "If you modify IY for flag checks and don't restore it before returning to OS code, the OS may crash. Save/restore IY when using it."}
+{"prompt": "can i use the os for input without writing my own?", "response": "Yes, use ti_Read with an open AppVar to get input. The OS handles reading data, so you don't need to write your own input code."}
+{"prompt": "should i use bit ops or built-in funcs for two's comp?", "response": "Use bit operations: invert bits with XOR $FF and add 1. No built-in two's complement instruction exists on eZ80. For 24-bit values, handle each byte separately."}
+{"prompt": "how do i change the program counter in ez80?", "response": "Use JP or JR instructions to change the program counter. JP HL or JR +offset directly set the PC to a new address."}
+{"prompt": "can i loop without using call?", "response": "Yes, use JR or DJNZ for loops. CALL is for subroutines and requires matching RET. Tight loops prefer JR or DJNZ."}
+{"prompt": "can i use mov to check the value at a memory address directly?", "response": "No, the eZ80 does not have a MOV instruction. Use LD to load values into registers. To check memory addresses directly, use CEmu's memory view in the debugger."}
+{"prompt": "what's the return address for a function in eZ80 asm?", "response": "In ADL mode, a CALL instruction pushes a 3-byte return address (next instruction after CALL) onto the stack. RET pops this address to return, using 24-bit stack pointers."}
+{"prompt": "inner loop skips the first element every time - could it be the pointer reset?", "response": "Check if the pointer is incremented before the inner loop starts or if the loop condition skips the first element. Test pointer values in CEmu to trace the issue."}
+{"prompt": "what is the base address for the interrupt enable register on ti-84ce", "response": "The TI-84 Plus CE's interrupt enable register (IER) address is not listed in the provided reference notes. For precise hardware register addresses, consult CEmu documentation or the Cemetech forums."}
+{"prompt": "should i xor or encrypt symbols to mangle names?", "response": "No. Use CEdev's name mangling: prefix C functions with an underscore in assembly. The OS and CEdev expect this convention for linking."}
+{"prompt": "how do i use boolean algebra for bit manipulation in eZ80 assembly?", "response": "Use AND, OR, XOR, CPL (NOT), and bit ops like SET, RES, BIT. For example: `AND A,$0F` clears higher bits, `SET 7,A` sets bit 7, `BIT 3,A` checks bit 3."}
+{"prompt": "how do i check if the carry flag is set after an addition", "response": "Use a conditional jump like `JR C,label` after an addition to check if carry is set. The carry flag is updated automatically by `ADD` instructions."}
+{"prompt": "can i get the ram clear status from a sys var?", "response": "Not sure. The OS manages RAM clear status, but no specific sysvar is documented for this. Check CEmu or ask on Cemetech forums for confirmation."}
+{"prompt": "i heard dma is for moving data but how do i set it up?", "response": "The TI-84 Plus CE's eZ80 supports DMA, but specific setup steps aren't in the reference notes. Check Cemetech forums or test in CEmu for register configurations and OS interactions."}
+{"prompt": "why does my code freeze when waiting for a key press?", "response": "Your code likely freezes because it's using a blocking wait for a key press. Use non-blocking methods like `kb_Scan` and check"}
+{"prompt": "should i unroll my loop for speed or size?", "response": "Unroll loops for speed if they're \"hot\" (run many times). This reduces overhead from loop control instructions but increases code size. Test in CEmu to balance speed gains vs. memory usage."}
+{"prompt": "i heard some registers are for specific stuff but not sure which", "response": "For CEdev C: 8-bit results in A,"}
+{"prompt": "how do i set a breakpoint in eZ80 asm on the ti-84 plus ce", "response": "Use CEmu's debugger to set breakpoints via the memory view or commands like `break` or `bp`. Breakpoints pause execution at specific addresses for inspection."}
+{"prompt": "should i use direct writes or a pointer for the z80?", "response": "For fixed addresses (like I/O ports), use direct writes (e.g., LD (addr),A). For dynamic data, use pointers (HL/IX/IY) but ensure they remain valid, as memory can move. Test in CEmu if unsure."}
+{"prompt": "what does the rst 8 command do in ce os assembly?", "response": "The CE OS does not use RST 8 as a standard interrupt. It may trigger an unhandled interrupt error or crash. Check the OS documentation or test in CEmu for specific behavior."}
+{"prompt": "what's better for inspecting memory addresses: using mov or ld in eZ80 asm?", "response": "The eZ80 uses Z80-style instructions. Use LD for memory access, not MOV. Inspect memory addresses in CEmu's debugger for real-time values."}
+{"prompt": "which is better for handling interrupts: reti or a custom handler jump", "response": "Use RETI for returning from interrupts; it properly restores the interrupt context. Custom jumps may corrupt the stack or state, leading to crashes. Always preserve IY if modifying it in handlers."}
+{"prompt": "what happens to the stack pointer when a call instruction is executed?", "response": "The stack pointer (SP) decreases by 3 bytes when a CALL is executed in ADL mode, as the 3-byte return address is pushed onto the stack."}
+{"prompt": "what does the zero flag do exactly?", "response": "The zero flag (Z) is set to 1 when the result of an operation is zero. It is used for conditional jumps (like JP Z, address) to check if values are equal or results are zero."}
+{"prompt": "should i modify the keytbl or hook key presses for custom mappings?", "response": "Modifying keytbl is risky and unsupported. Use the keypadc library's kb_Scan function to handle key presses safely and customize mappings in your code."}
+{"prompt": "why isn't my jr or call working in ti-84 asm routine?", "response": "Check your JR range (-128 to +127 bytes) and ensure every CALL has a matching RET. Stack corruption from unbalanced PUSH/POP or DJNZ with B=0 can also cause issues."}
+{"prompt": "can i overwrite an appvar without deleting it first?", "response": "Yes, you can overwrite an AppVar without deleting it first using ti_Open and ti_Write. The OS replaces the existing data when you write to it."}
+{"prompt": "is there a good way to pause execution after each asm instruction on the ti84ce?", "response": "Use CEmu's debugger to step through code with breakpoints or watchpoints. The TI-84 CE hardware lacks built-in instruction-level pausing."}
+{"prompt": "how do i change key mappings in ez80 asm?", "response": "To change key mappings, read the key matrix at F50010h after calling kb_Scan(). Check bits in the raw matrix values and map them to your desired behavior in code."}
+{"prompt": "is ld a,(hl+) better than manual pointer increment for loops?", "response": "Yes. \"LD A,(HL+)\" is more efficient than manual \"LD A,(HL)\" followed by \"INC HL\". It saves 1"}
+{"prompt": "can i access the keypad directly in ez80 assembly?", "response": "Yes, access the key matrix at address F50010h using LD instructions. Call kb_Scan first to update key states. Test in CEmu or check Cemetech for details."}
+{"prompt": "is there a limit to how deep i can nest function calls in ez80?", "response": "The nesting depth is limited by available stack space. Each CALL uses 3 bytes; too many nested calls risk stack overflow. Check your stack size and ensure PUSH/POP balance before RET. Test in CEmu if unsure."}
+{"prompt": "what's branch prediction and how does it affect eZ80 asm on the ce?", "response": "The eZ80's branch prediction behavior isn't documented in standard references. For speed, use JR for short jumps and structure loops to minimize mispredicted branches. Test in CEmu or"}
+{"prompt": "does rst 8 affect stack pointer like call?", "response": "RST 8 works like a CALL, pushing a 3-byte return address in ADL mode."}
+{"prompt": "strange freeze after using a rom call in a loop - is it stack related?", "response": "Yes, stack imbalance from unpaired"}
+{"prompt": "why does my dma loop run forever when i enable the channel without setting the size", "response": "DMA requires setting the transfer size. Without it, the channel has no end condition, causing infinite transfers. Always configure the size register before enabling DMA."}
+{"prompt": "how to handle zip in ez80 asm on ti84ce", "response": "The TI-84 Plus CE OS does not natively support ZIP handling. You would need to implement ZIP decompression manually in assembly, which is complex and requires parsing ZIP headers"}
+{"prompt": "should i push/pop or use a fixed addr for return vals?", "response": "Use registers per CEdev's C convention: 8-bit in A, 16/24-bit in HL, 32-bit in E:UHL. No need for push/pop or fixed addresses unless you need to preserve registers."}
+{"prompt": "how to make sure return values don't get overwritten by system calls?", "response": "Save return registers (A, HL, E:UHL) immediately after system calls using PUSH/POP or temporary storage. The OS may overwrite these registers during execution. Also preserve IY if modified."}
+{"prompt": "what's the correct format for mangling labels in ti-ez80 code?", "response": "Labels in TI-eZ80 assembly for C interfacing typically use an underscore prefix (e.g., `_myfunc`). CEdev expects this format for external symbols. Check CEmu or Cemetech if unsure."}
+{"prompt": "why is my os interrupt handler not working?", "response": "Check if you saved and restored IY register (OS uses it for flags). Also verify interrupt vector is correctly set and handler is registered with OS. Test in CEmu if possible."}
+{"prompt": "what registers control dma on the ez80", "response": "The eZ80's DMA control registers (DMAREQ, DMACNT, etc.) are not documented in the provided reference notes. Check the TI eZ80 datasheet or test in CEmu for specifics."}
+{"prompt": "why use local storage instead of registers in ez80 code?", "response": "Registers are limited and shared, so local storage (stack) is used to preserve register values across calls and store temporary data safely. Stack ensures each function call has its own data scope."}
+{"prompt": "what's the os key check function address", "response": "The OS key check function is not directly accessible by address. Use the keypadc library's kb_Scan or keyCheck functions for input handling."}
+{"prompt": "better to use bit or cp for conditional loop exits?", "response": "Use BIT for checking specific bits (e.g., status flags) and CP for comparing values. Choose based on your condition. Test in CEmu for cycle efficiency."}
+{"prompt": "why do registers share addresses with ram?", "response": "The eZ80 uses memory-mapped I/O, where registers and RAM share the same 24-bit address space. This allows using standard load/store instructions to access both, simplifying programming."}
+{"prompt": "what's the correct os key check function for ti-84ce", "response": "Use the `kb_Scan` function from the keypadc library to read key matrix registers at F50010h. This updates key states for OS key checks."}
+{"prompt": "what's the easiest way to access appvar data from asm?", "response": "Use ti_Open to open the AppVar, then ti_Read or ti_Write to access data"}
+{"prompt": "i'm confused about where return addresses get stored during function calls", "response": "Return addresses from CALL are stored on the stack as 3-byte values. Each CALL pushes the next instruction address, and RET pops it. Always balance PUSH/POP pairs to avoid corrupting the stack before RET."}
+{"prompt": "does adc affect carry?", "response": "Yes, ADC affects the carry flag. It adds the carry flag's value to the operands and updates it based on overflow."}
+{"prompt": "can i use and/or to mask bits in a register?", "response": "Yes, use AND to clear bits or OR to set bits in registers. For example, `AND A, $F0` masks lower 4 bits of A."}
+{"prompt": "when using two's comp on the ez80 do i need to handle it manually or does the cpu take care of it", "response": "The eZ80 handles two's complement automatically for signed arithmetic (ADD, SUB, etc.). For MLT (unsigned multiplication), you must manually adjust results for signed operands."}
+{"prompt": "should i use the stack for passing parameters or registers", "response": "Use registers for passing parameters when possible; they are faster and avoid stack overhead. Use the stack if registers are unavailable or for preserving values across subroutine calls."}
+{"prompt": "should i use ix or iy for stack pointers or is hl better?", "response": "The stack pointer is SP. Use SP for stack operations (PUSH/POP). IX/IY are index registers; using HL as a stack pointer requires manual management. SP is 24-bit in ADL mode."}
+{"prompt": "how does the ez80 handle cache vs ram access speed?", "response": "The eZ80's speed optimization notes don't mention cache. Access speed depends on memory type (e.g., VRAM at D40000h is slower than general RAM). Test in CEmu or ask Cemetech for specifics."}
+{"prompt": "what's a branch delay slot in ez80 asm?", "response": "The eZ80 does not have branch delay slots. Instructions after a JP, JR, or CALL are executed normally without delay."}
+{"prompt": "how do i write a for loop in one line for ez80?", "response": "Use DJNZ for a one-line loop: `LD B,10 Loop: DJNZ Loop` loops 10 times. DJNZ decrements B and jumps if not zero."}
+{"prompt": "can i see variable values without halting the program", "response": "Yes, use CEmu's watchpoints to monitor variable values in real-time without halting execution. Set them via the debugger's memory or variable watch features."}
+{"prompt": "how do i set up a loop with a break condition in eZ80?", "response": "Use a label and conditional jump (JP/JR NZ/Z etc.) to exit. Example: loop: ... CP value JP Z,exit_loop JR loop. Use CEmu's breakpoints to test exit conditions."}
+{"prompt": "what's the best way to handle nested function returns in ez80?", "response": "Use CALL and RET for each function pair. Each CALL pushes a 3-byte return address"}
+{"prompt": "my loop keeps overwriting memory-did i mess up the addressing mode?", "response": "Check if your loop uses correct addressing modes (e.g., register indirect with HL/IX/IY) and properly updates pointers. Overwriting"}
+{"prompt": "why does checking the register after an interrupt leave it zeroed out?", "response": "Interrupts may modify registers. Check CEmu's register view to see if the interrupt handler (like TI-OS) is clearing the register. Use breakpoints to trace the interrupt's execution."}
+{"prompt": "how to check stack pointer in eZ80 code?", "response": "Use LD HL, SP to copy the stack pointer's value into HL. This lets you inspect SP's current address."}
+{"prompt": "why do some examples use ix and others use iy?", "response": "IX and IY are both index registers. IY is often used for OS flags (D00080h), while IX is used for general-purpose indexing. Use IY when accessing OS data; otherwise, either works."}
+{"prompt": "which is faster for accessing memory: using ld a,(hl) or mov?", "response": "The eZ80 does not have a MOV instruction. Use LD A,(HL) for memory access. To optimize, keep data in registers and minimize memory access."}
+{"prompt": "is it better to xor the screen or clear it when swapping buffers?", "response": "Clearing the buffer with the correct color (e.g., black) is better than XOR. XOR toggles bits, which may leave artifacts. Use memset or direct VRAM writes to set the buffer to the desired state before swapping."}
+{"prompt": "can i use zip files on ti-84 or something else?", "response": "The TI-84 Plus CE OS does not natively support ZIP files. You can store compressed data in AppVars but must handle decompression manually using custom code. Check CEmu or Cemetech forums for example implementations."}
+{"prompt": "what's the command to open an appvar by name?", "response": "Use ti_Open with the AppVar name and mode (e.g., \"r\" for read). Ensure the name is null-terminated and in RAM. Check the OS documentation for valid modes."}
+{"prompt": "why is my interrupt handler causing the calculator to crash", "response": "Check if you have mismatched PUSH/POP in ADL mode-unbalanced stacks crash on RET. Also, ensure you save/restore IY if modified; the OS uses it. Test in CEmu or ask on Cemetech forums for specifics."}
+{"prompt": "do i always need to use bc or de for loops?", "response": "No, but BC is optimal for DJNZ loops. Use B for 8-bit counters with DJNZ, or other registers with manual decrement/jump checks. For 16-bit loops, BC or DE pairs are common."}
+{"prompt": "What are the 24-bit registers in eZ80 ADL mode?", "response": "The eZ80 ADL mode includes 24-bit registers such as A, B, C, D, E, H, and L, each paired with a 16-bit register for extended operations."}
+{"prompt": "How does ADL mode affect register size?", "response": "ADL mode allows 24-bit operations using pairs of 16-bit registers, effectively extending register size for complex data handling."}
+{"prompt": "What is the purpose of the ADL mode in eZ80?", "response": "ADL mode enables 24-bit arithmetic and data manipulation by combining pairs of 16-bit registers into extended registers."}
+{"prompt": "Which registers are used in ADL mode for 24-bit operations?", "response": "ADL mode uses register pairs like A/B, C/D, E/H, and L to form 24-bit registers for enhanced processing."}
+{"prompt": "How are 24-bit registers accessed in ADL mode?", "response": "24-bit registers in ADL mode are accessed by combining two 16-bit registers, allowing for extended data manipulation."}
+{"prompt": "What is the role of the A register in ADL mode?", "response": "The A register in ADL mode serves as the primary 8-bit accumulator and can be paired with other registers for 24-bit operations."}
+{"prompt": "How does ADL mode handle 24-bit arithmetic?", "response": "ADL mode performs 24-bit arithmetic using register pairs, enabling operations on larger data values than standard 16-bit registers."}
+{"prompt": "What are the advantages of using ADL mode for programming?", "response": "ADL mode provides flexibility for handling larger numbers and complex data structures through extended register operations."}
+{"prompt": "Can ADL mode be used for memory addressing?", "response": "Yes, ADL mode can be used for memory addressing by combining register pairs to form extended memory addresses."}
+{"prompt": "How do you switch to ADL mode on the eZ80?", "response": "Switching to ADL mode on the eZ80 is done via specific instructions that enable the use of extended 24-bit registers."}
+{"prompt": "What is the difference between ADL mode and standard eZ80 mode?", "response": "ADL mode allows 24-bit operations using register pairs, while standard mode uses 16-bit registers for processing."}
+{"prompt": "Which instruction sets are available in ADL mode?", "response": "ADL mode supports a subset of eZ80 instructions optimized for 24-bit operations using extended register pairs."}
+{"prompt": "How does ADL mode affect instruction encoding?", "response": "ADL mode uses specific instruction encodings to handle 24-bit operations, which differ from standard 16-bit instructions."}
+{"prompt": "What is the maximum data size handled by ADL mode?", "response": "ADL mode can handle up to 24-bit data values by combining register pairs for larger data manipulation."}
+{"prompt": "How do you perform a 24-bit addition in ADL mode?", "response": "To perform a 24-bit addition, you use register pairs like A/B and apply addition instructions designed for extended registers."}
+{"prompt": "Can ADL mode be used for string manipulation?", "response": "Yes, ADL mode supports string manipulation by allowing 24-bit operations on character arrays and strings."}
+{"prompt": "What are the limitations of ADL mode on the eZ80?", "response": "ADL mode has limited instruction sets and may require careful register pairing for effective use in complex programs."}
+{"prompt": "How does ADL mode impact program size?", "response": "ADL mode may increase program size slightly due to the need for additional instructions to manage extended registers."}
+{"prompt": "What is the role of the B register in ADL mode?", "response": "The B register in ADL mode can be paired with the A register to form a 24-bit register for extended operations."}
+{"prompt": "How is the C register used in ADL mode?", "response": "The C register in ADL mode can be paired with the D register to form a 24-bit register for extended data handling."}
+{"prompt": "What is the significance of the D register in ADL mode?", "response": "The D register in ADL mode is used in pairs with other registers to enable 24-bit operations and extended data processing."}
+{"prompt": "How is the E register used in ADL mode?", "response": "The E register in ADL mode is paired with the H register to form a 24-bit register for enhanced data manipulation."}
+{"prompt": "What is the function of the H register in ADL mode?", "response": "The H register in ADL mode is used in pairs with the E register to form a 24-bit register for complex data operations."}
+{"prompt": "How is the L register used in ADL mode?", "response": "The L register in ADL mode can be paired with other registers to form a 24-bit register for extended processing."}
+{"prompt": "What is the role of the F register in ADL mode?", "response": "The F register in ADL mode is primarily a status register and is not directly used in 24-bit operations."}
+{"prompt": "How are flags affected in ADL mode operations?", "response": "Flags in ADL mode are updated based on the results of 24-bit operations, similar to standard eZ80 mode."}
+{"prompt": "Can ADL mode be used for bitwise operations?", "response": "Yes, ADL mode supports bitwise operations using register pairs for extended bit manipulation."}
+{"prompt": "How is the stack managed in ADL mode?", "response": "The stack in ADL mode is managed similarly to standard mode, using 16-bit addresses but with potential for extended register access."}
+{"prompt": "What is the impact of ADL mode on performance?", "response": "ADL mode may slightly affect performance due to the additional complexity of managing extended register pairs."}
+{"prompt": "How are conditional jumps handled in ADL mode?", "response": "Conditional jumps in ADL mode are based on standard eZ80 flags, unaffected by the use of extended registers."}
+{"prompt": "What is the purpose of the DJNZ instruction in eZ80?", "response": "DJNZ decrements the B register and jumps if it is not zero, commonly used for loop control."}
+{"prompt": "How does the eZ80 handle nested loops with DJNZ?", "response": "Each DJNZ must decrement the correct register to avoid incorrect loop termination."}
+{"prompt": "What register does DJNZ use for loop counting?", "response": "DJNZ uses the B register for loop counting."}
+{"prompt": "What is the eZ80's default stack pointer value?", "response": "The eZ80's default stack pointer is set to 0xFFFE at reset."}
+{"prompt": "How does the eZ80 manage function calls and returns?", "response": "The eZ80 uses the stack to store return addresses during function calls."}
+{"prompt": "What instruction pushes the program counter onto the stack?", "response": "The CALL instruction pushes the return address onto the stack."}
+{"prompt": "What instruction is used to return from a subroutine in eZ80?", "response": "The RET instruction pops the return address from the stack and resumes execution."}
+{"prompt": "How does the eZ80 handle interrupts with the stack?", "response": "Interrupts push the current program counter and status register onto the stack."}
+{"prompt": "What is the ABI in the context of eZ80 programming?", "response": "ABI refers to the Application Binary Interface, defining how functions interact in compiled code."}
+{"prompt": "What registers are used for passing parameters in eZ80 ABI?", "response": "The eZ80 ABI typically uses registers A, B, C, D, E, H, and L for parameter passing."}
+{"prompt": "How does the eZ80 handle return values in the ABI?", "response": "Return values are usually placed in the A register according to the eZ80 ABI."}
+{"prompt": "What is the role of the stack in function calls for eZ80?", "response": "The stack is used to store return addresses and local variables during function calls."}
+{"prompt": "How much stack space does a typical eZ80 function require?", "response": "A typical eZ80 function requires at least 2 bytes of stack space for the return address."}
+{"prompt": "What instruction is used to push a register onto the stack?", "response": "The PUSH instruction pushes the contents of a register pair onto the stack."}
+{"prompt": "What instruction is used to pop a register from the stack?", "response": "The POP instruction retrieves data from the stack and stores it in a register pair."}
+{"prompt": "What is the size of the eZ80's stack pointer?", "response": "The eZ80's stack pointer is 16 bits, allowing access to the full 64KB address space."}
+{"prompt": "How does the eZ80 handle stack overflow?", "response": "The eZ80 does not have built-in stack overflow protection; it is the programmer's responsibility."}
+{"prompt": "What is the maximum stack size available on the eZ80?", "response": "The eZ80 can use up to 64KB of memory for the stack, depending on memory mapping."}
+{"prompt": "What instruction is used to branch conditionally in eZ80?", "response": "Instructions like JP, JR, and CALL with condition codes are used for conditional branching."}
+{"prompt": "What is the difference between JR and JP in eZ80?", "response": "JR uses a relative offset for short jumps, while JP uses an absolute address."}
+{"prompt": "How does the eZ80 handle signed and unsigned comparisons?", "response": "The eZ80 uses flags like S, Z, and P/V to differentiate between signed and unsigned comparisons."}
+{"prompt": "What is the role of the carry flag in eZ80 arithmetic?", "response": "The carry flag is used for multi-byte arithmetic and conditional branching."}
+{"prompt": "How is the eZ80's stack used in interrupt handling?", "response": "The stack stores the return address and status register during interrupt processing."}
+{"prompt": "What instruction is used to disable interrupts on the eZ80?", "response": "The DI instruction disables interrupts, preventing them from being processed."}
+{"prompt": "What instruction is used to enable interrupts on the eZ80?", "response": "The EI instruction enables interrupts, allowing them to be processed."}
+{"prompt": "How does the eZ80 handle nested interrupts?", "response": "The eZ80 allows nested interrupts if the interrupt priority is higher than the current one."}
+{"prompt": "What is the purpose of the RETI instruction in eZ80?", "response": "RETI restores the status register and returns from an interrupt handler."}
+{"prompt": "What is the size of the eZ80's program counter?", "response": "The eZ80's program counter is 16 bits, allowing access to the full 64KB address space."}
+{"prompt": "How does the eZ80 handle branching to a subroutine?", "response": "The CALL instruction branches to a subroutine and pushes the return address onto the stack."}
+{"prompt": "What is the purpose of the EXX instruction in eZ80?", "response": "EXX swaps the contents of the register pairs BC, DE, and HL with their alternate counterparts."}
+{"prompt": "What is the role of the stack in the eZ80's ABI for function parameters?", "response": "The stack is used for passing parameters when there are more than a few registers available."}
+{"prompt": "What instruction is used to clear the stack pointer in eZ80?", "response": "There is no direct instruction; the programmer must manually reset the SP register."}
+{"prompt": "How does the eZ80 handle function calls with variable arguments?", "response": "The eZ80 ABI does not support variable arguments directly; it is handled by the calling convention."}
+{"prompt": "What is the significance of the stack alignment in eZ80 programming?", "response": "Proper stack alignment ensures correct operation of interrupts and function calls."}
+{"prompt": "What is the maximum number of nested loops using DJNZ?", "response": "There is no hard limit, but it depends on available stack space and register usage."}
+{"prompt": "What is the size of the TI-84+ CE's userMem?", "response": "The userMem is 384KB, used for apps, variables, and user data."}
+{"prompt": "Where is the TI-84+ CE's VRAM located?", "response": "VRAM is located at address 0x10000, with a size of 128KB."}
+{"prompt": "What is the total RAM size of the TI-84+ CE?", "response": "The TI-84+ CE has 1.5MB of total RAM, including userMem and system memory."}
+{"prompt": "How much of the TI-84+ CE's RAM is reserved for system use?", "response": "Approximately 1.1MB of the 1.5MB RAM is reserved for system operations."}
+{"prompt": "What is the role of the userMem in the TI-84+ CE?", "response": "userMem stores user data, applications, and variables, accessible via the OS."}
+{"prompt": "What is the starting address of the VRAM in the TI-84+ CE?", "response": "VRAM starts at address 0x10000 in the TI-84+ CE's memory map."}
+{"prompt": "How much VRAM does the TI-84+ CE have?", "response": "The TI-84+ CE has 128KB of VRAM for screen display."}
+{"prompt": "What is the main use of VRAM on the TI-84+ CE?", "response": "VRAM is used for rendering the screen display and graphics."}
+{"prompt": "What is the maximum size of a single app in userMem?", "response": "A single app in userMem can be up to 384KB, limited by the userMem size."}
+{"prompt": "How is the TI-84+ CE's memory divided between system and user areas?", "response": "The TI-84+ CE divides 1.5MB RAM into 1.1MB system memory and 384KB userMem."}
+{"prompt": "What is the address range for VRAM in the TI-84+ CE?", "response": "VRAM spans from 0x10000 to 0x17FFF in the memory map."}
+{"prompt": "Can userMem be expanded on the TI-84+ CE?", "response": "No, userMem is fixed at 384KB and cannot be expanded."}
+{"prompt": "What is the primary difference between VRAM and userMem?", "response": "VRAM is for display, while userMem is for storing apps and data."}
+{"prompt": "What is the role of the OS in managing userMem?", "response": "The OS manages userMem for app storage, variable handling, and data access."}
+{"prompt": "How is VRAM accessed by the TI-84+ CE's processor?", "response": "VRAM is accessed directly by the processor for fast screen rendering."}
+{"prompt": "What is the size of the TI-84+ CE's system memory?", "response": "The system memory is approximately 1.1MB, used for OS and running apps."}
+{"prompt": "What is the purpose of the TI-84+ CE's memory map?", "response": "The memory map defines how different memory regions are allocated and used."}
+{"prompt": "How is the TI-84+ CE's VRAM organized for the screen?", "response": "VRAM is organized as a 320x240 pixel display with 16-bit color depth."}
+{"prompt": "What is the starting address of the system memory in the TI-84+ CE?", "response": "System memory starts at address 0x00000 in the TI-84+ CE's memory map."}
+{"prompt": "How does the TI-84+ CE handle memory conflicts between apps and the OS?", "response": "The OS manages memory allocation to prevent conflicts between apps and system processes."}
+{"prompt": "What is the address range for the system memory in the TI-84+ CE?", "response": "System memory spans from 0x00000 to 0x10000 in the memory map."}
+{"prompt": "How is the TI-84+ CE's VRAM used during graphing operations?", "response": "VRAM stores pixel data during graphing to render the display quickly."}
+{"prompt": "What is the maximum number of variables that can be stored in userMem?", "response": "The number depends on variable size, but userMem can hold up to 384KB of data."}
+{"prompt": "What is the role of the TI-84+ CE's memory management unit (MMU)?", "response": "The MMU manages memory access and protection between system and userMem."}
+{"prompt": "How is userMem accessed by applications on the TI-84+ CE?", "response": "Applications access userMem through the OS for data storage and retrieval."}
+{"prompt": "What is the color depth of the TI-84+ CE's screen display?", "response": "The TI-84+ CE supports a 16-bit color depth for its screen display."}
+{"prompt": "What is the significance of the VRAM address 0x17FFF?", "response": "0x17FFF is the last address of VRAM in the TI-84+ CE's memory map."}
+{"prompt": "How does the TI-84+ CE handle screen updates using VRAM?", "response": "VRAM is updated directly by the GPU for fast and efficient screen rendering."}
+{"prompt": "What is the starting address of the userMem in the TI-84+ CE?", "response": "UserMem starts at address 0x20000 in the TI-84+ CE's memory map."}
+{"prompt": "What is the address range for userMem in the TI-84+ CE?", "response": "UserMem spans from 0x20000 to 0x2FFFF in the memory map."}
+{"prompt": "How is the TI-84+ CE's userMem initialized on boot?", "response": "UserMem is initialized by the OS for app and variable storage."}
+{"prompt": "What is the resolution of the TI-84+ CE's LCD screen?", "response": "The screen has a resolution of 320x240 pixels."}
+{"prompt": "How many colors can the TI-84+ CE display at once?", "response": "It can display up to 16 colors simultaneously."}
+{"prompt": "What is the size of the TI-84+ CE's display?", "response": "The display is 3.5 inches in diagonal size."}
+{"prompt": "What type of display technology does the TI-84+ CE use?", "response": "It uses a resistive touch screen with a monochrome display."}
+{"prompt": "How is the TI-84+ CE's display powered?", "response": "It is powered by the device's internal battery."}
+{"prompt": "Can the TI-84+ CE display images in grayscale?", "response": "Yes, it can display images in grayscale with 16 shades."}
+{"prompt": "What is the aspect ratio of the TI-84+ CE's screen?", "response": "The aspect ratio is 4:3."}
+{"prompt": "How does the TI-84+ CE handle screen refresh?", "response": "It uses a built-in screen refresh mechanism for smooth updates."}
+{"prompt": "What is the function of the TI-84+ CE's backlight?", "response": "The backlight improves visibility in low-light conditions."}
+{"prompt": "What is the power consumption of the TI-84+ CE's display?", "response": "It consumes approximately 0.15 mA when active."}
+{"prompt": "How is the TI-84+ CE's screen protected from damage?", "response": "It is protected by a durable plastic cover and a resistive touch layer."}
+{"prompt": "What is the maximum contrast ratio of the TI-84+ CE's display?", "response": "The maximum contrast ratio is 10:1."}
+{"prompt": "What is the viewing angle of the TI-84+ CE's screen?", "response": "It has a viewing angle of approximately 60 degrees."}
+{"prompt": "How many pixels are on the TI-84+ CE's screen?", "response": "The screen contains 76,800 pixels."}
+{"prompt": "What is the function of the TI-84+ CE's screen driver chip?", "response": "It controls the display and handles pixel data transmission."}
+{"prompt": "What is the operating voltage of the TI-84+ CE's display?", "response": "The display operates at 3.3 volts."}
+{"prompt": "How is the TI-84+ CE's screen updated when running programs?", "response": "The screen is updated using the built-in graphics library functions."}
+{"prompt": "What is the function of the TI-84+ CE's touch screen?", "response": "It allows for user input through finger or stylus touch."}
+{"prompt": "What is the primary use of the TI-84+ CE's screen?", "response": "It is primarily used for displaying mathematical graphs and text."}
+{"prompt": "What is the size of the TI-84+ CE's touch screen area?", "response": "The touch screen area is approximately 3.5 inches diagonally."}
+{"prompt": "What is the function of the TI-84+ CE's screen buffer?", "response": "It stores the current display data before it is shown on the screen."}
+{"prompt": "What is the function of the TI-84+ CE's screen controller?", "response": "It manages screen updates and timing for smooth performance."}
+{"prompt": "How does the TI-84+ CE handle screen orientation?", "response": "It is fixed in portrait orientation and does not support rotation."}
+{"prompt": "What is the function of the TI-84+ CE's screen controller chip?", "response": "It controls the display's timing and pixel data flow."}
+{"prompt": "What is the function of the TI-84+ CE's screen backlight driver?", "response": "It controls the intensity of the screen's backlight."}
+{"prompt": "What is the function of the TI-84+ CE's screen contrast adjustment?", "response": "It adjusts the contrast between light and dark pixels for better visibility."}
+{"prompt": "What is the function of the TI-84+ CE's screen refresh rate?", "response": "It determines how often the screen updates its image."}
+{"prompt": "What is the function of the TI-84+ CE's screen memory?", "response": "It stores the current display data for quick access."}
+{"prompt": "What is the function of the TI-84+ CE's screen controller register?", "response": "It stores configuration settings for the display controller."}
+{"prompt": "What is the function of the TI-84+ CE's screen pixel data bus?", "response": "It transfers pixel data from the processor to the display."}
+{"prompt": "What is the function of the TI-84+ CE's screen address bus?", "response": "It transfers memory addresses for pixel data retrieval."}
+{"prompt": "What is the function of the TI-84+ CE's screen timing generator?", "response": "It generates timing signals for the display controller."}
+{"prompt": "What is the function of the TI-84+ CE's screen data latch?", "response": "It temporarily stores pixel data before it is sent to the display."}
+{"prompt": "What is the function of the TI-84+ CE's screen data register?", "response": "It holds pixel data for the display controller to process."}
+{"prompt": "What is the function of the TI-84+ CE's screen data output buffer?", "response": "It buffers pixel data for faster display output."}
+{"prompt": "What is the function of the TI-84+ CE's screen data input buffer?", "response": "It buffers incoming pixel data from the processor."}
+{"prompt": "What is the function of the TI-84+ CE's screen data transfer rate?", "response": "It determines how quickly pixel data can be sent to the display."}
+{"prompt": "What is the function of the TI-84+ CE's screen data transfer protocol?", "response": "It defines how pixel data is sent to the display controller."}
+{"prompt": "What is the function of the TI-84+ CE's screen data transfer interface?", "response": "It connects the processor to the display controller for data transfer."}

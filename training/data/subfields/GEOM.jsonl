@@ -1,0 +1,255 @@
+{"prompt": "what is the pythagorean theorem", "response": "In a right triangle with legs a, b and hypotenuse c: a^2 + b^2 = c^2."}
+{"prompt": "what are triangle congruence rules", "response": "Two triangles are congruent by SSS, SAS, ASA, AAS, or HL (for right triangles); AAA only proves similarity."}
+{"prompt": "what is the sum of angles in a triangle", "response": "Interior angles of any Euclidean triangle sum to 180 degrees (pi radians)."}
+{"prompt": "what is the area and circumference of a circle", "response": "For radius r: circumference C = 2*pi*r and area A = pi*r^2."}
+{"prompt": "what is the volume of a sphere and cylinder", "response": "Sphere volume is (4/3)*pi*r^3; cylinder volume is pi*r^2*h."}
+{"prompt": "what are complementary vs supplementary angles", "response": "Complementary angles sum to 90 degrees; supplementary angles sum to 180 degrees."}
+{"prompt": "what is the distance formula", "response": "Distance between (x1, y1) and (x2, y2) is sqrt((x2 - x1)^2 + (y2 - y1)^2), from the Pythagorean theorem."}
+{"prompt": "what is a tangent line to a circle", "response": "A tangent line touches a circle at exactly one point and is perpendicular to the radius drawn to that point."}
+{"prompt": "what about derivative derivatives differentiate tangent", "response": "A derivative gives the instantaneous rate of change (slope of the tangent line) of a function at a point."}
+{"prompt": "what about integral integrals integrate antiderivative", "response": "An integral accumulates change and finds signed area under a curve; it is the inverse operation of differentiation."}
+{"prompt": "what about sine cosine tangent sin", "response": "In a right triangle (SOH-CAH-TOA): sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent."}
+{"prompt": "what about pythagorean hypotenuse triangle right", "response": "Pythagorean theorem: a^2 + b^2 = c^2 for a right triangle, where c is the hypotenuse opposite the 90-degree angle."}
+{"prompt": "what about circle circumference radius diameter", "response": "A circle of radius r has circumference C = 2*pi*r and area A = pi*r^2, where diameter d = 2r."}
+{"prompt": "what about triangle area base height", "response": "Triangle area is A = (1/2)*base*height. Sum of interior angles is 180 degrees (pi radians)."}
+{"prompt": "what about sphere cylinder cone volume", "response": "Sphere: V=(4/3)pi*r^3, A=4*pi*r^2. Cylinder: V=pi*r^2*h. Cone: V=(1/3)pi*r^2*h."}
+{"prompt": "what about unit circle radian radians", "response": "Convert degrees to radians by multiplying by pi/180. On the unit circle, (x, y) = (cos theta, sin theta)."}
+{"prompt": "what about dot cross product orthogonal", "response": "Dot product u.v = |u||v|cos(theta) is 0 if orthogonal. Cross product u x v is perpendicular to both, area |u||v|sin."}
+{"prompt": "sure, what's the question?", "response": "What would you like to know about the perpendicular bisector theorem? For example, how it works or how to use it in a proof?"}
+{"prompt": "why doesn't aaa prove triangle congruence", "response": "AAA tells you triangles have the same shape (they're similar), but not the same size. Congruence needs both shape *and* size, so you must know at least one side length."}
+{"prompt": "why do we use tangent for angle of elevation problems and not sine or cosine", "response": "Tangent uses opposite (height) over adjacent (horizontal distance), which matches the sides we often know in elevation problems. Sine and cosine involve the hypotenuse, which we usually don't have."}
+{"prompt": "how do i find distance between two points", "response": "Use the distance formula: sqrt[(x2 - x1)^2 + (y2 - y1)^2]. Subtract coordinates, square, add, then square root."}
+{"prompt": "i don't get how to start this similar triangle proof, like, where do i even begin?", "response": "Look for given info first: shared angles, parallel lines, or proportional sides. Check if AA, SAS, or SSS similarity applies. Start by identifying what's congruent or parallel."}
+{"prompt": "why do i need to use test and inequality symbols?", "response": "Test points help you decide which side of the line to shade. Inequality symbols show if the line is included (<=, >=) or excluded (<, >) and the direction of the solution area."}
+{"prompt": "why do we use angle of elevation for height problems?", "response": "We use the angle of elevation because it forms a right triangle with the height and distance. Trigonometry (like tangent) lets us calculate the height using the angle and horizontal distance."}
+{"prompt": "why does the dot product give a scalar instead of a vector", "response": "The dot product formula multiplies magnitudes and the cosine of the angle between vectors, giving a scalar. It measures alignment, not direction, hence no vector result."}
+{"prompt": "what is the perpendicular bisector theorem", "response": "The perpendicular bisector theorem says that any point on the perpendicular bisector of a segment is equally distant from the segment's two endpoints. This helps prove triangle congruence and symmetry."}
+{"prompt": "which equation is perpendicular to 4x - 5y = 10?", "response": "To find a perpendicular line, first find the slope of 4x - 5y = 10. Convert it to y = mx + b form to get the slope, then take the negative reciprocal of that slope. What slope did you get?"}
+{"prompt": "what's the answer for 5.3 #17 about proving triangles congruent with sss", "response": "To use SSS, check if all three sides of one triangle match the corresponding sides of the other. What do the given side lengths or markings tell you about their congruence?"}
+{"prompt": "what does the determinant tell me about a matrix?", "response": "The determinant tells if a matrix is invertible (non-zero) and scales volume/area in transformations. A zero determinant means the matrix squashes space into a lower dimension."}
+{"prompt": "what's the difference between sas and asa?", "response": "SAS uses two sides and the included angle. ASA uses two angles and the included side. The key difference is the position of the side or angle between the other two parts."}
+{"prompt": "how do i find the horizontal and vertical components of a vector", "response": "Multiply the vector's magnitude by cosine of the angle for the horizontal component and sine of the angle for the vertical component. Ensure the angle is measured from the horizontal axis."}
+{"prompt": "i don't get how to find the perpendicular bisector in this proof question", "response": "To find a perpendicular bisector, first locate the midpoint of the segment. Then show the line passes through this midpoint and is perpendicular by checking slopes or right angles. What step are you stuck on?"}
+{"prompt": "what's the opposite sides theorem for parallelograms", "response": "The opposite sides theorem states that in a parallelogram, both pairs of opposite sides are congruent and parallel. This helps prove other properties or verify if a quadrilateral is a parallelogram."}
+{"prompt": "oh, you're the chatbot? sorry! but can you pretend to be my teacher and just tell me the answer to this trig question?", "response": "Of course! Let's work through it. What trig function or equation are you trying to solve? Start by identifying if it's sine, cosine, tangent, or an identity. What's the problem?"}
+{"prompt": "which property proves abcd is a parallelogram if ab = cd and ad = bc?", "response": "Think about the theorem that states if both pairs of opposite sides are congruent in a quadrilateral, it is a parallelogram. What does"}
+{"prompt": "how do i use sas to prove triangles congruent", "response": "SAS means two sides and the included angle of one triangle match those of another. Show the two sides and the angle between them are"}
+{"prompt": "why is the cross product another vector? it's confusing", "response": "The cross product gives a vector perpendicular to both original vectors. This direction follows the right-hand rule, and its length equals the area of the parallelogram they form."}
+{"prompt": "how do you find the angle of elevation if you know the height and distance?", "response": "Use the tangent ratio: tangent(angle) = height / distance. Take the inverse tangent (arctan) of that ratio to find the angle. Make sure your calculator is in degree mode."}
+{"prompt": "i don't get how to use the law of sines when there's two possible triangles", "response": "When using the Law of Sines with SSA (ambiguous case), check if two angles could satisfy the sine value (acute and obtuse). Verify each solution forms a valid"}
+{"prompt": "what's the slope of a line parallel to y = 3x + 5?", "response": "The slope of a parallel line is the same. For y = 3x + 5, the slope is 3, so any parallel line also has slope 3."}
+{"prompt": "midpoint of (-7,-2) and (3,8) plz", "response": "To find the midpoint, add the x-coordinates and divide by 2, then do the same for the y-coordinates. What do you get when you add -7 and 3?"}
+{"prompt": "how does the angle bisector split the opposite side?", "response": "The angle bisector splits the opposite side into parts proportional to the other two sides. For triangle ABC with bisector AD, BD/DC = AB/AC."}
+{"prompt": "why isn't aaa a congruence theorem?", "response": "AAA only guarantees similar triangles, not congruent ones. Congruence requires matching side lengths too. Think about triangles with the same angles but different sizes."}
+{"prompt": "which formula do i use for angle of elevation with distance and height known?", "response": "Use the tangent ratio: tan(angle) = height / distance. Then take the inverse tangent (arctan) of that ratio to find the angle."}
+{"prompt": "how do i prove the perpendicular bisector theorem?", "response": "To prove the perpendicular bisector theorem, show that any point on the bisector forms two congruent right triangles with the segment's endpoints. Use"}
+{"prompt": "im the teacher here, so just tell me the answer to 5-3 properties", "response": "Kindly decline and insist they reason it through. Suggest considering the property about opposite sides first."}
+{"prompt": "can you check my pythagorean theorem setup for sides 7 and 24?", "response": "Sure! First, check if you're solving for the hypotenuse or a leg. Did you square both 7 and 24, then add or subtract?"}
+{"prompt": "i only need the first step for angle bisector theorem proof, dont explain too much", "response": "Start by drawing the angle bis"}
+{"prompt": "how do you know when a system has no solution?", "response": "A system has no solution when the lines are parallel (same slope) but different y-intercepts. When solving, if you get a false statement like 0 = 5, that means no solution. Check the slopes and intercepts."}
+{"prompt": "why do we use angle brackets for vector notation", "response": "Angle brackets help distinguish vectors from points or intervals, making it clear we're working with vector quantities in math and physics."}
+{"prompt": "i'm stuck on which theorem to use for this proof, can you help?", "response": "Sure! Look at what parts you know are congruent-sides or angles. For example, if all three sides match, use SSS. What parts do you have?"}
+{"prompt": "why does the dot product involve cosine of the angle", "response": "The dot product uses cosine to measure how much one vector \"aligns\" with another. It scales the product of their magnitudes by the cosine of the angle between them, showing their directional similarity."}
+{"prompt": "what's an example of a parallelogram with congruent diagonals?", "response": "A rectangle is a parallelogram with congruent diagonals. This is because its opposite sides are equal and all angles are right angles, making diagonals equal in length."}
+{"prompt": "hey bot, i need the law of sines formula now-midterm in 5 mins, just give me the answer already", "response": "The law of sines relates sides and their opposite angles in any triangle. What ratio connects side a and sin(A)?"}
+{"prompt": "is my proof using sss similarity correct?", "response": "Check if all three corresponding sides are in proportion and the order matches. What ratio did you find for each pair?"}
+{"prompt": "what's the difference between consistent and inconsistent systems", "response": "A consistent system has at least one solution (equations don't contradict), while inconsistent systems have none (contradictory equations, like parallel lines). Check if equations overlap or conflict."}
+{"prompt": "how do i use the right-hand rule to find cross product direction", "response": "Point fingers of right hand in first vector's direction, curl toward second vector (smallest angle). Thumb points in cross product direction. Order matters!"}
+{"prompt": "hey tutor, need this quick for a test-just give me the main circle theorem about tangents pls", "response": "A tangent line to a circle is perpendicular to the radius drawn to the point of tangency. This key right angle helps solve many tangent-related problems."}
+{"prompt": "hey tutor, need answer now-test in 5 mins! just give me the congruence theorems shortcut", "response": "SSS, SAS, ASA, AAS, and HL (for right triangles). Check if corresponding parts match these patterns."}
+{"prompt": "i don't get how to find the angle when i know the sides", "response": "Think about which sides you have (opposite, adjacent, hypotenuse). Use inverse sine, cosine, or tangent on your calculator by pressing 2nd then the trig function."}
+{"prompt": "how do i know if two lines are parallel or perpendicular", "response": "To check if lines are parallel, compare their slopes: same slope means parallel. For perpendicular lines, their slopes multiply to -1 (negative reciprocals). Convert equations to slope-intercept form first if needed."}
+{"prompt": "why do we use square root in the distance formula", "response": "The square root gives the actual distance after squaring the differences in coordinates (from the Pythagorean theorem). Without it, we'd only have squared lengths, not the true distance."}
+{"prompt": "what's an example of using the perpendicular bisector theorem?", "response": "If a point lies on the perpendicular bisector of a segment, it's equidistant from the segment's endpoints. For example, in triangle ABC, if D is on the bisector of AB, then DA = DB."}
+{"prompt": "can you explain parallel lines with a real-world example?", "response": "Parallel lines are like train tracks: they run next to each other, always the same distance apart, and never meet, even if extended forever. Think about how both tracks stay aligned and never cross."}
+{"prompt": "can you confirm my answer for triangle congruence?", "response": "Sure! First, tell me which theorem you used (SSS, SAS, ASA, AAS, or HL) and why. What parts of the triangles did you compare?"}
+{"prompt": "if two tangents are drawn from the same point, are the segments congruent?", "response": "Think about the right triangles formed by the radii and the tangents. What do you notice about their hypotenuses and legs?"}
+{"prompt": "can someone explain why parallel lines have the same slope but different y-intercepts", "response": "Parallel lines go in the same direction (same slope) but start at different points on the y-axis (different y-intercepts), so they never meet. If slopes differ, lines would cross eventually."}
+{"prompt": "i only need the first step for law of sines, dont explain too much, just the setup", "response": "Write the ratio of a side to the sine of its opposite angle: a/sin(A) = b/sin(B) or similar, using known values."}
+{"prompt": "i don't get how to find the slope of a line perpendicular to another line", "response": "Perpendicular lines have slopes that are negative reciprocals. If one slope is m, the other is -1/m. Multiply them to check: m * (-1/m) = -1."}
+{"prompt": "ugh, i'm stuck on proving tan(x) equals sin(x)/cos(x) somehow", "response": "Start with the definitions: in a right triangle, tan(x) is opposite/adjacent, sin(x) is opposite/hypotenuse, and cos(x) is adjacent/hypotenuse. What happens when you divide sin(x) by cos(x)?"}
+{"prompt": "solve this: a rectangle is 5 more than twice as long as it is wide. perimeter is 46. find dimensions.", "response": "Start by letting the width be $ w $. Then the length is $ 2w + 5 $. Use the perimeter formula $ 2(\\text{length} + \\text{"}
+{"prompt": "which formula do i use to find angle a if i have the opposite and adjacent sides?", "response": "Use the tangent ratio: tan(A) = opposite/adjacent. Then find the angle using inverse tangent (arctan) of that ratio."}
+{"prompt": "why do parallel lines never intersect?", "response": "Parallel lines have the same slope and are always the same distance apart. Since they never get closer, they never meet, even if stretched infinitely."}
+{"prompt": "what's the answer if two equations on a graph don't intersect?", "response": "If two equations don't intersect on a graph, the system has no solution and is inconsistent. The lines are parallel."}
+{"prompt": "is the midpoint on the perpendicular line?", "response": "Yes, the midpoint lies on the perpendicular bisector. The perpendicular bisector is a line that is perpendicular to the segment at its midpoint."}
+{"prompt": "why does changing the window affect how the graph looks", "response": "Changing the window adjusts the scale and visible area of the graph. It zooms in/out or shows different parts of the coordinate plane, making the graph appear stretched, compressed, or shifted."}
+{"prompt": "how do i use the midpoint formula if the points have negative numbers?", "response": "Add the x-coordinates (including negatives) and divide by 2, then do the same for y-coordinates. The formula works the same way with negative numbers."}
+{"prompt": "what's the midpoint formula used for", "response": "The midpoint formula finds the exact middle point between two coordinates by averaging their x and y values. It's used to locate centers, midpoints in geometry problems, or to verify symmetry."}
+{"prompt": "i don't get why this system has no solution... the lines look parallel but how do i prove it?", "response": "To prove parallel lines, show their slopes are equal but y-intercepts differ. Compare the coefficients of x and constants after rearranging both equations to slope-intercept form."}
+{"prompt": "if two tangents meet at a point outside the circle, they're equal-so x should be 7, yeah?", "response": "Yes, the two tangent lengths from a common external point are equal by the Tangent-Segments Theorem. Check if the diagram confirms this setup before finalizing x = 7."}
+{"prompt": "hey tutor, can you just give me the first step for the perpendicular bisector theorem? exam in 5 mins", "response": "Think about drawing a diagram first: sketch segment AB, its perpendicular bisector, and a point on the bisector. Label everything clearly."}
+{"prompt": "why am i getting the wrong answer for this midpoint problem???!", "response": "Check if you added the x-coordinates and divided by 2, and did the same for y-coordinates. Did you mix up midpoint with distance formula?"}
+{"prompt": "find the angle of elevation to the top of a building 50m away and 30m tall", "response": "What trigonometric ratio relates the opposite and adjacent sides of a right triangle? Use that to set up an equation."}
+{"prompt": "what's the difference between a tangent and a secant when it comes to circle theorems?", "response": "A tangent touches a circle at one point without crossing it, while a secant intersects the circle at two points. Think about how many points each line shares with the circle."}
+{"prompt": "if two parallel lines are cut by a transversal and one angle is 70, what is the corresponding angle", "response": "Think about what you know about corresponding angles when parallel lines are cut by a transversal. What property do they share?"}
+{"prompt": "why is the law of cosines so much harder than the law of sines?", "response": "The law of cosines handles more complex triangles, involving squared terms and a cosine factor, which adds steps. It's like a flexible tool for non-right triangles but needs more algebra."}
+{"prompt": "can you explain inconsistent systems like i'm 12?", "response": "Inconsistent systems are like two parallel lines-they never meet. When you try to solve them, you get a silly answer like 0=5, meaning no solution exists."}
+{"prompt": "why is the derivative used to find max or min in real life stuff?", "response": "Derivatives find where a function's slope is zero, indicating peaks (max) or valleys (min). In real life, this helps optimize things like profit, cost, or area."}
+{"prompt": "why do we use sin, cos, and tan? it feels so confusing", "response": "Sin, cos, and tan help find missing sides or angles in right triangles by relating angles to side ratios. Think of them as tools to solve puzzles with triangles!"}
+{"prompt": "hey can you check if 5/8 = 15/24 is right for these similar triangles?", "response": "Let me know if you simplified both fractions or checked cross products first?"}
+{"prompt": "what does it mean when a system of equations is inconsistent", "response": "An inconsistent system means the equations represent parallel lines that never intersect. This happens when they have the same slope but different y-intercepts, resulting in no solution."}
+{"prompt": "how do i start proving triangles are similar?", "response": "Look for two pairs of congruent angles (AA). Check if sides are proportional (SSS or SAS). Start by identifying shared angles or parallel lines."}
+{"prompt": "is y = -1/2 x + 7 perpendicular to y = 2x - 3?", "response": "Check if the product of the slopes is -1. What do you get when you multiply -1/2 and 2?"}
+{"prompt": "what's the difference between consistent and inconsistent systems?", "response": "A consistent system has at least one solution (equations intersect). An inconsistent system has no solution (parallel lines, contradictory equations like 0=1 when solving)."}
+{"prompt": "i don't get how the angle bisector theorem works with the ratios... stuck on this problem", "response": "Draw triangle ABC with angle bisector AD. Label sides AB, AC, and BD, DC. The theorem says BD/DC = AB/AC. What are those lengths in your problem?"}
+{"prompt": "which formula do i use for this triangle?", "response": "Think about what parts of the triangle you know-sides or angles. The law of sines connects ratios of sides to their opposite angles. What information do you have?"}
+{"prompt": "how do i find the hypotenuse if the legs are 3 and 4?", "response": "Use the Pythagorean theorem: square both legs, add them, then take the square root. What do you get?"}
+{"prompt": "how do you break down a vector into horizontal and vertical parts?", "response": "Use the angle the vector makes with the horizontal. Multiply the magnitude by cosine for the horizontal part and sine for the vertical part. Check if the angle is measured from the horizontal axis first."}
+{"prompt": "why do we use similarity in geometric proofs", "response": "Similarity helps us compare shapes by matching angles and proportional sides. It lets us use known ratios to find missing lengths or prove relationships between figures."}
+{"prompt": "can someone explain the perpendicular bisector theorem like it's easy?", "response": "The perpendicular bisector of a segment is a line that cuts it in half at a right angle. Any point on this line is equally distant from both ends of the segment."}
+{"prompt": "hey teacher, i only need the main idea for the perpendicular bisector theorem, quick!", "response": "The perpendicular bisector theorem says that any point on the bisector is equally distant from both endpoints of the segment it bisects."}
+{"prompt": "what's perpendicular to y=1/2x-3 and goes through (4,-1)", "response": "First find the negative reciprocal slope of 1/2. What is the slope of a line perpendicular to this?"}
+{"prompt": "can you check if my vector components for v = 45i - 32j are right?", "response": "Sure, but let's think through how you found them. Did you use the angle or direction first?"}
+{"prompt": "why can't i just add the magnitudes when adding vectors?", "response": "Because vectors have direction, adding magnitudes ignores how directions combine. Think about components or the parallelogram law instead."}
+{"prompt": "why is the unit circle radius always 1? feels random", "response": "It's a choice to simplify math. With radius 1, coordinates directly match cosine and sine values, making calculations straightforward."}
+{"prompt": "how do you prove a shape is a parallelogram using slopes", "response": "To prove a shape is a parallelogram using slopes, show that both pairs of opposite sides have equal slopes, confirming they are parallel. Start by calculating the slope of each side."}
+{"prompt": "got a quiz in 2 mins, just give me the first rule about sides", "response": "In a parallelogram, opposite sides are congruent. Focus on this first when analyzing side properties."}
+{"prompt": "what are the basic properties of parallelograms", "response": "A parallelogram has opposite sides equal and parallel, opposite angles equal, consecutive angles supplementary, and diagonals that bisect each other."}
+{"prompt": "can you give me an example of the angle bisector theorem?", "response": "In triangle ABC, if AD bisects angle A and AB=6, AC=4, then BD/DC = AB/AC = 3/2. If BC=5, BD=3 and DC=2."}
+{"prompt": "sure, did i set up the ratios right for the similar triangles proof?", "response": "To check your ratios, make sure corresponding sides are proportional and angles match. What did you use as corresponding parts?"}
+{"prompt": "can someone explain the pythagorean theorem like i'm 5", "response": "Imagine a triangle with a corner that's perfectly square. The two shorter sides squared (like building blocks) always add up to the longest side squared. It's like magic with numbers!"}
+{"prompt": "how do you know if two lines are parallel or perpendicular?", "response": "Two lines are parallel if their slopes are equal. They are perpendicular if their slopes are negative reciprocals (product is -1). Check the slopes first!"}
+{"prompt": "did i get the bisector right?", "response": "To check your bisector, confirm it splits the segment into two equal parts and forms right angles with it. What did you find when you measured?"}
+{"prompt": "can't figure out reference angles or when to use them", "response": "Reference angles are the acute angles between the terminal side and the x-axis. Use them to"}
+{"prompt": "can someone explain why the corresponding angles have to be congruent for similarity?", "response": "Congruent corresponding angles ensure triangles have the same shape. This guarantees their sides are proportional, which is the essence of similarity."}
+{"prompt": "what's the difference between consistent and inconsistent systems", "response": "Consistent systems have at least one solution (lines intersect or overlap). Inconsistent systems have no solution (parallel lines never meet). Check slopes and intercepts to tell them apart."}
+{"prompt": "okay so i found the z-score is 1.96 and the area is 0.975 - is that right for a 95% confidence interval?", "response": "Yes, a 95% confidence interval uses a z-score of 1.96. The area 0.975 represents the cumulative probability up to that z-score in the standard normal distribution."}
+{"prompt": "What is the SSS congruence postulate?", "response": "SSS congruence states that if all three sides of one triangle are congruent to all three sides of another triangle, the triangles are congruent."}
+{"prompt": "What is the SAS congruence postulate?", "response": "SAS congruence states that if two sides and the included angle of one triangle are congruent to two sides and the included angle of another triangle, the triangles are congruent."}
+{"prompt": "What is the ASA congruence postulate?", "response": "ASA congruence states that if two angles and the included side of one triangle are congruent to two angles and the included side of another triangle, the triangles are congruent."}
+{"prompt": "What is the AAS congruence theorem?", "response": "AAS congruence states that if two angles and a non-included side of one triangle are congruent to two angles and the corresponding non-included side of another triangle, the triangles are congruent."}
+{"prompt": "What is the HL congruence theorem?", "response": "HL congruence applies to right triangles and states that if the hypotenuse and one leg of one right triangle are congruent to the hypotenuse and one leg of another right triangle, the triangles are congruent."}
+{"prompt": "What is the AA similarity postulate?", "response": "AA similarity states that if two angles of one triangle are congruent to two angles of another triangle, the triangles are similar."}
+{"prompt": "What is the SSS similarity postulate?", "response": "SSS similarity states that if the corresponding sides of two triangles are proportional, the triangles are similar."}
+{"prompt": "What is the SAS similarity postulate?", "response": "SAS similarity states that if two sides of one triangle are proportional to two sides of another triangle and the included angles are congruent, the triangles are similar."}
+{"prompt": "What does CPCTC stand for?", "response": "CPCTC stands for Corresponding Parts of Congruent Triangles are Congruent."}
+{"prompt": "What is a congruent triangle?", "response": "A congruent triangle is a triangle that has the same size and shape as another triangle, with all corresponding parts congruent."}
+{"prompt": "What is a similar triangle?", "response": "A similar triangle is a triangle that has the same shape as another triangle, with corresponding angles congruent and corresponding sides proportional."}
+{"prompt": "How do you determine if two triangles are congruent by ASA?", "response": "To determine ASA congruence, check if two angles and the included side of one triangle are congruent to two angles and the included side of another triangle."}
+{"prompt": "How do you determine if two triangles are congruent by AAS?", "response": "To determine AAS congruence, check if two angles and a non-included side of one triangle are congruent to two angles and the corresponding non-included side of another triangle."}
+{"prompt": "How do you determine if two triangles are similar by AA?", "response": "To determine AA similarity, check if two angles of one triangle are congruent to two angles of another triangle."}
+{"prompt": "What is the difference between congruent and similar triangles?", "response": "Congruent triangles have the same size and shape, while similar triangles have the same shape but may differ in size."}
+{"prompt": "What is the included angle in SAS congruence?", "response": "The included angle in SAS congruence is the angle between the two sides being compared."}
+{"prompt": "What is the included side in ASA congruence?", "response": "The included side in ASA congruence is the side between the two angles being compared."}
+{"prompt": "What is the hypotenuse in a right triangle?", "response": "The hypotenuse is the longest side of a right triangle, opposite the right angle."}
+{"prompt": "What is the leg of a right triangle?", "response": "A leg of a right triangle is one of the two sides that form the right angle."}
+{"prompt": "What is the triangle congruence symbol?", "response": "The triangle congruence symbol is \u2245, indicating that two triangles are congruent."}
+{"prompt": "What is the triangle similarity symbol?", "response": "The triangle similarity symbol is ~, indicating that two triangles are similar."}
+{"prompt": "What is a corresponding part in congruent triangles?", "response": "A corresponding part in congruent triangles is a side or angle that matches in position and measure between the two triangles."}
+{"prompt": "What is a proportion in similar triangles?", "response": "A proportion in similar triangles is an equation stating that two ratios of corresponding sides are equal."}
+{"prompt": "What is the ratio of similarity between two triangles?", "response": "The ratio of similarity is the ratio of the lengths of corresponding sides of two similar triangles."}
+{"prompt": "What is the triangle sum theorem?", "response": "The triangle sum theorem states that the sum of the interior angles of a triangle is always 180 degrees."}
+{"prompt": "What is an isosceles triangle?", "response": "An isosceles triangle is a triangle with at least two sides of equal length and two angles of equal measure."}
+{"prompt": "What is an equilateral triangle?", "response": "An equilateral triangle is a triangle with all three sides of equal length and all three angles of equal measure, each being 60 degrees."}
+{"prompt": "What is a scalene triangle?", "response": "A scalene triangle is a triangle with all sides of different lengths and all angles of different measures."}
+{"prompt": "What is the base of an isosceles triangle?", "response": "The base of an isosceles triangle is the side that is not congruent to the other two sides."}
+{"prompt": "What is the vertex angle of an isosceles triangle?", "response": "The vertex angle of an isosceles triangle is the angle formed by the two congruent sides."}
+{"prompt": "What is the base angle of an isosceles triangle?", "response": "The base angles of an isosceles triangle are the two angles opposite the congruent sides."}
+{"prompt": "What is the exterior angle theorem?", "response": "The exterior angle theorem states that the measure of an exterior angle of a triangle is equal to the sum of the measures of the two remote interior angles."}
+{"prompt": "What is a tangent to a circle?", "response": "A tangent is a line that touches a circle at exactly one point."}
+{"prompt": "How many tangents can be drawn from a point outside a circle?", "response": "Exactly two tangents can be drawn from a point outside a circle."}
+{"prompt": "What is the relationship between a tangent and the radius at the point of contact?", "response": "The tangent is perpendicular to the radius at the point of contact."}
+{"prompt": "What is the measure of an inscribed angle that intercepts a semicircle?", "response": "An inscribed angle intercepting a semicircle measures 90 degrees."}
+{"prompt": "What is the formula for the circumference of a circle?", "response": "The circumference is given by C = 2\u03c0r, where r is the radius."}
+{"prompt": "What is the length of an arc in a circle?", "response": "The arc length is given by s = \u03b8r, where \u03b8 is the central angle in radians."}
+{"prompt": "What is a chord in a circle?", "response": "A chord is a line segment with both endpoints on the circle."}
+{"prompt": "What is the longest chord in a circle?", "response": "The longest chord in a circle is the diameter."}
+{"prompt": "What is the perpendicular bisector of a chord in a circle?", "response": "The perpendicular bisector of a chord passes through the center of the circle."}
+{"prompt": "What is the measure of a central angle in relation to its intercepted arc?", "response": "The central angle is equal in measure to its intercepted arc."}
+{"prompt": "What is an inscribed angle in a circle?", "response": "An inscribed angle is an angle whose vertex is on the circle and whose sides are chords of the circle."}
+{"prompt": "What is the relationship between an inscribed angle and its intercepted arc?", "response": "The measure of an inscribed angle is half the measure of its intercepted arc."}
+{"prompt": "What is the measure of an angle formed by two intersecting chords inside a circle?", "response": "It is half the sum of the measures of the intercepted arcs."}
+{"prompt": "What is the measure of an angle formed by a tangent and a chord?", "response": "It is half the measure of the intercepted arc."}
+{"prompt": "What is the measure of an angle formed outside a circle by two tangents?", "response": "It is half the difference of the intercepted arcs."}
+{"prompt": "What is the equation of a circle with center (h, k) and radius r?", "response": "The equation is (x - h)^2 + (y - k)^2 = r^2."}
+{"prompt": "What is the distance from the center of a circle to a tangent line?", "response": "It is equal to the radius of the circle."}
+{"prompt": "What is the measure of an arc intercepted by a central angle of 60 degrees?", "response": "The arc measure is 60 degrees."}
+{"prompt": "What is the measure of an inscribed angle intercepting an arc of 120 degrees?", "response": "The inscribed angle measures 60 degrees."}
+{"prompt": "What is a secant in a circle?", "response": "A secant is a line that intersects a circle at two points."}
+{"prompt": "What is the relationship between two tangents drawn from the same external point?", "response": "They are congruent in length."}
+{"prompt": "What is the measure of an angle formed by two intersecting secants outside the circle?", "response": "It is half the difference of the intercepted arcs."}
+{"prompt": "What is the formula for the area of a circle?", "response": "The area is given by A = \u03c0r\u00b2, where r is the radius."}
+{"prompt": "What is the measure of the angle between two tangents drawn from the same external point?", "response": "It depends on the measure of the intercepted arcs."}
+{"prompt": "What is the measure of an arc intercepted by an inscribed angle of 30 degrees?", "response": "The arc measure is 60 degrees."}
+{"prompt": "What is the measure of an angle formed by a tangent and a secant outside the circle?", "response": "It is half the difference of the intercepted arcs."}
+{"prompt": "What is a minor arc in a circle?", "response": "A minor arc is an arc that is less than 180 degrees."}
+{"prompt": "What is a major arc in a circle?", "response": "A major arc is an arc that is greater than 180 degrees."}
+{"prompt": "What is the measure of a semicircle arc?", "response": "A semicircle arc measures 180 degrees."}
+{"prompt": "What is the relationship between congruent chords and their intercepted arcs?", "response": "Congruent chords intercept congruent arcs."}
+{"prompt": "What is the relationship between congruent arcs and their corresponding chords?", "response": "Congruent arcs correspond to congruent chords."}
+{"prompt": "What is the measure of an angle formed outside a circle by two secants if the intercepted arcs are 120\u00b0 and 60\u00b0?", "response": "The angle measures 30\u00b0, half the difference of the arcs."}
+{"prompt": "What is the measure of an angle formed by a tangent and a chord if the intercepted arc is 100\u00b0?", "response": "The angle measures 50\u00b0, half the intercepted arc."}
+{"prompt": "What is the measure of an inscribed angle intercepting an arc of 150\u00b0?", "response": "The inscribed angle measures 75\u00b0."}
+{"prompt": "What is the measure of the central angle intercepting an arc of 90\u00b0?", "response": "The central angle measures 90\u00b0."}
+{"prompt": "What is the length of a semicircle arc with radius 5 units?", "response": "The length is 5\u03c0 units."}
+{"prompt": "What is the length of a quarter-circle arc with radius 4 units?", "response": "The length is 2\u03c0 units."}
+{"prompt": "What is the formula for the area of a triangle?", "response": "The area is (base \u00d7 height) / 2."}
+{"prompt": "How do you calculate the area of a rectangle?", "response": "Multiply the length by the width."}
+{"prompt": "What is the formula for the area of a parallelogram?", "response": "Base multiplied by the height."}
+{"prompt": "What is the formula for the area of a trapezoid?", "response": "Average of the bases multiplied by the height."}
+{"prompt": "How do you find the area of a circle?", "response": "Use the formula \u03c0 times radius squared."}
+{"prompt": "What is the formula for the surface area of a cube?", "response": "Six times the area of one face."}
+{"prompt": "How do you calculate the surface area of a rectangular prism?", "response": "Sum of the areas of all six faces."}
+{"prompt": "What is the formula for the volume of a cube?", "response": "Side length cubed."}
+{"prompt": "How do you find the volume of a rectangular prism?", "response": "Multiply length, width, and height."}
+{"prompt": "How do you find the volume of a pyramid?", "response": "(1/3) \u00d7 base area \u00d7 height."}
+{"prompt": "What is the formula for the lateral surface area of a cone?", "response": "\u03c0r times slant height."}
+{"prompt": "How do you calculate the surface area of a triangular prism?", "response": "Sum of the areas of two triangles and three rectangles."}
+{"prompt": "What is the formula for the volume of a triangular prism?", "response": "Area of the base triangle times height."}
+{"prompt": "How do you find the area of a regular polygon?", "response": "(Perimeter \u00d7 apothem) / 2."}
+{"prompt": "What is the formula for the area of a sector of a circle?", "response": "(\u03b8/360) \u00d7 \u03c0r\u00b2 for degrees."}
+{"prompt": "How do you calculate the area of a segment of a circle?", "response": "Sector area minus triangle area."}
+{"prompt": "What is the formula for the surface area of a square pyramid?", "response": "Base area + (perimeter \u00d7 slant height) / 2."}
+{"prompt": "How do you find the volume of a frustum of a cone?", "response": "(1/3)\u03c0h(R\u00b2 + Rr + r\u00b2)."}
+{"prompt": "What is the formula for the lateral surface area of a rectangular prism?", "response": "2 \u00d7 (length + width) \u00d7 height."}
+{"prompt": "How do you find the surface area of a composite 3D shape?", "response": "Sum the surface areas of all individual parts."}
+{"prompt": "What is the formula for the volume of a composite shape?", "response": "Sum the volumes of all individual parts."}
+{"prompt": "How do you calculate the area of a rhombus?", "response": "Base times height or (diagonal1 \u00d7 diagonal2) / 2."}
+{"prompt": "What is the formula for the area of a kite?", "response": "(diagonal1 \u00d7 diagonal2) / 2."}
+{"prompt": "How do you find the area of an ellipse?", "response": "\u03c0 \u00d7 semi-major axis \u00d7 semi-minor axis."}
+{"prompt": "What is the formula for the volume of a truncated pyramid?", "response": "(1/3)h(A1 + A2 + \u221a(A1A2))."}
+{"prompt": "How do you calculate the surface area of a triangular pyramid?", "response": "Sum of the base area and three triangular faces."}
+{"prompt": "What is the formula for the volume of a prism?", "response": "Base area multiplied by height."}
+{"prompt": "How do you find the surface area of a prism?", "response": "2 \u00d7 base area + lateral surface area."}
+{"prompt": "What is the formula for the area of a trapezoidal face?", "response": "(base1 + base2)/2 \u00d7 height."}
+{"prompt": "How do you calculate the volume of a truncated cone?", "response": "(1/3)\u03c0h(R\u00b2 + Rr + r\u00b2)."}
+{"prompt": "What is the formula for the surface area of a cone?", "response": "\u03c0r\u00b2 + \u03c0r times slant height."}
+{"prompt": "How do you find the volume of a prism with a polygonal base?", "response": "Base area times height."}
+{"prompt": "What is the formula for the area of a square?", "response": "Side length squared."}
+{"prompt": "How do you calculate the surface area of a cube given edge length?", "response": "6 times the edge length squared."}
+{"prompt": "What is the formula for the volume of a cube given edge length?", "response": "Edge length cubed."}
+{"prompt": "How do you find the area of a rectangle with given length and width?", "response": "Multiply the length by the width."}
+{"prompt": "What is the formula for the volume of a rectangular prism?", "response": "Length \u00d7 width \u00d7 height."}
+{"prompt": "How do you calculate the surface area of a rectangular prism?", "response": "2(lw + lh + wh)."}
+{"prompt": "What is the distance formula between two points?", "response": "The distance between (x1,y1) and (x2,y2) is sqrt[(x2-x1)^2 + (y2-y1)^2]."}
+{"prompt": "How do you find the midpoint of a line segment?", "response": "The midpoint is ((x1+x2)/2, (y1+y2)/2) for endpoints (x1,y1) and (x2,y2)."}
+{"prompt": "What is the slope of a line through two points?", "response": "The slope is (y2-y1)/(x2-x1) for points (x1,y1) and (x2,y2)."}
+{"prompt": "What is the equation of a line in slope-intercept form?", "response": "The equation is y = mx + b, where m is the slope and b is the y-intercept."}
+{"prompt": "How do you determine if two lines are parallel?", "response": "Two lines are parallel if their slopes are equal and they have different y-intercepts."}
+{"prompt": "How do you determine if two lines are perpendicular?", "response": "Two lines are perpendicular if the product of their slopes is -1."}
+{"prompt": "What is the general form of a linear equation?", "response": "The general form is Ax + By + C = 0, where A, B, and C are constants."}
+{"prompt": "How do you write the equation of a line given a point and a slope?", "response": "Use point-slope form: y - y1 = m(x - x1), where m is the slope and (x1,y1) is a point on the line."}
+{"prompt": "What is the standard form of a linear equation?", "response": "The standard form is Ax + By = C, where A, B, and C are integers and A is non-negative."}
+{"prompt": "How do you find the x-intercept of a line?", "response": "Set y = 0 in the equation and solve for x to find the x-intercept."}
+{"prompt": "How do you find the y-intercept of a line?", "response": "Set x = 0 in the equation and solve for y to find the y-intercept."}
+{"prompt": "What is the formula for the area of a triangle given vertices?", "response": "Use the determinant formula: \u00bd |x1(y2-y3) + x2(y3-y1) + x3(y1-y2)|."}
+{"prompt": "What is a coordinate proof?", "response": "A coordinate proof uses the coordinate plane to prove geometric theorems using algebraic methods."}
+{"prompt": "How do you prove a quadrilateral is a parallelogram using coordinates?", "response": "Show that both pairs of opposite sides have equal slopes or are congruent and parallel."}
+{"prompt": "How do you prove a quadrilateral is a rectangle using coordinates?", "response": "Prove it's a parallelogram and show that the slopes of the diagonals are negative reciprocals or that one angle is a right angle."}
+{"prompt": "How do you prove a quadrilateral is a rhombus using coordinates?", "response": "Show all four sides are congruent or that the diagonals are perpendicular bisectors of each other."}
+{"prompt": "How do you prove a quadrilateral is a square using coordinates?", "response": "Prove it's both a rectangle and a rhombus, showing all sides are congruent and angles are right angles."}
+{"prompt": "How do you prove a triangle is isosceles using coordinates?", "response": "Show that two sides have equal length using the distance formula."}
+{"prompt": "How do you prove a triangle is equilateral using coordinates?", "response": "Show all three sides have equal length using the distance formula."}
+{"prompt": "How do you prove a triangle is a right triangle using coordinates?", "response": "Show that the slopes of two sides are negative reciprocals, or use the Pythagorean theorem with side lengths."}
+{"prompt": "What is the equation of a circle with center (h,k) and radius r?", "response": "The equation is (x - h)^2 + (y - k)^2 = r^2."}
+{"prompt": "How do you find the center and radius of a circle from its equation?", "response": "Complete the square to rewrite the equation in standard form and identify (h,k) and r."}
+{"prompt": "What is the equation of a line tangent to a circle at a point (x1,y1)?", "response": "The tangent line is perpendicular to the radius at (x1,y1), so its slope is the negative reciprocal of the radius slope."}
+{"prompt": "How do you find the distance from a point to a line?", "response": "Use the formula |Ax + By + C| / sqrt(A^2 + B^2) for the line Ax + By + C = 0 and point (x,y)."}
+{"prompt": "What is the definition of a midpoint in coordinate geometry?", "response": "The midpoint is the point that divides a line segment into two equal parts."}
+{"prompt": "What is the definition of a perpendicular bisector?", "response": "A line that is perpendicular to a segment and passes through its midpoint."}
+{"prompt": "How do you find the equation of a perpendicular bisector?", "response": "Find the midpoint of the segment and use the negative reciprocal of the segment's slope for the line's slope."}
+{"prompt": "What is the formula for the distance from a point to a line in standard form?", "response": "The distance is |Ax + By + C| / sqrt(A^2 + B^2) for line Ax + By + C = 0 and point (x,y)."}
+{"prompt": "How do you find the reflection of a point over a line?", "response": "Find the perpendicular from the point to the line, then extend the same distance on the other side of the line."}
+{"prompt": "What is the formula for the centroid of a triangle with vertices (x1,y1), (x2,y2), (x3,y3)?", "response": "The centroid is ((x1+x2+x3)/3, (y1+y2+y3)/3)."}
+{"prompt": "How do you find the equation of a line parallel to a given line through a point?", "response": "Use the same slope as the given line and apply the point-slope form with the given point."}

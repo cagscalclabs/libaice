@@ -1,6 +1,7 @@
-# Build output (library, packs, demo, smoke test, benchmark, Flash App)
+# Build output (library, packs, demo, smoke test, benchmark, Flash App, release)
 /bin/
 /obj/
+/release/
 /training/out/
 /app/bin/
 /app/obj/

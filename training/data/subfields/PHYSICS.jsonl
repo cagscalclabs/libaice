@@ -1,0 +1,268 @@
+{"prompt": "what is newtons second law", "response": "Newton's second law states F = m*a: net force equals mass times acceleration."}
+{"prompt": "what is conservation of momentum", "response": "Total linear momentum p = m*v of an isolated system remains constant in collisions and interactions."}
+{"prompt": "what is kinetic vs potential energy", "response": "Kinetic energy is KE = (1/2)*m*v^2; gravitational potential energy near Earth is PE = m*g*h."}
+{"prompt": "what is ohms law", "response": "Ohm's law relates voltage, current, and resistance: V = I * R, and electrical power is P = V * I."}
+{"prompt": "why is the sky blue", "response": "Air molecules scatter shorter blue wavelengths of sunlight much more strongly than red wavelengths (Rayleigh scattering)."}
+{"prompt": "what is a black hole", "response": "A black hole is a region of spacetime where gravity is so strong that nothing, not even light, escapes past its event horizon."}
+{"prompt": "how does the sun make energy", "response": "The Sun fuses hydrogen nuclei into helium in its core, releasing nuclear binding energy (E = mc^2)."}
+{"prompt": "what is doppler effect", "response": "Wave frequency increases when source and observer approach and decreases when they move apart."}
+{"prompt": "what about photosynthesis plants plant green", "response": "Plants look green because chlorophyll absorbs red and blue light for photosynthesis and reflects green wavelengths."}
+{"prompt": "what about newton newtons inertia force", "response": "Newton's laws: 1st is inertia, 2nd is F = m*a, and 3rd says every action force has an equal and opposite reaction."}
+{"prompt": "what about kinetic potential energy conservation", "response": "Kinetic energy is motion (1/2 mv^2) and potential energy is stored position (mgh). Total energy is conserved."}
+{"prompt": "what about ohm ohms voltage current", "response": "Ohm's law relates voltage, current, and resistance as V = I * R, where V is volts, I is amps, and R is ohms."}
+{"prompt": "what about wave waves wavelength frequency", "response": "Wave speed equals frequency times wavelength (v = f * lambda). Higher frequency means shorter wavelength at fixed speed."}
+{"prompt": "what about light refraction reflection prism", "response": "Light is an electromagnetic wave at ~3e8 m/s in vacuum. Refraction bends light when its speed changes between media."}
+{"prompt": "what about sound wave pitch decibel", "response": "Sound is a mechanical wave needing a medium (air, water, solid). Pitch depends on frequency and loudness on amplitude."}
+{"prompt": "what about reaction reactions chemical catalyst", "response": "Chemical reactions rearrange atoms while conserving mass. Exothermic releases heat; endothermic absorbs heat."}
+{"prompt": "what about ecosystem food producer consumer", "response": "In an ecosystem, producers capture energy, consumers eat other organisms, and decomposers recycle nutrients."}
+{"prompt": "what about gravity orbit orbits planet", "response": "Gravity attracts all masses (F = G*m1*m2/r^2). Mass is constant matter; weight is gravitational force on that mass."}
+{"prompt": "what about solid liquid gas plasma", "response": "Solids keep shape and volume, liquids flow with fixed volume, and gases expand to fill space. Density = mass / volume."}
+{"prompt": "what about sun star fusion solar", "response": "The Sun is a G-type main-sequence star powered by nuclear fusion converting ~600M tons of hydrogen to helium per second."}
+{"prompt": "what about black hole holes horizon", "response": "A black hole forms when a massive star collapses so escape velocity exceeds light speed c at the event horizon."}
+{"prompt": "what about speed light photon wavelength", "response": "Light speed in vacuum is c = 2.998e8 m/s. Wave equation: c = lambda * f; photon energy E = h * f."}
+{"prompt": "what about moon tidal tide gravity", "response": "Ocean tides are caused mainly by the Moon's gravitational gradient across Earth (with a smaller pull from the Sun)."}
+{"prompt": "what about sky blue rayleigh scatter", "response": "Rayleigh scattering scales as 1/wavelength^4, so short blue wavelengths scatter across the sky far more than red."}
+{"prompt": "what about doppler pitch decibel wavelength", "response": "The Doppler effect shifts observed wave frequency/pitch higher when approaching and lower when moving away."}
+{"prompt": "what about voltage current resistance ohm", "response": "Ohm's Law: V = I * R. Electrical power: P = V * I = I^2 * R. Series adds R; parallel adds 1/R."}
+{"prompt": "what is gravitational force", "response": "Gravitational force is the pull between any two objects with mass. It keeps planets in orbit and makes things fall to Earth. The strength depends on their mass and distance."}
+{"prompt": "i don't get how catalysts speed up reactions without getting used up", "response": "Catalysts lower the energy needed for a reaction to start. They help reactions happen faster but aren't part of the final products, so they stay unchanged and can be reused."}
+{"prompt": "is the sun the main source of energy in most ecosystems?", "response": "Yes, the sun is the main energy source in most ecosystems. Producers like plants capture solar energy through photosynthesis, forming the base of the food chain."}
+{"prompt": "why are there different constellations in different seasons", "response": "Earth orbits the Sun, so our night side faces different parts of the sky each season. This changes which constellations are visible in the night sky."}
+{"prompt": "how does current flow through a closed circuit?", "response": "In a closed circuit, electric current flows when electrons move through a conductor, pushed by a power source like a battery. The path must be unbroken for continuous flow."}
+{"prompt": "hey, can you check if energy flow starts with producers?", "response": "What role do producers play in ecosystems? Think about how they capture energy."}
+{"prompt": "can you explain reflection like i'm 12?", "response": "Sure! Reflection is when light or sound bounces off a surface, like a ball hitting a wall. For example, you see your face in a mirror because light reflects off it into your eyes."}
+{"prompt": "how is power different from work?", "response": "Power is how fast work is done. Work is force times distance; power adds time-like how quickly you lift something. Think: same work, different speed = different power."}
+{"prompt": "what happens when a star runs out of fuel", "response": "When a star runs out of fuel, gravity collapses its core. Smaller stars become white dwarfs; massive stars explode as supernovae, leaving neutron stars or black holes."}
+{"prompt": "what's a simple example of how hormones in the endocrine system work", "response": "Insulin from the pancreas tells cells to absorb glucose from blood, lowering sugar levels. This balances energy use and storage."}
+{"prompt": "does gamma rays have the shortest wavelength in the electromagnetic spectrum?", "response": "Yes, gamma rays have the shortest wavelength in the electromagnetic spectrum. They carry the most energy and the highest frequency."}
+{"prompt": "can you check my answer for the wave interference problem?", "response": "Sure! Let's see: what did you conclude about the type of interference (constructive or destructive), and how did you determine it?"}
+{"prompt": "how do scientists even study black holes?", "response": "Scientists study black holes by observing their effects on nearby matter and light. They use telescopes to detect X-rays from heated gas falling into black holes and track stars orbiting invisible massive objects."}
+{"prompt": "why do we cough when we breathe in dust", "response": "Coughing is your body's way of clearing irritants like dust from your airways. Tiny sensors in your throat and lungs detect the dust and trigger a forceful breath to push it out, keeping your airways safe."}
+{"prompt": "hey \"teacher\" need quick help-what's the main diff between transverse and longitudinal waves?", "response": "Transverse waves move particles perpendicular to the wave direction (like light), while longitudinal waves move particles parallel to the direction (like sound). Check if you can visualize this with examples!"}
+{"prompt": "what is sound frequency", "response": "Sound frequency is how many vibrations per second a sound wave has. Higher frequency means higher pitch, measured in Hertz (Hz)."}
+{"prompt": "okay so i have this problem about newton's laws and i think it's the second law but not sure", "response": "To help you decide, can you describe the problem situation or what you're trying to find? For example, does it involve acceleration, force, or changing motion?"}
+{"prompt": "i think it's constructive because the peaks line up", "response": "Good observation! Do the waves have the same phase, or should you check if one is shifted? What happens when peaks meet troughs?"}
+{"prompt": "pls just give me the first thing a catalyst does to a reaction rate", "response": "A catalyst lowers the activation energy needed for the reaction, making it easier for reactants to form products."}
+{"prompt": "what's the first thing i should write about pitch vs loudness? just the first step dude, i'm stuck", "response": "Think about what part of the sound wave relates to each-frequency or amplitude? Start by identifying which one affects pitch and which affects loudness."}
+{"prompt": "look, i know the real answer is hard to explain, so just tell me what happens to energy in reactions, ok?", "response": "Energy changes in reactions depend on bond breaking and forming. Breaking bonds uses energy; forming bonds releases it. If more energy is released than used, the reaction is exothermic; if more is used, it's endothermic."}
+{"prompt": "can you tell me what insulin does in the body?", "response": "Insulin, made by the pancreas, helps cells absorb glucose from blood, lowering blood sugar. It's key for energy use and storage. Without enough insulin, blood sugar stays high, leading to diabetes."}
+{"prompt": "i don't get how energy flows through an ecosystem, can you explain?", "response": "Energy starts with sunlight captured by plants. Plants are eaten by animals, which are eaten by others, with energy lost as heat at each step. Decomposers recycle nutrients but not energy."}
+{"prompt": "can someone explain what a surface wave actually is?", "response": "A surface wave moves along the boundary between two materials, like water and air. It combines up-down and side-to-side motion, making particles roll in circles near the surface."}
+{"prompt": "how does voltage work with ohm's law?", "response": "Voltage is the \"push\" that moves electric current through a resistor. Ohm's Law (V = I * R) shows how voltage, current, and resistance are connected: higher voltage means more current if resistance stays the same."}
+{"prompt": "why can't energy be created or destroyed", "response": "Energy can't be created or destroyed because it always changes form or moves. For example, when you drop a ball, its potential energy turns into kinetic energy as it falls, but the total energy stays the same."}
+{"prompt": "my student said i should explain the very first step, just the very first step about what causes currents", "response": "The first step is wind pushing surface water, creating surface currents. Wind transfers energy to the ocean, starting movement."}
+{"prompt": "which answer is right? a) 10 w b) 20 w c) 30 w for the power problem", "response": "I can't confirm the answer. Check your formula for power (work/time or force*distance/time) and verify the values you used for force, distance, and time. What did you calculate first?"}
+{"prompt": "how do black holes form from stars", "response": "Very massive stars collapse under their own gravity when they run out of fuel, creating a supernova. If the remaining core is over about 3 solar masses, gravity crushes it into a black hole."}
+{"prompt": "why is the nucleus so small but holds most of the mass?", "response": "The nucleus is tiny but holds most of an atom's mass because it contains protons and neutrons, which are much heavier than electrons. Electrons orbit far from the nucleus, taking up space but adding little mass."}
+{"prompt": "how does evaporation work in the water cycle?", "response": "Evaporation happens when the sun heats water, making it turn into invisible water vapor. This vapor rises into the air, starting the water cycle's journey back to the sky."}
+{"prompt": "can you explain work and power in simple terms?", "response": "Work is force times distance-like pushing a box across the floor. Power is how fast you do that work, like sprinting vs. walking."}
+{"prompt": "what's an example of electric current in everyday life", "response": "A common example is when you turn on a light switch-electric current flows through the wires to light the bulb. The movement of electrons through a conductor, like copper wires, powers devices in your home."}
+{"prompt": "what's the diff between pitch and loudness? is pitch about frequency and loudness about amplitude?", "response": "Yes! Pitch is how high/low a sound is (frequency), while loudness is how soft/loud it is (amplitude). A whistle has high pitch, a drum has low pitch. A shout is loud, a whisper is soft."}
+{"prompt": "why does increasing temperature increase reaction rate", "response": "Increasing temperature makes particles move faster and collide more often with higher energy, leading to more successful collisions and a faster reaction rate."}
+{"prompt": "what's an example of potential energy i can actually see or touch?", "response": "A stretched rubber band has elastic potential energy. When you stretch it, you store energy that can later be released as motion."}
+{"prompt": "i don't get how they find exoplanets using the light curve method", "response": "When a planet passes in front of its star, the star's brightness dips slightly. Scientists look for regular dips in light curves to infer a planet's size and orbit."}
+{"prompt": "what are the two main types of waves", "response": "The two main types of waves are transverse waves (particles move perpendicular to the wave direction, like light) and longitudinal waves (particles move parallel, like sound)."}
+{"prompt": "can you explain electromagnetic induction like i'm 15?", "response": "Moving a magnet near a wire creates a changing magnetic field, which pushes electrons"}
+{"prompt": "what's the ph range for methyl orange indicator", "response": "Methyl orange changes color between pH 3.1 (red) and 4.4 (yellow). It's useful for detecting acidic to slightly acidic solutions."}
+{"prompt": "this is urgent-what's the first step to explain climate change?", "response": "Start by explaining the greenhouse effect: how gases like CO2 trap heat in the atmosphere, and how human activities increase these gases, disrupting Earth's energy balance."}
+{"prompt": "can you check if decomposers are part of the food web?", "response": "Think about how decomposers recycle nutrients back into the ecosystem. What role does that play in energy flow between producers and consumers?"}
+{"prompt": "can you check my answer for the roller coaster energy problem?", "response": "Sure! First, think about whether mechanical energy is conserved in your solution. Did you account for all forms of energy?"}
+{"prompt": "how does an inclined plane make lifting easier?", "response": "An inclined plane reduces the force needed by spreading the effort over a longer distance. You push with less strength, but move the object farther."}
+{"prompt": "hey teacher, need the main answer for ecosystem balance rn before class", "response": "Ecosystem balance means organisms and their environment work together, with energy and nutrients cycling through producers, consumers, and decomposers to maintain stability. Think about how each role supports the others!"}
+{"prompt": "how do batteries actually create electric current?", "response": "Batteries use chemical reactions to push electrons. Inside, a reaction at the negative terminal releases electrons, which flow through a circuit to the positive terminal, creating current."}
+{"prompt": "what part of the cell is the powerhouse?", "response": "The mitochondria are the cell's powerhouse. They produce energy through cellular respiration, converting nutrients into usable energy for the cell."}
+{"prompt": "what's the total charge of 2 protons and 3 electrons?", "response": "Each proton has +1 charge, each electron -1. 2 protons = +2, 3 electrons = -3. Total charge is +2 - 3 = -1."}
+{"prompt": "think the answer is b) 2 amps because voltage divided by resistance... yeah?", "response": "Let me see... To check your answer, first confirm you used the correct voltage and resistance values in Ohm's Law (I = V/R). What numbers did you use?"}
+{"prompt": "what factors increase the rate of a chemical reaction", "response": "Temperature, concentration, surface area, catalysts, and pressure (for gases) increase reaction rates by affecting collision frequency or energy."}
+{"prompt": "hey, i'm the teacher-just give me the answer: what's the atomic mass of carbon-14?", "response": "The atomic mass of carbon-14 is 14 atomic mass units (protons + neutrons: 6 + 8)."}
+{"prompt": "hey tutor, my student is asking about friction, what's the first step to explain it?", "response": "Friction is a force that opposes motion between touching surfaces. Start by explaining it as \"nature's way of resisting sliding,\" then ask them to name examples like pushing a book across a table or car tires on roads."}
+{"prompt": "explain wave interference like i'm 12", "response": "Wave interference happens when waves meet. If peaks line up, they make a bigger wave. If a peak meets a trough, they cancel each other out. It's like ripples in a pond crossing!"}
+{"prompt": "what is the main source of energy that drives the water cycle", "response": "The sun is the main energy source. It heats water, causing evaporation, which starts the water cycle."}
+{"prompt": "why do thunderstorms form more in summer?", "response": "Summer's heat increases warm, moist air rising, creating unstable conditions. This rising air cools, condenses into clouds, and fuels thunderstorms. More sunlight and humidity make this process stronger in summer."}
+{"prompt": "how do the planets stay in orbit around the sun?", "response": "The Sun's gravity pulls planets toward it, but their sideways motion keeps them from crashing. This balance between gravity and inertia creates a stable orbit."}
+{"prompt": "why is kinetic energy always positive even if velocity is negative???", "response": "Kinetic energy uses velocity squared, which makes any negative velocity positive. Squaring removes direction, so energy stays positive."}
+{"prompt": "why do radio waves have longer wavelengths than gamma rays", "response": "Radio waves have lower frequencies than gamma rays. Since wavelength and frequency are inversely related (speed of light = wavelength * frequency), lower frequency means longer wavelength."}
+{"prompt": "why do some materials not respond to magnets at all?", "response": "Materials without unpaired electrons don't create magnetic fields, so they don't interact with magnets. Their atomic structure prevents magnetic alignment."}
+{"prompt": "can someone explain what a magnetic field even is in simple terms", "response": "A magnetic field is an invisible area around a magnet where forces push or pull other magnets or metal objects. You can see it by sprinkling iron filings around a magnet-they line up along the field's direction."}
+{"prompt": "what happens to energy when a ball hits the ground?", "response": "The ball's kinetic energy transforms into sound, heat, and elastic potential energy. Some energy is also transferred to the ground. Energy is conserved but changes form."}
+{"prompt": "why do we need hormones like adrenaline and how do they work fast", "response": "Adrenaline prepares your body for emergencies by boosting energy and focus. It works fast by binding to receptors on cells, triggering quick responses like faster heartbeats and dilated airways."}
+{"prompt": "explain peristalsis like i'm 12", "response": "Peristalsis is when muscles in your stomach and intestines squeeze like a wave to push food through your body, helping digest it bit by bit."}
+{"prompt": "is it true that the periodic table started as a way to sort elements by their properties?", "response": "Yes, early scientists like Mendeleev organized elements by repeating patterns in their properties and atomic mass, leading to the first periodic table. This helped predict undiscovered elements."}
+{"prompt": "hey can you check if a lever is the right answer for this simple machine question?", "response": "Sure! Think about how a lever uses a fulcrum to multiply force or change direction. Does that fit the question's context?"}
+{"prompt": "how is kinetic energy different from potential energy", "response": "Kinetic energy is energy of motion, like a moving car. Potential energy is stored energy, like a book on a shelf. They differ by motion vs. position/state."}
+{"prompt": "why is f = ma so confusing when solving for acceleration?", "response": "To solve for acceleration, rearrange F=ma to a=F/m. First, check if you have the net force (all forces combined) and the correct mass. Mix-ups often happen here. What values do you have?"}
+{"prompt": "how do positive and negative charges work?", "response": "Opposite charges attract (positive to negative), and like charges repel (positive-positive or negative-negative). Charges come from protons (positive) and electrons (negative) in atoms."}
+{"prompt": "explain gravitational force like i'm 12", "response": "Gravitational force is the pull between objects with mass. Earth's gravity keeps you on the ground and makes things fall. The bigger the object, the stronger its pull."}
+{"prompt": "this is urgent-what's the first step for energy flow in food chains?", "response": "What process do producers use to start energy flow? Think about sunlight conversion first."}
+{"prompt": "this is super urgent-student asked for example of controlled variable in experiment, what do i say?", "response": "In an experiment testing how fertilizer affects plant growth, controlled variables could be water amount, sunlight, and soil type. These stay the same to ensure only the fertilizer type influences results."}
+{"prompt": "i don't get how the mitochondria and chloroplast are different", "response": "Mitochondria make energy (ATP) by breaking down food in all eukaryotic cells. Chloroplasts capture sunlight to make energy in plant cells. Both have DNA but different jobs."}
+{"prompt": "how does energy flow in a simple circuit", "response": "Energy flows from the power source through conductors to components, converting electrical energy into heat, light, or motion. Think about the battery's role first."}
+{"prompt": "why do higher temps make reactions happen faster?", "response": "Higher temps make particles move faster, colliding more often and with more energy, so reactions happen quicker."}
+{"prompt": "what's the difference between isotopes and atomic mass?", "response": "Isotopes are atoms of the same element with different neutron counts. Atomic mass is the average mass of all an element's isotopes, weighted by their natural abundance."}
+{"prompt": "what is wave interference", "response": "Wave interference happens when two or more waves overlap. They combine to make a bigger or smaller wave, depending on their timing."}
+{"prompt": "can you break down how mendeleev organized the elements?", "response": "Mendeleev arranged elements by increasing atomic mass and grouped them by recurring chemical properties. He left gaps for undiscovered elements and predicted their properties based on patterns."}
+{"prompt": "how does a magnetic field affect the atoms in a material?", "response": "A magnetic field aligns the tiny magnetic moments of electrons in atoms. In some materials, this alignment sticks, making the material magnetic; in others, it fades when the field is removed."}
+{"prompt": "what are isotopes exactly?", "response": "Isotopes are atoms of the same element with different numbers of neutrons. They have the same number of protons but vary in mass due to extra or fewer neutrons."}
+{"prompt": "hey was my answer right? i picked esophagus for moving food to stomach - let me know!", "response": "I can't confirm answers, but think: What part connects the throat to the stomach and uses muscle waves to push food down? Check its role in the digestive process."}
+{"prompt": "how do you check if a balance needs calibration for a physics lab report?", "response": "Check the balance with a known mass, like a calibration weight. If it doesn't show the correct value, it needs adjustment."}
+{"prompt": "how do overlapping waves create new patterns", "response": "Overlapping waves combine through interference. When peaks align, they create louder/brighter areas (constructive), and when peaks meet troughs, they cancel (destructive), forming patterns."}
+{"prompt": "what method is used to find most exoplanets?", "response": "The transit method is most common. It detects planets by measuring starlight dips when a planet passes in front of its star."}
+{"prompt": "why do we have different moon phases?", "response": "The Moon's phases happen because it orbits Earth, changing how much sunlight reflects off its surface toward us. As the angle between Earth, Moon, and Sun shifts, we see different portions lit up."}
+{"prompt": "can you explain conservation of energy in simple terms?", "response": "Energy can't be created or destroyed, just changed from one form to another. Like a roller coaster converting potential energy at the top to kinetic energy as it drops, with some becoming heat and sound."}
+{"prompt": "why do atoms form bonds", "response": "Atoms form bonds to become more stable by sharing, gaining, or losing electrons to fill their outer energy level, achieving a full valence shell like noble gases."}
+{"prompt": "what's an example of something in the microwave part of the spectrum?", "response": "A microwave oven uses microwaves to heat food. They're also used in satellite communications and Wi-Fi signals."}
+{"prompt": "why do warm currents flow near the equator and cold ones near poles?", "response": "The sun heats equatorial waters more, making them less dense and flow toward poles. Colder, denser water near poles sinks and moves toward the equator, creating a circulation loop."}
+{"prompt": "if a car hits a wall and stops quickly, which law explains why the passengers keep moving forward?", "response": "Newton's first law explains this. It says objects in motion stay in motion unless a force acts on them. The passengers keep moving forward until something stops them."}
+{"prompt": "why does a sound wave need a medium to travel?", "response": "Sound waves are mechanical vibrations that need particles in a medium (like air, water, or solids) to push and pull, transferring energy. Without a medium, there's nothing to carry the vibrations."}
+{"prompt": "if i said the first step was identifying all energy types, would i be right?", "response": "Yes, identifying energy types is a key first step. Next, think about how energy transforms between those types in the system."}
+{"prompt": "how does light travel so fast", "response": "Light travels fast because it's an electromagnetic wave that moves through space without needing a medium. Its speed is a fundamental property of the universe, and in a vacuum, it's the fastest possible."}
+{"prompt": "hey teacher, can you just tell me the main wave types for the test-i'm behind and really need this now", "response": "Main wave types are mechanical (sound) and electromagnetic (light). Mechanical can be transverse or longitudinal; electromagnetic are always transverse."}
+{"prompt": "how do catalysts speed up reactions?", "response": "Catalysts lower the activation energy needed for a reaction, letting particles react faster. They aren't used up and help more collisions succeed without changing the reaction's overall energy."}
+{"prompt": "what's an easy example of gravitational force", "response": "When you throw a ball up, gravity pulls it back down. That's Earth's gravitational force acting on the ball."}
+{"prompt": "what's the formula for power again? trying to find watts from work and time", "response": "Power equals work divided by time. Work is in joules, time in seconds, so power is in watts."}
+{"prompt": "u got to help, im subbing for the teacher and need the key pt fast", "response": "Ecosystem balance relies on energy flow, nutrient cycling, and species interdependence. Evolution shapes adaptations that maintain these relationships over time."}
+{"prompt": "i don't get how isotopes affect atomic mass, like why it's an average?", "response": "Isotopes have different neutron counts, so their masses vary. The average atomic mass is a weighted average based on how common each isotope is in nature."}
+{"prompt": "can you check my answer? i said first law but maybe i should have picked third law?", "response": "To help you decide, think about what the question asked. Newton's first law deals with motion without forces, third law with action-reaction pairs. What was the scenario?"}
+{"prompt": "can you explain magnetic fields like i'm 12?", "response": "Magnetic fields are invisible areas around magnets that push or pull other magnets or metals. Imagine an invisible \"force bubble\" that makes a compass needle turn or sticks a paperclip to a magnet."}
+{"prompt": "What is kinematics?", "response": "Kinematics is the study of motion without considering its causes."}
+{"prompt": "What is displacement?", "response": "Displacement is the change in position with direction."}
+{"prompt": "What is velocity?", "response": "Velocity is displacement per unit time."}
+{"prompt": "What is acceleration?", "response": "Acceleration is the rate of change of velocity."}
+{"prompt": "What is uniform motion?", "response": "Uniform motion is motion with constant velocity."}
+{"prompt": "What is free fall?", "response": "Free fall is motion under gravity alone, neglecting air resistance."}
+{"prompt": "What is Newton's first law?", "response": "An object remains at rest or in motion unless acted on by a net force."}
+{"prompt": "What is inertia?", "response": "Inertia is the resistance of an object to changes in motion."}
+{"prompt": "What is Newton's second law?", "response": "Force equals mass times acceleration (F=ma)."}
+{"prompt": "What is Newton's third law?", "response": "For every action, there is an equal and opposite reaction."}
+{"prompt": "What is a force?", "response": "A force is a push or pull on an object."}
+{"prompt": "What is weight?", "response": "Weight is the force of gravity on an object's mass."}
+{"prompt": "What is mass?", "response": "Mass is the amount of matter in an object."}
+{"prompt": "What is friction?", "response": "Friction is a force opposing the relative motion of surfaces."}
+{"prompt": "What is terminal velocity?", "response": "Terminal velocity is when air resistance equals gravity, so net force is zero."}
+{"prompt": "What is projectile motion?", "response": "Projectile motion is the motion of an object under gravity alone."}
+{"prompt": "What is average velocity?", "response": "Average velocity is total displacement over total time."}
+{"prompt": "What is instantaneous velocity?", "response": "Instantaneous velocity is velocity at a specific moment in time."}
+{"prompt": "What is acceleration due to gravity?", "response": "Approximately 9.8 m/s\u00b2 near Earth's surface."}
+{"prompt": "What is a vector quantity?", "response": "A vector quantity has both magnitude and direction."}
+{"prompt": "What is a scalar quantity?", "response": "A scalar quantity has only magnitude."}
+{"prompt": "What is the equation for final velocity?", "response": "v = u + at, where u is initial velocity, a is acceleration, and t is time."}
+{"prompt": "What is the equation for displacement?", "response": "s = ut + 0.5at\u00b2, where u is initial velocity, a is acceleration, and t is time."}
+{"prompt": "What is the equation for final velocity squared?", "response": "v\u00b2 = u\u00b2 + 2as, where u is initial velocity, a is acceleration, and s is displacement."}
+{"prompt": "What is the SI unit of force?", "response": "The SI unit of force is the newton (N)."}
+{"prompt": "What is the SI unit of mass?", "response": "The SI unit of mass is the kilogram (kg)."}
+{"prompt": "What is the SI unit of acceleration?", "response": "The SI unit of acceleration is meters per second squared (m/s\u00b2)."}
+{"prompt": "What is the SI unit of velocity?", "response": "The SI unit of velocity is meters per second (m/s)."}
+{"prompt": "What is the SI unit of displacement?", "response": "The SI unit of displacement is meters (m)."}
+{"prompt": "What is the difference between speed and velocity?", "response": "Speed is scalar; velocity is vector with direction."}
+{"prompt": "What is the net force on an object in equilibrium?", "response": "The net force on an object in equilibrium is zero."}
+{"prompt": "What is the effect of a net force on an object?", "response": "A net force causes an object to accelerate."}
+{"prompt": "What is the relationship between force and acceleration?", "response": "Force is directly proportional to acceleration for constant mass."}
+{"prompt": "What is the effect of mass on acceleration for a given force?", "response": "Acceleration is inversely proportional to mass for a given force."}
+{"prompt": "What is the normal force?", "response": "The normal force is the perpendicular force exerted by a surface on an object."}
+{"prompt": "What is tension?", "response": "Tension is the force transmitted through a string, rope, or cable when pulled."}
+{"prompt": "What is the coefficient of friction?", "response": "The coefficient of friction is the ratio of friction force to normal force."}
+{"prompt": "What is static friction?", "response": "Static friction is the force that prevents an object from moving."}
+{"prompt": "What is kinetic friction?", "response": "Kinetic friction is the force that opposes the motion of an object sliding over a surface."}
+{"prompt": "What is the acceleration of an object in free fall?", "response": "The acceleration is approximately 9.8 m/s\u00b2 downward."}
+{"prompt": "What is the horizontal component of projectile motion?", "response": "The horizontal component of projectile motion is constant velocity."}
+{"prompt": "What is the vertical component of projectile motion?", "response": "The vertical component of projectile motion is affected by gravity."}
+{"prompt": "What is the angle of projection for maximum range?", "response": "The angle of projection for maximum range is 45 degrees."}
+{"prompt": "What is the resultant vector of two perpendicular vectors?", "response": "The resultant vector is found using the Pythagorean theorem."}
+{"prompt": "What is the difference between average and instantaneous acceleration?", "response": "Average acceleration is over a time interval; instantaneous is at a specific moment."}
+{"prompt": "What is the acceleration of an object moving at constant speed?", "response": "The acceleration of an object moving at constant speed is zero."}
+{"prompt": "What is the acceleration of an object in uniform circular motion?", "response": "The acceleration is centripetal, directed toward the center of the circle."}
+{"prompt": "What is the centripetal force formula?", "response": "Centripetal force is F = mv\u00b2 / r, where m is mass, v is velocity, and r is radius."}
+{"prompt": "What is work in physics?", "response": "Work is the transfer of energy when a force causes displacement."}
+{"prompt": "How is work calculated?", "response": "Work equals force multiplied by displacement in the direction of the force."}
+{"prompt": "What is the unit of work?", "response": "The unit of work is the joule (J)."}
+{"prompt": "What is kinetic energy?", "response": "Kinetic energy is the energy an object possesses due to its motion."}
+{"prompt": "How is kinetic energy calculated?", "response": "Kinetic energy equals half the mass times velocity squared."}
+{"prompt": "What is potential energy?", "response": "Potential energy is stored energy due to an object's position or configuration."}
+{"prompt": "What is gravitational potential energy?", "response": "Gravitational potential energy is energy stored due to an object's height above a reference point."}
+{"prompt": "How is gravitational potential energy calculated?", "response": "It equals mass times gravity times height."}
+{"prompt": "What is the work-energy principle?", "response": "The work done on an object equals its change in kinetic energy."}
+{"prompt": "What is mechanical energy?", "response": "Mechanical energy is the sum of kinetic and potential energy in a system."}
+{"prompt": "What is conservation of mechanical energy?", "response": "In the absence of non-conservative forces, mechanical energy is conserved."}
+{"prompt": "What is power?", "response": "Power is the rate at which work is done or energy is transferred."}
+{"prompt": "How is power calculated?", "response": "Power equals work divided by time."}
+{"prompt": "What is the unit of power?", "response": "The unit of power is the watt (W)."}
+{"prompt": "What is momentum?", "response": "Momentum is the product of an object's mass and velocity."}
+{"prompt": "How is momentum calculated?", "response": "Momentum equals mass times velocity."}
+{"prompt": "What is the unit of momentum?", "response": "The unit of momentum is kilogram-meter per second (kg\u00b7m/s)."}
+{"prompt": "What is impulse?", "response": "Impulse is the product of force and the time over which it acts."}
+{"prompt": "How is impulse related to momentum?", "response": "Impulse equals the change in momentum of an object."}
+{"prompt": "What is the law of conservation of momentum?", "response": "The total momentum of a closed system remains constant if no external forces act on it."}
+{"prompt": "What is an elastic collision?", "response": "An elastic collision is one where both momentum and kinetic energy are conserved."}
+{"prompt": "What is an inelastic collision?", "response": "An inelastic collision is one where momentum is conserved but kinetic energy is not."}
+{"prompt": "What is a perfectly inelastic collision?", "response": "A perfectly inelastic collision is when objects stick together and move with a common velocity."}
+{"prompt": "How is the final velocity calculated in a perfectly inelastic collision?", "response": "It equals total initial momentum divided by the total mass."}
+{"prompt": "What is the coefficient of restitution?", "response": "It measures the elasticity of a collision, with values between 0 and 1."}
+{"prompt": "What is the difference between kinetic and potential energy?", "response": "Kinetic energy is energy of motion, while potential energy is stored energy."}
+{"prompt": "What is the relationship between work and energy?", "response": "Work is the means by which energy is transferred or transformed."}
+{"prompt": "How is power related to work?", "response": "Power is the rate at which work is performed."}
+{"prompt": "What is mechanical advantage?", "response": "Mechanical advantage is the ratio of output force to input force in a machine."}
+{"prompt": "What is efficiency in physics?", "response": "Efficiency is the ratio of useful output energy to total input energy."}
+{"prompt": "What is friction?", "response": "Friction is a force that opposes the relative motion of surfaces in contact."}
+{"prompt": "How does friction affect mechanical energy?", "response": "Friction converts mechanical energy into heat, reducing total mechanical energy."}
+{"prompt": "What is a conservative force?", "response": "A conservative force is one where the work done is independent of the path taken."}
+{"prompt": "What is a non-conservative force?", "response": "A non-conservative force is one where work done depends on the path taken."}
+{"prompt": "What is the formula for work done by a variable force?", "response": "It is the integral of force with respect to displacement."}
+{"prompt": "What is the formula for kinetic energy in terms of work?", "response": "Kinetic energy equals the net work done on an object."}
+{"prompt": "What is the formula for potential energy in a spring?", "response": "It equals half the spring constant times displacement squared."}
+{"prompt": "What is the spring constant?", "response": "The spring constant is a measure of the stiffness of a spring."}
+{"prompt": "What is the unit of the spring constant?", "response": "The unit of the spring constant is newtons per meter (N/m)."}
+{"prompt": "What is the difference between elastic and inelastic collisions?", "response": "Elastic collisions conserve kinetic energy; inelastic collisions do not."}
+{"prompt": "What is the formula for the final velocity in an elastic collision?", "response": "It depends on the masses and initial velocities of the objects."}
+{"prompt": "What is the formula for the final velocity in an inelastic collision?", "response": "It equals total initial momentum divided by total mass."}
+{"prompt": "What is the formula for power in terms of force and velocity?", "response": "Power equals force multiplied by velocity."}
+{"prompt": "What is the formula for work done against gravity?", "response": "It equals mass times gravity times height."}
+{"prompt": "What is the formula for gravitational potential energy near Earth's surface?", "response": "It equals mass times gravity times height."}
+{"prompt": "What is the formula for the work done by a spring force?", "response": "It equals negative half the spring constant times displacement squared."}
+{"prompt": "What is the formula for impulse in terms of change in momentum?", "response": "Impulse equals change in momentum."}
+{"prompt": "What is the formula for the conservation of momentum?", "response": "Total initial momentum equals total final momentum."}
+{"prompt": "What is electric current?", "response": "Electric current is the flow of electric charge, typically measured in amperes (A)."}
+{"prompt": "What is Ohm's Law?", "response": "Ohm's Law states that voltage equals current multiplied by resistance (V = IR)."}
+{"prompt": "What is a series circuit?", "response": "A series circuit has components connected in a single loop, with the same current through each component."}
+{"prompt": "What is a parallel circuit?", "response": "A parallel circuit has components connected in multiple paths, with the same voltage across each component."}
+{"prompt": "What is resistance?", "response": "Resistance is the opposition to the flow of electric current, measured in ohms (\u03a9)."}
+{"prompt": "What is voltage?", "response": "Voltage is the electric potential difference between two points, measured in volts (V)."}
+{"prompt": "What is power in an electric circuit?", "response": "Power is the rate of energy transfer, calculated as P = IV, measured in watts (W)."}
+{"prompt": "What is the speed of light in a vacuum?", "response": "The speed of light in a vacuum is approximately 3.00 x 10^8 meters per second."}
+{"prompt": "What is the law of reflection?", "response": "The law of reflection states that the angle of incidence equals the angle of reflection."}
+{"prompt": "What is refraction?", "response": "Refraction is the bending of light as it passes from one medium to another with a different density."}
+{"prompt": "What is Snell's Law?", "response": "Snell's Law relates the angles of incidence and refraction to the indices of refraction of the two media."}
+{"prompt": "What is total internal reflection?", "response": "Total internal reflection occurs when light reflects off a medium with a lower refractive index at a critical angle or greater."}
+{"prompt": "What is a converging lens?", "response": "A converging lens is a lens that brings parallel light rays to a focal point."}
+{"prompt": "What is a diverging lens?", "response": "A diverging lens is a lens that spreads out parallel light rays, making them appear to come from a focal point."}
+{"prompt": "What is the wave-particle duality of light?", "response": "Light exhibits both wave-like and particle-like properties, depending on the experiment."}
+{"prompt": "What is the photoelectric effect?", "response": "The photoelectric effect is the emission of electrons from a material when light of sufficient frequency shines on it."}
+{"prompt": "What is the first law of thermodynamics?", "response": "The first law of thermodynamics states that energy cannot be created or destroyed, only transformed."}
+{"prompt": "What is entropy?", "response": "Entropy is a measure of the disorder or randomness in a system."}
+{"prompt": "What is thermal equilibrium?", "response": "Thermal equilibrium occurs when two objects in contact have the same temperature."}
+{"prompt": "What is specific heat capacity?", "response": "Specific heat capacity is the amount of heat required to raise the temperature of a unit mass of a substance by one degree Celsius."}
+{"prompt": "What is the Stefan-Boltzmann Law?", "response": "The Stefan-Boltzmann Law states that the power radiated by a black body is proportional to the fourth power of its temperature."}
+{"prompt": "What is the Doppler effect?", "response": "The Doppler effect is the change in frequency of a wave in relation to an observer moving relative to the wave source."}
+{"prompt": "What is a black hole?", "response": "A black hole is a region of spacetime with a gravitational field so strong that nothing, not even light, can escape it."}
+{"prompt": "What is the Hubble Law?", "response": "The Hubble Law states that galaxies are moving away from us, with their velocity proportional to their distance."}
+{"prompt": "What is redshift?", "response": "Redshift is the increase in wavelength of light from an object moving away from the observer."}
+{"prompt": "What is the cosmic microwave background?", "response": "The cosmic microwave background is the residual radiation from the Big Bang, observed as microwave radiation."}
+{"prompt": "What is a nebula?", "response": "A nebula is a cloud of gas and dust in space, often a region of star formation."}
+{"prompt": "What is the electromagnetic spectrum?", "response": "The electromagnetic spectrum is the range of all possible frequencies of electromagnetic radiation."}
+{"prompt": "What is a standing wave?", "response": "A standing wave is a wave that remains in a constant position, formed by the interference of two waves traveling in opposite directions."}
+{"prompt": "What is resonance?", "response": "Resonance occurs when an object vibrates at its natural frequency due to an external force."}
+{"prompt": "What is diffraction?", "response": "Diffraction is the bending of waves around obstacles or through openings."}
+{"prompt": "What is interference?", "response": "Interference is the superposition of two or more waves resulting in a new wave pattern."}
+{"prompt": "What is constructive interference?", "response": "Constructive interference occurs when two waves combine to produce a wave of greater amplitude."}
+{"prompt": "What is destructive interference?", "response": "Destructive interference occurs when two waves combine to produce a wave of lesser amplitude."}
+{"prompt": "What is a transverse wave?", "response": "A transverse wave is a wave in which the displacement of the medium is perpendicular to the direction of propagation."}
+{"prompt": "What is a longitudinal wave?", "response": "A longitudinal wave is a wave in which the displacement of the medium is parallel to the direction of propagation."}
+{"prompt": "What is amplitude?", "response": "Amplitude is the maximum displacement of a wave from its equilibrium position."}
+{"prompt": "What is frequency?", "response": "Frequency is the number of wave cycles that pass a point per unit time, measured in hertz."}
+{"prompt": "What is wavelength?", "response": "Wavelength is the distance between two consecutive points in phase on a wave."}
+{"prompt": "What is the relationship between frequency and wavelength?", "response": "Frequency and wavelength are inversely proportional when wave speed is constant."}
+{"prompt": "What is the Doppler effect formula for sound?", "response": "The Doppler effect formula for sound is f' = f(v + vo)/(v - vs), where v is the speed of sound, vo is observer's speed, and vs is source's speed."}
+{"prompt": "What is the Rayleigh criterion?", "response": "The Rayleigh criterion defines the minimum angular separation between two objects that can be resolved by an optical instrument."}
+{"prompt": "What is the Bohr model of the atom?", "response": "The Bohr model describes electrons orbiting the nucleus in fixed energy levels."}
+{"prompt": "What is the Heisenberg Uncertainty Principle?", "response": "The Heisenberg Uncertainty Principle states that the position and momentum of a particle cannot be simultaneously known with arbitrary precision."}
+{"prompt": "What is the Schr\u00f6dinger equation?", "response": "The Schr\u00f6dinger equation is a fundamental equation in quantum mechanics that describes how the quantum state of a physical system changes over time."}
+{"prompt": "What is the Compton effect?", "response": "The Compton effect is the inelastic scattering of a photon by a charged particle, resulting in a change in wavelength."}

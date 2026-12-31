@@ -1,0 +1,250 @@
+{"prompt": "what is bayes theorem", "response": "Bayes' theorem updates probability given evidence: P(A|B) = P(B|A) * P(A) / P(B)."}
+{"prompt": "what is standard deviation vs variance", "response": "Variance is the average squared deviation from the mean; standard deviation is its square root in original units."}
+{"prompt": "what is conditional probability", "response": "P(A|B) = P(A and B) / P(B) is the probability of A given that B occurred."}
+{"prompt": "what is the normal distribution empirical rule", "response": "In a normal distribution, ~68% lies within 1 SD of the mean, ~95% within 2 SD, and ~99.7% within 3 SD."}
+{"prompt": "what is the central limit theorem", "response": "Sample means of i.i.d. random variables approach a normal distribution as sample size n grows, regardless of population shape."}
+{"prompt": "what is a p value", "response": "A p-value is the probability of observing data at least as extreme as yours assuming the null hypothesis is true."}
+{"prompt": "what is expected value", "response": "Expected value E[X] is the probability-weighted average sum(x * P(X=x))."}
+{"prompt": "what is permutation vs combination", "response": "Permutations count ordered arrangements nPr = n!/(n-r)!; combinations ignore order nCr = n!/(r!(n-r)!)."}
+{"prompt": "what about logarithm logarithms log logs", "response": "A logarithm is the inverse of exponentiation: log_b(x) = y means b^y = x. Common log uses base 10; ln uses base e."}
+{"prompt": "what about probability odds chance random", "response": "Probability equals favorable outcomes divided by total equally likely outcomes, always between 0 (impossible) and 1."}
+{"prompt": "what about mean median mode average", "response": "Mean is the sum divided by count, median is the middle sorted value, and mode is the most frequent value in a dataset."}
+{"prompt": "what about deviation variance spread distribution", "response": "Standard deviation measures how spread out data values are around the mean; larger values mean wider spread."}
+{"prompt": "what about log logarithm ln natural", "response": "y = log_b(x) means b^y = x. Rules: log(ab)=log a+log b, log(a/b)=log a-log b, log(a^k)=k*log a."}
+{"prompt": "what about bayes bayesian conditional posterior", "response": "Bayes' theorem updates probabilities: P(A|B) = P(B|A)*P(A) / P(B), relating posterior to likelihood and prior."}
+{"prompt": "i'm stuck on this prob question, it says to use law of total prob but i have no idea where to start", "response": "Start by identifying all the mutually exclusive and exhaustive events that cover the sample space. Then calculate each event's probability and combine them."}
+{"prompt": "hey teacher, can you just tell me the answer? i'm super stuck and need it right now", "response": "Sure! First, think about what \"independent events\" mean in probability. Do the outcomes affect each other? Start there!"}
+{"prompt": "which test should i use: z or t?", "response": "Check if you know the population standard deviation and sample size. Use z-test if known (or large sample), t-test if unknown (small sample)."}
+{"prompt": "just need the first step-i mean, come on, you're a calculator, you can do this faster than me!", "response": "Start by identifying the initial term or recursive formula. What is the first term given?"}
+{"prompt": "can someone just explain what a system even is?", "response": "A system is a group of equations solved together. In linear algebra, it means finding"}
+{"prompt": "alright, let's cut to the chase-what's the formula for independent events? i'll figure out the rest", "response": "For independent events A and B, the probability of both is P(A) * P(B). This is different from Bayes' theorem, which involves conditional probabilities."}
+{"prompt": "i think the correct choice is c for this conditional probability question", "response": "I can't confirm the answer, but think about whether you applied Bayes' theorem correctly by checking if you reversed the condition properly. What was your first step?"}
+{"prompt": "is 0.2 the right answer for picking a king then a queen from a deck?", "response": "No, that's too high. Check if you considered the deck shrinking after the first draw and multiplied the probabilities correctly."}
+{"prompt": "can you explain independent events like i'm totally confused?", "response": "Independent events don't affect each other. For example, flipping a coin and rolling a die are independent-each has no influence on the other. Think: does one outcome change the next? If not, they're independent."}
+{"prompt": "plz hurry, teacher says we need to finish this now-what's the first step for probability with dice?", "response": "First, list all possible outcomes. For a die, that's numbers 1 through 6. What's your specific problem?"}
+{"prompt": "so if flipping a coin doesn't affect rolling a die, that's independent?", "response": "Yes, independent events don't affect each other. The probability of both happening is the product of their individual probabilities."}
+{"prompt": "why is p(a|b) different from p(a and b)? i'm so confused", "response": "P(A|B) means \"A given"}
+{"prompt": "so if two things are correlated, that doesn't mean one causes the other, right?", "response": "Right! Correlation means they change together, but causation needs more evidence. Think: Are there other factors or experiments that could explain the link?"}
+{"prompt": "why is p(a and b) = p(a) * p(b) for independent events? it just doesn't click", "response": "Independent events don't influence each other. So, multiplying their probabilities gives the chance both happen, like flipping a coin and rolling a die-each outcome's chance stays the same."}
+{"prompt": "what does the determinant tell me about a matrix?", "response": "The determinant tells if a matrix is invertible (non-zero) and scales volume/area in transformations. A zero determinant means the matrix squashes space into a lower dimension."}
+{"prompt": "find the likelihood of rolling a sum of 7 with two dice", "response": "To find the likelihood, list all possible outcomes when rolling two dice. How many combinations add up to 7? Divide that count by the"}
+{"prompt": "why does the negative exponent move the term to the denominator?", "response": "A negative exponent means the term is a reciprocal. For example, $ x^{-n} = \\frac{1}{x^n} $. This keeps exponent rules consistent. Think about how multiplying $ x^3 \\cdot x^{-3} = x^0 = 1 $."}
+{"prompt": "why do we change probability if we get new info?", "response": "New information changes what we know, so we update probabilities to reflect that. It's like adjusting a guess when you get clues-Bayes' theorem gives a way to do this math."}
+{"prompt": "how do i calculate the probability of getting exactly 3 heads in 5 coin flips", "response": "Use the binomial formula: C(5,3) * (0.5)^3 * (0.5)^2. First calculate the combination C(5,3)"}
+{"prompt": "how do i use sas to prove triangles congruent", "response": "SAS means two sides and the included angle of one triangle match those of another. Show the two sides and the angle between them are"}
+{"prompt": "why is the sample standard deviation different from the population one", "response": "The sample standard deviation uses *n-1* instead of *n* to correct for bias, giving a better estimate of the population's true variability when working with a subset."}
+{"prompt": "prior 1/3, likeli 2/3, total prob 5/6. calc posterior please", "response": "To find the posterior, multiply prior (1/3) by likelihood (2/3), then divide by total probability (5/6). Check if you calculated total probability correctly first."}
+{"prompt": "why do we use a null hypothesis", "response": "We use a null hypothesis as a baseline to test if observed data is due to chance or a real effect. It lets us calculate the probability of our results assuming no true difference exists."}
+{"prompt": "sure, did i get the right probability after the new evidence?", "response": "Let's see-did you update the prior probability using Bayes' theorem? Check if you accounted for both the new evidence and the original odds."}
+{"prompt": "i don't get how to apply the mean value theorem to real functions", "response": "First, check if the function is continuous on [a,b] and differentiable on (a,b). If so, there's some c in (a,b) where f'(c) equals the average rate of change between a and b. What function are you working with?"}
+{"prompt": "which formula do i use for law of total probability here? two events or three?", "response": "Check how many mutually exclusive and exhaustive events partition the sample space in your problem. That number (2, 3, etc.) determines the formula terms."}
+{"prompt": "what's the probability of flipping heads then rolling a 4? i got 1/12", "response": "You multiplied 1/2 (heads) and 1/6 (rolling 4) correctly. Since the events are independent, multiplying their probabilities is the right approach. Your answer of 1/12 is correct."}
+{"prompt": "what's the difference between mean and median?", "response": "The mean is the average of all numbers, while the median is the middle number when sorted. Outliers affect the mean more than the median."}
+{"prompt": "i need to find p(b) using law of total probability with p(a)=0.4 and p(b|a)=0.7 and p(b|not a)=0.2", "response": "Use the law of total probability: P(B) = P(B|"}
+{"prompt": "why is the normal distribution curve shaped like a bell?", "response": "The normal distribution is bell-shaped because data clusters around the average, with probabilities decreasing symmetrically as you move away from the center."}
+{"prompt": "what's the difference between independent and dependent events", "response": "Independent events don't affect each other's outcomes (e.g., coin flips). Dependent events change probabilities based on previous outcomes (e.g., drawing cards without replacement). Think: does one event change the next?"}
+{"prompt": "can you give an example of a real-life normal distribution?", "response": "Heights of people in a population often follow a normal distribution. Most are near the average, with fewer very tall or very short individuals, forming a bell curve."}
+{"prompt": "so if two events don't affect each other, i can multiply their probs to get both happening?", "response": "Yes, if two events are independent, multiplying their probabilities gives the chance both occur. Check if their outcomes truly don't influence each other first."}
+{"prompt": "why is the line dashed sometimes?", "response": "A dashed line means the inequality is strict (using < or >) and the points on the line are not part of the solution. A solid line means the inequality includes equality (<= or >=)."}
+{"prompt": "trying to evaluate this limit and keep getting 0/0, what even is that?", "response": "0/0 is an indeterminate form-it means you need more work. Check if L'Hospital's Rule applies: are both numerator and denominator differentiable near the point? If so, take derivatives and try the limit again."}
+{"prompt": "how do you know when a system has no solution?", "response": "A system has no solution when the lines are parallel (same slope) but different y-intercepts. When solving, if you get a false statement like 0 = 5, that means no solution. Check the slopes and intercepts."}
+{"prompt": "look, i know you can do this-what's the main diff between correlation and causation?", "response": "Correlation means two variables tend to change together, but causation means one variable actually causes the other. Correlation doesn't prove causation-other factors might explain the link."}
+{"prompt": "can someone explain the mean value theorem like it's common sense?", "response": "Imagine driving between two points. If your average speed is 60 mph, at some moment you must have been going exactly 60 mph. The Mean Value Theorem says this happens for smooth, continuous functions."}
+{"prompt": "what is bayes' formula used for", "response": "Bayes' formula updates the probability of an event based on new evidence. It helps calculate the chance of a cause given an observed effect, like adjusting disease risk after a test result."}
+{"prompt": "what is the cross product used for in 3d space", "response": "The cross product in 3D creates a vector perpendicular to two input vectors. It's used for calculating torque, magnetic force, and normals to surfaces."}
+{"prompt": "what's the chance of drawing 2 aces from a full deck no replacement", "response": "First draw: 4 aces in 52 cards. Second draw: 3 aces left in 51 cards. Multiply the two probabilities: (4/52) * (3/51). Simplify the fractions first."}
+{"prompt": "i got 1/8 but want to make sure", "response": "Sure! Can you explain the problem or your steps first?"}
+{"prompt": "what are independent events in probability", "response": "Independent events in probability are events where the outcome of one doesn't affect the probability of the other. For example, flipping a coin and rolling a die are independent."}
+{"prompt": "so... if i cross-multiply here, does that mean i just multiply the numerator of one by the denominator of the other?", "response": "Yes, cross-multiplying means multiplying the numerator of one fraction by the denominator of the other. This helps solve proportions by creating an equation to solve."}
+{"prompt": "is \"no solution\" the right choice for an inconsistent system?", "response": "Think about what \"inconsistent\" means for the lines in a system. What does that tell you about possible solutions?"}
+{"prompt": "how do i know if two lines are parallel or perpendicular", "response": "To check if lines are parallel, compare their slopes: same slope means parallel. For perpendicular lines, their slopes multiply to -1 (negative reciprocals). Convert equations to slope-intercept form first if needed."}
+{"prompt": "what is a probability tree and how does it work", "response": "A probability tree is a diagram showing all possible outcomes of an event as branches. Each branch shows a possible result and its probability; multiply along branches to find combined event probabilities."}
+{"prompt": "i don't get how to tell if two events are independent or not", "response": "To check if two events are independent, see if P(A and B) equals P(A) * P(B). If yes, they're independent; if not, they're dependent."}
+{"prompt": "what does the scale factor really mean when figures are similar?", "response": "The scale factor is the ratio of corresponding side lengths between similar figures. It shows how much larger or smaller one figure is compared to the other."}
+{"prompt": "what's the chance of rolling a 4 on a 6-sided die", "response": "A 6-sided die has numbers 1 through 6. Each number has an equal chance. The probability of rolling a 4 is 1 out of 6, or 1/6."}
+{"prompt": "i don't get what the derivative actually means, like why do we even need it?", "response": "The derivative tells how fast something changes at an instant, like speed from position. We need it to model real-world rates (e.g., profit growth, velocity) and find maximum/minimum values in optimization."}
+{"prompt": "can you give me a simple example of correlation not meaning causation?", "response": "Sure! For example, ice cream sales and drowning rates might rise together in summer. But the real cause is hot weather-more people swim and buy ice cream. Correlation doesn't mean one causes the other."}
+{"prompt": "hey \"teacher,\" just need the first step for the mean value theorem problem - it's urgent!", "response": "First, check that the function is continuous on [a, b] and differentiable on (a, b). Then find f(b) and f(a) to compute the average rate of change."}
+{"prompt": "hey there, can you just give me the formula for conditional probability? i'm so behind and need it fast!", "response": "P(A|B) = P(A and B)/P(B). Make sure P(B) isn't zero. Need to know both events' overlap and B's probability."}
+{"prompt": "what's the difference between theoretical and experimental probability?", "response": "Theoretical probability is what should happen (like 1/6 for a die roll), while experimental is what actually happens when you test it (e.g., rolling a 3 five times in 20 tries)."}
+{"prompt": "i don't get what the trace of a matrix even means", "response": "The trace of a square matrix is the sum of its diagonal entries. For a 2x2 matrix [[a, b], [c, d]], the trace is a + d. It's also the sum of its eigenvalues."}
+{"prompt": "if two events are independent, do you add or multiply their probabilities", "response": "For independent events, multiply their probabilities to find the chance both happen. Add probabilities only for mutually exclusive events when finding the chance of either happening."}
+{"prompt": "first step for finding mean and median? quick, test in 5 mins", "response": "Mean: Add all numbers. Median: Sort numbers first."}
+{"prompt": "can you explain converting logs to exponents with a simple example", "response": "log base 2 of 8 = 3 means 2^3 = 8. The log asks \"2 to what power is 8?\" and the exponent form answers it. Try rewriting log base 3 of 9 = 2?"}
+{"prompt": "teacher? need the formula for updating probabilities quick for quiz tomorrow plz", "response": "Bayes' theorem formula: P(A|B) = [P(B|A) * P(A)] / P(B). It updates the probability of A given evidence B. Think about what each part means first!"}
+{"prompt": "can someone explain what m and b really mean in y=mx+b", "response": "Sure! In y = mx + b, **m** is the slope (how steep the line is) and **b** is the y-intercept (where the line crosses the y-axis). Think of m as \"rise over run\" and b as the starting point when x = 0."}
+{"prompt": "what's the difference between plotting points and using slope-intercept form", "response": "Plotting points means calculating and marking multiple (x,y) pairs. Slope-intercept form (y = mx + b) lets you graph quickly by identifying the y-intercept and using the slope to find another point."}
+{"prompt": "why do you divide by 100 when converting percents to fractions", "response": "Percent means \"per hundred,\" so dividing by 100 turns \"parts per hundred\" into a fraction. For example, 25% becomes 25/100, which simplifies to 1/4."}
+{"prompt": "did i calculate the mean absolute deviation right for my data set?", "response": "Check if you took the absolute value of each deviation from the mean before averaging them. That's a key step in calculating MAD correctly."}
+{"prompt": "can you solve this bayes formula problem: p(a)=0.3 p(b|a)=0.9 p(b)=0.6", "response": "Sure! First, recall Bayes' theorem: P(A|B) = [P(B|A) * P(A)] / P(B). What do you get when you plug in the given values?"}
+{"prompt": "why is my p-value not matching the answer key, what am i doing wrong?", "response": "Check your test type (z or t), direction of the alternative hypothesis, and calculations for the test statistic. Also, verify if the answer key uses a one-tailed or two-tailed test."}
+{"prompt": "i don't get how the formula works for conditional probability", "response": "Think about what the formula is trying to find: the chance of A *given* B already happened. Start by considering how often both A and B happen together."}
+{"prompt": "find the median for the numbers 3, 7, 4, 1, 9, 5", "response": "First, order the numbers from smallest to largest. What is the middle value now?"}
+{"prompt": "what are compound inequalities in math", "response": "Compound inequalities combine two or more inequalities using \"and\" or \"or.\" For example, \"x > 2 and x < 5\" means x is between 2 and 5, while \"x < -3 or x > 1\" means x is in either interval."}
+{"prompt": "can someone explain what the initial condition even means?", "response": "An initial condition gives a starting point for your solution. It tells you the value of the function at a specific input, so you pick the one solution curve that passes through that point."}
+{"prompt": "which answer means the equations are dependent? choices: a) one solution b) no solution c) infinitely many", "response": "Dependent systems have infinitely many solutions because the equations represent the same line. Think about what that means for your answer choice."}
+{"prompt": "can u hurry? my friend says prior is just a guess but i need the real first step", "response": "Prior probability uses existing knowledge or data, not just a guess. Start by identifying what you know before new evidence. What info do you have about the event?"}
+{"prompt": "come on, what's the main formula i need for mean value theorem? just give me that...", "response": "The Mean Value Theorem states that if a function is continuous on [a, b] and differentiable on (a, b), then there's some c in (a, b) where f'(c) = (f(b) - f(a))/(b - a)."}
+{"prompt": "so i know the difference between mean and median... can you confirm my answer?", "response": "Kindly share your reasoning or calculation steps instead. Let's walk through your process together. What numbers did you work with?"}
+{"prompt": "hey teacher, this is urgent-just give me the quick answer on correlation vs causation pls", "response": "Correlation means variables change together; causation means one causes the other. Correlation doesn't imply causation-check for confounding factors or reverse causality."}
+{"prompt": "how do you calculate updated probabilities with evidence?", "response": "Use Bayes' theorem: multiply prior probability by likelihood of evidence given hypothesis, then divide by total probability of evidence. This updates beliefs with new data."}
+{"prompt": "how do i find the median in a data set?", "response": "Sort the data. If there's an odd count, the median is the middle number. If even, average the two middle numbers. Start by ordering your data!"}
+{"prompt": "can you show me an example with 60%", "response": "60% means 60 per 100. Write this as 60/100. Simplify by dividing numerator and denominator by 20: 60 / 20 = 3, 100 / 20 = 5. So 60% = 3/5."}
+{"prompt": "how do you find the mean when there's an outlier?", "response": "Add all numbers, including the outlier, then divide by the count. The outlier affects the mean, pulling it toward itself."}
+{"prompt": "what does a low standard deviation mean in real terms?", "response": "A low standard deviation means most data points are close to the average, showing little variation or spread in the values. Think of it as consistency in the data."}
+{"prompt": "why do we multiply probabilities for independent events? it feels weird", "response": "Multiplying probabilities for independent events accounts for all possible outcome combinations. Each event's outcomes"}
+{"prompt": "can you explain the mean value theorem in simpler terms?", "response": "The Mean Value Theorem says that if you travel between two points, there's at least one moment when your speed equals your average speed over the whole trip. Imagine your speedometer matches the average at some instant."}
+{"prompt": "prior prob is 0.2, p(e given h) is 0.9, p(e) is 0.6. what's posterior", "response": "To find the posterior probability, use Bayes' theorem: (P(E|H) * prior) / P(E). Compute (0.9 * 0.2) / 0.6 step by step."}
+{"prompt": "i need help with bayes theorem: p(a)=0.4 p(b|a)=0.2 p(b)=0.1 find p(a|b)", "response": "To find P(A|B), use Bayes' formula: P(A|B) = [P(B|A) * P(A)] / P(B). Plug in the given values and calculate the result. What do you get when you multiply and divide?"}
+{"prompt": "why do we use bayes' formula instead of just regular probability?", "response": "Bayes' formula updates probabilities using new evidence. Regular probability doesn't account for prior knowledge changing with new data. Think about test accuracy vs. actual disease rates as an example."}
+{"prompt": "what's the difference between real and imaginary parts in a complex number?", "response": "A complex number has a real part (like 3 in 3+4i) and an imaginary part (like 4 in 3+4i). The real part is a normal number, while the imaginary part is multiplied by i (the square root of -1)."}
+{"prompt": "why does bayes' formula use conditional probability", "response": "Bayes' formula uses conditional probability to update the probability of a hypothesis as new evidence is observed. It flips the \"given\" part by applying the definition of conditional probability in reverse."}
+{"prompt": "can someone explain what a fractional exponent even means?", "response": "A fractional exponent like $ x^{a/b} $ means taking the $ b $th root of $ x $ raised to the $ a $th power. For example, $ 8^{2/3} $ is the cube root of $ 8 $ squared, which equals $ 4 $."}
+{"prompt": "what's the difference between mean and median again?", "response": "Mean is the average of all numbers. Median is the middle number when sorted. Mean is pulled by outliers, median is not."}
+{"prompt": "if p(rain) = 0.3 and p(rain and clouds) = 0.15, what's p(rain|clouds)", "response": "To find P(rain|clouds), you need P(clouds). Do you have that value? If not, we can't compute it with the given info."}
+{"prompt": "i don't get how to find the median when there's an even number of values", "response": "When there's an even number of values, order them first. Then average the two middle numbers."}
+{"prompt": "can you explain inconsistent systems like i'm 12?", "response": "Inconsistent systems are like two parallel lines-they never meet. When you try to solve them, you get a silly answer like 0=5, meaning no solution exists."}
+{"prompt": "which formula do i use for sample standard deviation, s or sigma?", "response": "Use \"s\" for sample standard deviation. It divides by (n-1), not n, to account for sampling variability."}
+{"prompt": "is my answer right?", "response": "I can't confirm answers, but I'd be happy to help you check your reasoning. What steps did you take to solve it?"}
+{"prompt": "what does it mean when a system of equations is inconsistent", "response": "An inconsistent system means the equations represent parallel lines that never intersect. This happens when they have the same slope but different y-intercepts, resulting in no solution."}
+{"prompt": "okay, what's the mean value theorem and how do i use it to solve this problem: f(x) = x^2 on [1,3]?", "response": "The Mean Value Theorem says that if"}
+{"prompt": "why do we use probability trees in math class", "response": "Probability trees help us map all possible outcomes step by step, making it easier to calculate combined probabilities and see how events depend on each other. They turn complex problems into clear, visual paths."}
+{"prompt": "what's an example of p(a|b) in real life", "response": "If a medical test shows positive, P(A|B) is the chance you actually have the disease. Think: how likely is the disease given the test result?"}
+{"prompt": "i don't get how to use bayes' formula with conditional probabilities", "response": "Bayes' formula helps update probabilities based on new evidence. Start by identifying events A and B, then find P(A), P(B|A), and P(B) using all scenarios where B can happen. What part feels unclear?"}
+{"prompt": "can someone explain bayes' theorem in simple terms?", "response": "Bayes' theorem updates your initial belief (prior)"}
+{"prompt": "What is conditional probability?", "response": "It is the probability of an event occurring given that another event has already occurred."}
+{"prompt": "How is conditional probability calculated?", "response": "P(A|B) = P(A \u2229 B) / P(B), where P(B) \u2260 0."}
+{"prompt": "What is Bayes' theorem used for?", "response": "It updates the probability of a hypothesis based on new evidence or information."}
+{"prompt": "What is the formula for Bayes' theorem?", "response": "P(A|B) = [P(B|A) * P(A)] / P(B)."}
+{"prompt": "What does P(A|B) represent in Bayes' theorem?", "response": "The probability of event A given that event B has occurred."}
+{"prompt": "What does P(B|A) represent in Bayes' theorem?", "response": "The probability of event B given that event A has occurred."}
+{"prompt": "What is the prior probability in Bayes' theorem?", "response": "It is the initial probability of an event before considering new evidence."}
+{"prompt": "What is the posterior probability in Bayes' theorem?", "response": "It is the updated probability after considering new evidence."}
+{"prompt": "What is the likelihood in Bayes' theorem?", "response": "It is the probability of observing the evidence given the hypothesis."}
+{"prompt": "What is the marginal probability in Bayes' theorem?", "response": "It is the total probability of the evidence across all possible hypotheses."}
+{"prompt": "How is Bayes' theorem applied in real life?", "response": "It is used in medical testing, spam filtering, and machine learning."}
+{"prompt": "What is the law of total probability?", "response": "It calculates the total probability of an event by summing over all possible scenarios."}
+{"prompt": "What is the formula for the law of total probability?", "response": "P(A) = \u03a3 P(A|B_i) * P(B_i) for all i."}
+{"prompt": "What is the difference between P(A|B) and P(B|A)?", "response": "P(A|B) is the probability of A given B, while P(B|A) is the probability of B given A."}
+{"prompt": "What is the multiplication rule in probability?", "response": "It states that P(A \u2229 B) = P(A) * P(B|A)."}
+{"prompt": "When are events independent in probability?", "response": "When the occurrence of one does not affect the probability of the other."}
+{"prompt": "What is the formula for independent events?", "response": "P(A \u2229 B) = P(A) * P(B)."}
+{"prompt": "What is the formula for dependent events?", "response": "P(A \u2229 B) = P(A) * P(B|A)."}
+{"prompt": "What is the definition of mutually exclusive events?", "response": "Events that cannot occur at the same time; their intersection is empty."}
+{"prompt": "What is the conditional probability of A given B if A and B are mutually exclusive?", "response": "It is zero because they cannot occur together."}
+{"prompt": "What is the conditional probability of B given A if A and B are mutually exclusive?", "response": "It is zero because they cannot occur together."}
+{"prompt": "What is the general formula for conditional probability?", "response": "P(A|B) = P(A \u2229 B) / P(B), provided P(B) > 0."}
+{"prompt": "What is the relationship between P(A|B) and P(B|A)?", "response": "They are related through Bayes' theorem but are not necessarily equal."}
+{"prompt": "What is the significance of Bayes' theorem in probability theory?", "response": "It allows for updating probabilities based on new evidence, making it highly practical."}
+{"prompt": "What is the posterior probability in Bayes' theorem?", "response": "It is the probability of the hypothesis after considering the evidence."}
+{"prompt": "What is the prior probability in Bayes' theorem?", "response": "It is the probability of the hypothesis before considering the evidence."}
+{"prompt": "What is the role of the likelihood in Bayes' theorem?", "response": "It measures how likely the evidence is given the hypothesis."}
+{"prompt": "What is the role of the marginal probability in Bayes' theorem?", "response": "It normalizes the posterior probability to ensure it sums to one."}
+{"prompt": "What is the formula for the posterior probability in Bayes' theorem?", "response": "P(A|B) = [P(B|A) * P(A)] / P(B)."}
+{"prompt": "What is the formula for the prior probability in Bayes' theorem?", "response": "It is simply P(A) before any evidence is considered."}
+{"prompt": "What is the formula for the likelihood in Bayes' theorem?", "response": "It is P(B|A), the probability of the evidence given the hypothesis."}
+{"prompt": "What is the formula for the marginal probability in Bayes' theorem?", "response": "It is P(B) = \u03a3 P(B|A_i) * P(A_i) over all i."}
+{"prompt": "What is the formula for the joint probability in conditional probability?", "response": "It is P(A \u2229 B) = P(A|B) * P(B)."}
+{"prompt": "What is the formula for the joint probability in terms of Bayes' theorem?", "response": "It is P(A \u2229 B) = P(A|B) * P(B) = P(B|A) * P(A)."}
+{"prompt": "What is the definition of a conditional probability distribution?", "response": "It describes the probability of one variable given the value of another variable."}
+{"prompt": "What is the formula for the conditional probability distribution of X given Y?", "response": "P(X=x|Y=y) = P(X=x, Y=y) / P(Y=y)."}
+{"prompt": "What is the relationship between conditional and joint probability distributions?", "response": "Conditional probability distributions are derived from joint probability distributions."}
+{"prompt": "What is the formula for the conditional probability of A given B and C?", "response": "P(A|B,C) = P(A,B,C) / P(B,C)."}
+{"prompt": "What is the formula for the conditional probability of A given B and C using Bayes' theorem?", "response": "It requires extending Bayes' theorem to multiple variables."}
+{"prompt": "What is a permutation?", "response": "A permutation is an arrangement of items where order matters."}
+{"prompt": "What is a combination?", "response": "A combination is a selection of items where order does not matter."}
+{"prompt": "How do you calculate permutations?", "response": "Use nPr = n! / (n - r)!"}
+{"prompt": "How do you calculate combinations?", "response": "Use nCr = n! / (r!(n - r)!)"}
+{"prompt": "What is the difference between permutations and combinations?", "response": "Permutations consider order, combinations do not."}
+{"prompt": "What is a factorial?", "response": "A factorial of n is the product of all positive integers up to n."}
+{"prompt": "What is the binomial coefficient?", "response": "It is the number of ways to choose k successes in n trials, calculated as n choose k."}
+{"prompt": "What is a binomial distribution?", "response": "A probability distribution of the number of successes in a fixed number of independent trials."}
+{"prompt": "What is the formula for binomial probability?", "response": "P(X = k) = C(n, k) * p^k * (1 - p)^(n - k)"}
+{"prompt": "What is the expected value of a binomial distribution?", "response": "It is given by \u03bc = n * p."}
+{"prompt": "What is the variance of a binomial distribution?", "response": "It is given by \u03c3\u00b2 = n * p * (1 - p)."}
+{"prompt": "What is a Bernoulli trial?", "response": "A single trial with two possible outcomes, success or failure."}
+{"prompt": "What is the condition for using binomial distribution?", "response": "Trials must be independent, with constant probability of success."}
+{"prompt": "What is the variance of a binomial distribution with n = 10 and p = 0.5?", "response": "The variance is 2.5."}
+{"prompt": "What is the probability of getting exactly 3 heads in 5 coin flips?", "response": "It is C(5, 3) * 0.5^3 * 0.5^2 = 0.3125."}
+{"prompt": "What is the formula for combinations on the TI-84+ CE?", "response": "Use the nCr function under the MATH menu."}
+{"prompt": "What is the formula for permutations on the TI-84+ CE?", "response": "Use the nPr function under the MATH menu."}
+{"prompt": "What is the probability of selecting 2 red balls from a bag of 5 red and 5 blue balls?", "response": "It is C(5, 2) / C(10, 2) = 0.2."}
+{"prompt": "What is the probability of rolling a 6 exactly twice in 5 dice rolls?", "response": "It is C(5, 2) * (1/6)^2 * (5/6)^3 \u2248 0.1608."}
+{"prompt": "What is the mean of a dataset?", "response": "The mean is the average of all values in the dataset."}
+{"prompt": "How is variance calculated?", "response": "Variance is the average of squared differences from the mean."}
+{"prompt": "What does standard deviation measure?", "response": "Standard deviation measures the spread of data around the mean."}
+{"prompt": "How is standard deviation related to variance?", "response": "Standard deviation is the square root of variance."}
+{"prompt": "What is a z-score?", "response": "A z-score indicates how many standard deviations a value is from the mean."}
+{"prompt": "What is the formula for a z-score?", "response": "z = (x - \u03bc) / \u03c3, where \u03bc is the mean and \u03c3 is the standard deviation."}
+{"prompt": "What does a z-score of 0 mean?", "response": "A z-score of 0 means the value is equal to the mean."}
+{"prompt": "What is the purpose of a z-score?", "response": "Z-scores standardize values for comparison across different datasets."}
+{"prompt": "What is population variance?", "response": "Population variance is the variance of an entire population's data."}
+{"prompt": "What is sample variance?", "response": "Sample variance is the variance calculated from a sample of a population."}
+{"prompt": "Why is sample variance divided by n-1?", "response": "Dividing by n-1 corrects for bias in estimating population variance from a sample."}
+{"prompt": "What is the mean of a z-score distribution?", "response": "The mean of a z-score distribution is always 0."}
+{"prompt": "What is the standard deviation of a z-score distribution?", "response": "The standard deviation of a z-score distribution is always 1."}
+{"prompt": "How do you interpret a z-score of 2?", "response": "A z-score of 2 means the value is 2 standard deviations above the mean."}
+{"prompt": "How do you interpret a z-score of -1.5?", "response": "A z-score of -1.5 means the value is 1.5 standard deviations below the mean."}
+{"prompt": "What is the difference between mean and median?", "response": "Mean is the average, while median is the middle value in an ordered dataset."}
+{"prompt": "What is the relationship between mean and standard deviation?", "response": "Standard deviation measures how spread out values are from the mean."}
+{"prompt": "How does variance differ from standard deviation?", "response": "Variance is in squared units, while standard deviation is in original units."}
+{"prompt": "What is the coefficient of variation?", "response": "The coefficient of variation is the ratio of standard deviation to the mean."}
+{"prompt": "What is the empirical rule?", "response": "The empirical rule states that 68% of data falls within one standard deviation of the mean in a normal distribution."}
+{"prompt": "What is a normal distribution?", "response": "A normal distribution is a bell-shaped curve where most values cluster around the mean."}
+{"prompt": "What is the formula for sample variance?", "response": "s\u00b2 = \u03a3(x - x\u0304)\u00b2 / (n - 1), where x\u0304 is the sample mean."}
+{"prompt": "What is the formula for population variance?", "response": "\u03c3\u00b2 = \u03a3(x - \u03bc)\u00b2 / N, where \u03bc is the population mean."}
+{"prompt": "What is the formula for sample standard deviation?", "response": "s = \u221a[\u03a3(x - x\u0304)\u00b2 / (n - 1)]."}
+{"prompt": "What is the formula for population standard deviation?", "response": "\u03c3 = \u221a[\u03a3(x - \u03bc)\u00b2 / N]."}
+{"prompt": "What is the interquartile range (IQR)?", "response": "IQR is the range between the first and third quartiles of a dataset."}
+{"prompt": "What is a quartile?", "response": "A quartile divides a dataset into four equal parts."}
+{"prompt": "What is the first quartile (Q1)?", "response": "Q1 is the median of the lower half of the dataset."}
+{"prompt": "What is the third quartile (Q3)?", "response": "Q3 is the median of the upper half of the dataset."}
+{"prompt": "How is the IQR used in identifying outliers?", "response": "Outliers are values below Q1 - 1.5*IQR or above Q3 + 1.5*IQR."}
+{"prompt": "What is the range of a dataset?", "response": "The range is the difference between the maximum and minimum values in the dataset."}
+{"prompt": "What is the mode of a dataset?", "response": "The mode is the value that appears most frequently in the dataset."}
+{"prompt": "What is the median of a dataset?", "response": "The median is the middle value when the dataset is ordered."}
+{"prompt": "What is a skewed distribution?", "response": "A skewed distribution is asymmetric, with a tail on one side of the mean."}
+{"prompt": "What is a positively skewed distribution?", "response": "A positively skewed distribution has a longer tail on the right side."}
+{"prompt": "What is a negatively skewed distribution?", "response": "A negatively skewed distribution has a longer tail on the left side."}
+{"prompt": "What is the significance of skewness in data analysis?", "response": "Skewness indicates the direction and degree of asymmetry in a dataset."}
+{"prompt": "What is a boxplot used for?", "response": "A boxplot displays the distribution of data based on a five-number summary."}
+{"prompt": "What is the five-number summary?", "response": "The five-number summary includes min, Q1, median, Q3, and max of a dataset."}
+{"prompt": "What is the purpose of a histogram?", "response": "A histogram shows the frequency distribution of continuous data."}
+{"prompt": "What is a frequency distribution?", "response": "A frequency distribution shows how often each value occurs in a dataset."}
+{"prompt": "What is a cumulative frequency distribution?", "response": "It shows the total number of observations less than or equal to a specific value."}
+{"prompt": "What is a percentile?", "response": "A percentile indicates the value below which a given percentage of observations fall."}
+{"prompt": "What is the central limit theorem?", "response": "It states that the sampling distribution of the sample mean approaches a normal distribution as the sample size increases, regardless of the population's distribution."}
+{"prompt": "When is the central limit theorem applicable?", "response": "It is applicable when the sample size is sufficiently large, typically n \u2265 30, though this can vary based on the population distribution."}
+{"prompt": "What does the central limit theorem imply about sample means?", "response": "It implies that sample means will be approximately normally distributed, even if the original data is not."}
+{"prompt": "How does the central limit theorem help in statistics?", "response": "It allows the use of normal distribution-based methods for inference even when the population distribution is unknown."}
+{"prompt": "What is a hypothesis test?", "response": "It is a statistical method used to make decisions about a population parameter based on sample data."}
+{"prompt": "What are the two types of hypotheses in a test?", "response": "The null hypothesis (H0) and the alternative hypothesis (H1), which are mutually exclusive."}
+{"prompt": "What is the null hypothesis?", "response": "It is a statement that there is no effect or no difference, and it is the hypothesis that is tested."}
+{"prompt": "What is the alternative hypothesis?", "response": "It is the hypothesis that there is an effect or a difference, and it is what the researcher hopes to support."}
+{"prompt": "What is a p-value in hypothesis testing?", "response": "It is the probability of obtaining the observed results, or more extreme, if the null hypothesis is true."}
+{"prompt": "How is the p-value used to make a decision?", "response": "If the p-value is less than the significance level (\u03b1), the null hypothesis is rejected."}
+{"prompt": "What is the significance level (\u03b1) in hypothesis testing?", "response": "It is the threshold for rejecting the null hypothesis, typically set at 0.05, 0.01, or 0.10."}
+{"prompt": "What is a Type I error?", "response": "It is the error of rejecting the null hypothesis when it is actually true."}
+{"prompt": "What is a Type II error?", "response": "It is the error of failing to reject the null hypothesis when it is actually false."}
+{"prompt": "How can the power of a test be increased?", "response": "By increasing the sample size or increasing the significance level (\u03b1), which reduces the chance of a Type II error."}
+{"prompt": "What is a one-tailed test?", "response": "It is a hypothesis test where the alternative hypothesis specifies a direction (e.g., greater than or less than)."}
+{"prompt": "What is a two-tailed test?", "response": "It is a hypothesis test where the alternative hypothesis does not specify a direction, testing for any difference."}
+{"prompt": "What is the test statistic in hypothesis testing?", "response": "It is a value calculated from the sample data that is used to assess the null hypothesis."}
+{"prompt": "What is the z-test used for?", "response": "It is used to test hypotheses about the population mean when the population standard deviation is known and the sample size is large."}
+{"prompt": "What is the t-test used for?", "response": "It is used to test hypotheses about the population mean when the population standard deviation is unknown and the sample size is small."}
+{"prompt": "When should a t-test be used instead of a z-test?", "response": "When the population standard deviation is unknown and the sample size is small (typically n < 30)."}
+{"prompt": "What is the chi-square test used for?", "response": "It is used to test hypotheses about the distribution of categorical data or independence between variables."}
+{"prompt": "What is the purpose of the chi-square goodness-of-fit test?", "response": "It tests whether a sample data fits a specific distribution or theoretical model."}
+{"prompt": "What is the purpose of the chi-square test of independence?", "response": "It tests whether two categorical variables are independent in a population."}
+{"prompt": "What is the F-test used for?", "response": "It is used to compare the variances of two populations or to test the equality of means in ANOVA."}
+{"prompt": "What is ANOVA used for?", "response": "It is used to test whether there are statistically significant differences between the means of three or more groups."}
+{"prompt": "What is the difference between a one-sample and two-sample test?", "response": "A one-sample test compares a sample to a known value, while a two-sample test compares two independent samples."}
+{"prompt": "What is the paired t-test used for?", "response": "It is used to compare the means of two related groups, such as before and after measurements."}
+{"prompt": "What is the purpose of the confidence interval in hypothesis testing?", "response": "It provides a range of values within which the population parameter is likely to fall, based on sample data."}
+{"prompt": "How is a confidence interval related to hypothesis testing?", "response": "If a confidence interval does not include the hypothesized value, the null hypothesis is rejected."}
+{"prompt": "What is the standard error in hypothesis testing?", "response": "It measures the variability of the sample mean and is used to calculate the test statistic."}
+{"prompt": "What is the sampling distribution of the sample mean?", "response": "It is the distribution of all possible sample means for a given sample size, which is approximately normal due to the central limit theorem."}
+{"prompt": "What is the difference between a population and a sample?", "response": "A population is the entire group of interest, while a sample is a subset of the population used for analysis."}
+{"prompt": "What is the purpose of the central limit theorem in hypothesis testing?", "response": "It allows the use of normal distribution methods for hypothesis testing with sample means, even with non-normal populations."}
+{"prompt": "How does the central limit theorem affect the standard error?", "response": "As sample size increases, the standard error decreases, leading to more precise estimates of the population mean."}
+{"prompt": "What is the empirical rule related to the central limit theorem?", "response": "It states that approximately 68%, 95%, and 99.7% of the data fall within one, two, and three standard deviations of the mean, respectively."}

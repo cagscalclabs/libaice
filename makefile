@@ -3,7 +3,7 @@ CE_LIBIFY ?= $(CEDEV_TOOLCHAIN)/bin/ce-libify
 FASMG ?= $(CEDEV_TOOLCHAIN)/bin/fasmg
 PYTHON ?= $(shell test -x /opt/homebrew/bin/python3.11 && echo /opt/homebrew/bin/python3.11 || echo python3)
 
-.PHONY: all lib clean install chat packs test
+.PHONY: all lib clean install chat packs release test
 
 # Default build:
 #   bin/LIBAICE.8xv - LibLoad LAIP v4 HyperNet engine (~28 KiB, uses FILEIOC)
@@ -21,7 +21,7 @@ bin/LIBAICE.8xv bin/LIBAICE.lib: src/libaice.h lib/aice_pack.h lib/hypernet.c li
 
 clean:
 	$(MAKE) -C chat clean
-	$(RM) -r obj bin
+	$(RM) -r obj bin release
 
 install: lib
 	cp src/libaice.h "$(CEDEV_TOOLCHAIN)/include/libaice.h"
@@ -36,6 +36,16 @@ chat: install
 packs:
 	$(PYTHON) training/colab/build_subject_packs.py --snark-bank training/data/snark/phrase_bank.json --snark-data training/data/snark/snark_matrix_data.jsonl --out training/out
 	rm -rf training/out/_tmp
+
+release: all
+	test -f training/out/SNARK.8xg || $(MAKE) packs
+	$(RM) -r release
+	mkdir -p release/packs release/sdk/include release/sdk/lib/libload
+	cp bin/LIBAICE.8xv bin/AICHAT.8xp release/
+	cp training/out/*.8xg release/packs/
+	cp src/libaice.h release/sdk/include/libaice.h
+	cp bin/LIBAICE.lib release/sdk/lib/libload/libaice.lib
+	cp README.md API.md PACKFORMAT.md INFERENCE.md release/
 
 test:
 	python3 -m unittest discover -s host -v

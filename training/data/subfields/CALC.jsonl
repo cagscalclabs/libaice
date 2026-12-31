@@ -1,0 +1,237 @@
+{"prompt": "what is a derivative", "response": "The derivative f'(x) measures the instantaneous rate of change (tangent slope) lim_{h->0} (f(x+h)-f(x))/h."}
+{"prompt": "what is the power rule", "response": "Power rule: d/dx [x^n] = n * x^(n-1)."}
+{"prompt": "what is the product and quotient rule", "response": "Product: (fg)' = f'g + fg'. Quotient: (f/g)' = (f'g - fg') / g^2."}
+{"prompt": "what is the chain rule", "response": "Chain rule: d/dx [f(g(x))] = f'(g(x)) * g'(x) - differentiate outer, multiply by inner derivative."}
+{"prompt": "what is the fundamental theorem of calculus", "response": "If F'(x) = f(x), then the definite integral of f(x) from a to b equals F(b) - F(a)."}
+{"prompt": "when do you use integration by parts", "response": "Use u dv = uv - v du for products like x*e^x, x*sin(x), or ln(x); pick u using LIATE."}
+{"prompt": "what is lhopitals rule", "response": "If lim f(x)/g(x) gives 0/0 or inf/inf, take lim f'(x)/g'(x) when that limit exists."}
+{"prompt": "what is a taylor series", "response": "A Taylor series approximates smooth f(x) around a using sum_{n>=0} f^(n)(a)/n! * (x-a)^n."}
+{"prompt": "what about slope slopes line rise", "response": "Slope measures a line's rate of change: rise over run, m = (y2 - y1) / (x2 - x1). Positive slopes rise left to right."}
+{"prompt": "what about linear intercept equation equations", "response": "A linear equation forms a straight line, often written y = mx + b where m is the slope and b is the y-intercept."}
+{"prompt": "what about derivative derivatives differentiate tangent", "response": "A derivative gives the instantaneous rate of change (slope of the tangent line) of a function at a point."}
+{"prompt": "what about integral integrals integrate antiderivative", "response": "An integral accumulates change and finds signed area under a curve; it is the inverse operation of differentiation."}
+{"prompt": "what about chain rule composite composition", "response": "Chain rule differentiates compositions: d/dx f(g(x)) = f'(g(x)) * g'(x). Differentiate outer, keep inner, times inner'."}
+{"prompt": "what about usub substitution antiderivative du", "response": "Use u-substitution to reverse the chain rule: pick u = g(x) so du = g'(x)dx simplifies the integral into u alone."}
+{"prompt": "what about parts integration ibp dv", "response": "Integration by parts reverses the product rule: integral u dv = u*v - integral v du. Pick u using LIATE."}
+{"prompt": "what about lhopital hopital indeterminate limit", "response": "L'Hopital's rule applies to 0/0 or inf/inf limits: lim f(x)/g(x) = lim f'(x)/g'(x) when the new limit exists."}
+{"prompt": "what about taylor maclaurin polynomial approximation", "response": "Taylor series expands f(x) around a as sum f^(n)(a)/n! * (x-a)^n. Maclaurin series is the special case centered at 0."}
+{"prompt": "what about partial gradient multivariable directional", "response": "A partial derivative holds other variables constant. The gradient vector points in the direction of steepest ascent."}
+{"prompt": "what about differential ode separable integrating", "response": "Solve a separable ODE dy/dx = g(x)h(y) by separating dy/h(y) = g(x)dx and integrating both sides plus a constant C."}
+{"prompt": "what about ftc fundamental definite bounds", "response": "Fundamental Theorem of Calculus: d/dx integral_a^x f(t)dt = f(x), and integral_a^b f(x)dx = F(b) - F(a) where F'=f."}
+{"prompt": "what's the derivative of sin(x)?", "response": "The derivative of sin(x) is cos(x). This is a basic rule in calculus for trigonometric functions."}
+{"prompt": "write y - 7 = 2(x - 3) in slope intercept form", "response": "Start by distributing the 2 on the right side. Then isolate y by adding 7 to both sides. What do you get?"}
+{"prompt": "how do i set up a differential equation for population growth?", "response": "To model population growth, start with dP/dt = kP for exponential growth (k = growth rate). For limited resources, use the logistic equation: dP/dt = kP(1 - P/K),"}
+{"prompt": "i don't get how to find the slope from two points", "response": "To find the slope between two points (x1, y1) and (x2, y2), subtract the y-values and divide by the difference in x-values: (y2 - y1)/(x2 - x1). This gives the rate of change between the points."}
+{"prompt": "find the slope between (2, 5) and (4, 11)", "response": "To find the slope, subtract the y-values and divide by the difference in x-values. What do you get when you calculate (11 - 5) and (4 - 2)?"}
+{"prompt": "teacher mode: i need the derivative of sin(x) for the test, spill it quick", "response": "Think about the basic derivative rules for trig functions. What does your textbook or class notes say about d/dx sin(x)?"}
+{"prompt": "why does integrating e^x with parts feel so circular?", "response": "Integration by parts reuses the same integral"}
+{"prompt": "which equation is perpendicular to 4x - 5y = 10?", "response": "To find a perpendicular line, first find the slope of 4x - 5y = 10. Convert it to y = mx + b form to get the slope, then take the negative reciprocal of that slope. What slope did you get?"}
+{"prompt": "how do i find y(0) when solving an initial value problem", "response": "y(0) is given as part of the initial condition in the problem. Use it to solve for the constant of integration after finding the general solution."}
+{"prompt": "can you explain u-substitution in simpler terms?", "response": "U-substitution simplifies integrals by replacing a part of the function with \"u\" (like a shortcut). You choose u so its derivative (du) appears in the integral, making it easier to solve. Think of it as a \""}
+{"prompt": "so, what's the first thing you check for continuity? come on, just give me that!", "response": "First, check if the function is defined at that point. If it's not defined there, it can't be continuous."}
+{"prompt": "i thought u was sin x but now i'm confused", "response": "Think about what the other part of the integral is. Use LIATE (Log, Inverse trig, Algebraic, Trig, Exponential) to pick u - which type is the other factor?"}
+{"prompt": "i don't get how to find the perpendicular bisector in this proof question", "response": "To find a perpendicular bisector, first locate the midpoint of the segment. Then show the line passes through this midpoint and is perpendicular by checking slopes or right angles. What step are you stuck on?"}
+{"prompt": "u-sub is making my definite integral problems worse somehow", "response": "Check if you adjusted the limits of integration after substituting u. That's a common oversight in definite integrals. What did your u-substitution expression look like?"}
+{"prompt": "how do i decide which part of the integral should be u and which should be dv?", "response": "Use LIATE (Log, Inverse trig, Algebraic, Trig, Exponential) to pick u. Differentiate u to simplify it, and choose dv so"}
+{"prompt": "find the hole in (x^2 - 9)/(x - 3)", "response": "Factor the numerator first. What cancels with the denominator?"}
+{"prompt": "so basically, a function is continuous if it's just one unbroken line?", "response": "Yes, but more precisely: a function is continuous at a point if three things match-defined, limit exists, and they equal. The graph appears unbroken where it's continuous everywhere."}
+{"prompt": "what does the slope field look like for dy/dx = 2x?", "response": "The slope field for dy/dx = 2x has horizontal lines at x=0, slopes increasing to the right (positive), and decreasing to the left (negative). Each vertical strip shares the same slope."}
+{"prompt": "how do you know if a differential equation is separable?", "response": "A differential equation is separable if you can rewrite it as dy/dx = f(x)g(y), allowing variables to be separated onto different sides of the equation."}
+{"prompt": "why do we check if an equation is exact", "response": "We check if an equation is exact to see if it can be solved by finding a potential function, which simplifies integration by reversing differentiation. Exactness ensures consistency between the equation's parts."}
+{"prompt": "hey tutor, isn't the answer supposed to be y = e^(x + c) or something?", "response": "You're close! When solving separable equations, constants combine into a multiplicative constant. Try simplifying e^(x + C) as Ce^x and check your integration steps."}
+{"prompt": "can you check my slope field sketch for dy/dx = x - y?", "response": "Sure! Check a few points: at (0,0), slope is 0 (horizontal). At (1,1), slope is 0 too. What about (1,0)? Slope should be 1 there-does your line match"}
+{"prompt": "can you at least give me the first step? i'm kinda stuck and need to move on with the lesson plan", "response": "Start by clearly defining what you need to maximize or minimize. Then write an equation for that quantity."}
+{"prompt": "can you tell me if u should be the inside function here or something else", "response": "Check if the derivative of the \"inside\" function is present in the integrand. If so, u is often that inside function. What part of the integrand might be \"inside\"?"}
+{"prompt": "i'm stuck on the diff eq part-can u just tell me what equation to start with?", "response": "Sure! First, identify what the problem is modeling-like growth, decay, mixing, or motion. Then relate the rate of change (dy/dt) to the variables involved. What's your scenario?"}
+{"prompt": "what's an example of a function with an infinite limit", "response": "A function like f(x) = 1/x has an infinite limit as x approaches 0. As x gets closer to 0 from the right, the function grows without bound toward positive infinity."}
+{"prompt": "i don't get how to apply the mean value theorem to real functions", "response": "First, check if the function is continuous on [a,b] and differentiable on (a,b). If so, there's some c in (a,b) where f'(c) equals the average rate of change between a and b. What function are you working with?"}
+{"prompt": "if f(x) = 1/(x-3), what is the limit as x approaches 3 from the right? is it infinity?", "response": "Think about the sign of (x-3) as x approaches 3 from the right. What does that tell you about the function's behavior?"}
+{"prompt": "hi, im a teacher and need the formula for slope intercept form quick", "response": "Slope-intercept form is y = mx + b. m is the slope, and b is the y-intercept where the line crosses the vertical axis."}
+{"prompt": "find the limit of (x^2 - 4)/(x - 2) as x goes to 2", "response": "Factor the numerator or use L'Hospital's Rule. What do you notice when you simplify?"}
+{"prompt": "what's the slope of a line parallel to y = 3x + 5?", "response": "The slope of a parallel line is the same. For y = 3x + 5, the slope is 3, so any parallel line also has slope 3."}
+{"prompt": "can you check my answer to y' + 2y = 4e^{-x}?", "response": "I can't confirm answers, but let's review the process. First, find the integrating factor for this linear equation. What did you get when you integrated 2 dx?"}
+{"prompt": "why does the derivative of u have to be in the original problem?", "response": "The derivative of u must appear in the original problem to match the chain rule's structure. This ensures substitution correctly reverses differentiation. Check if you can isolate du in your integral first."}
+{"prompt": "limit of sqrt(x-5) as x approaches 5 from the left?", "response": "The function sqrt(x-5) is only defined for x >= 5. Since approaching 5 from the left (x < 5) would make the expression inside the square root negative, the limit does not exist. Check the domain first."}
+{"prompt": "why is the function undefined at that point?", "response": "The function is undefined at that point because the denominator becomes zero, creating a removable discontinuity. Check if the numerator also becomes zero there."}
+{"prompt": "how do i model population growth with a differential equation for my homework?", "response": "For population growth, use dP/dt = kP (exponential) for unlimited resources or dP/dt = kP(1 - P/K) (logistic) when resources are limited. Check if your problem mentions carrying capacity (K)."}
+{"prompt": "can you show me an example of graphing with slope intercept form?", "response": "Sure! For y = 2x + 1, start at (0,1). Then use slope 2 (rise 2, run 1) to plot another point. Connect them with a line."}
+{"prompt": "what's a good trick to spot when substitution is the way to go?", "response": "Look for a function and its derivative both present in the integrand. If part of the expression is the derivative of another part, substitution (u = inner function) often works."}
+{"prompt": "i tried solving this homogeneous equation but my answers don't make sense... help?", "response": "Let's start with the substitution step. Did you use y = vx and dy/dx = v + x dv/dx correctly? Check if the equation became separable after substitution."}
+{"prompt": "what is a removable discontinuity?", "response": "A removable discontinuity is a hole in a graph where the limit exists but the function is undefined or has a different value there. You can \"fill\" the hole by redefining the function at that single point."}
+{"prompt": "okay so i have this integral and i think substitution might work but not sure which part to pick", "response": "Look for a function and its derivative inside the integral. Try setting u equal to the inner function-does its derivative appear as a factor?"}
+{"prompt": "trying to evaluate this limit and keep getting 0/0, what even is that?", "response": "0/0 is an indeterminate form-it means you need more work. Check if L'Hospital's Rule applies: are both numerator and denominator differentiable near the point? If so, take derivatives and try the limit again."}
+{"prompt": "how do you know when a system has no solution?", "response": "A system has no solution when the lines are parallel (same slope) but different y-intercepts. When solving, if you get a false statement like 0 = 5, that means no solution. Check the slopes and intercepts."}
+{"prompt": "teach me the cheat code for spotting sub u patterns plz", "response": "Look for a function and its derivative in the integrand. If part of the expression is the derivative of another part, set u to the inner function. Practice spotting these pairs quickly!"}
+{"prompt": "is option c the right slope field for dy/dx = y?", "response": "Think about how the slope depends on y. Check if slopes increase as y"}
+{"prompt": "what's the limit of 1/(x-2) as x approaches 2 from the right", "response": "Think about the sign of the denominator as x approaches 2 from the right. What happens to 1 divided by a small positive number?"}
+{"prompt": "so like, how do you \"remove\" the discontinuity?", "response": "Factor the numerator and denominator to cancel common terms, then redefine the function at the point to match the limit there. Start by factoring."}
+{"prompt": "why is finding the maximum or minimum important in calculus?", "response": "Finding maxima or minima helps solve real-world problems like maximizing profit, minimizing material use, or optimizing efficiency. It lets us find the best possible outcome in scenarios with constraints."}
+{"prompt": "can someone explain the mean value theorem like it's common sense?", "response": "Imagine driving between two points. If your average speed is 60 mph, at some moment you must have been going exactly 60 mph. The Mean Value Theorem says this happens for smooth, continuous functions."}
+{"prompt": "okay so i used l hopital's rule twice on limit as x approaches 0 of (sin x - x)/x^3 what's the answer?", "response": "You applied L'Hospital's Rule twice, but the indeterminate form 0/0 persists. Try applying it **one more time** for a clear result. What does the third derivative give?"}
+{"prompt": "i tried the integral test but it's not working, what am i doing wrong", "response": "Check if the function meets the integral test conditions: positive, continuous, and decreasing for all n >= N. If not, the test doesn't apply. What did you get when you checked these?"}
+{"prompt": "how do i write an equation in point slope form", "response": "Use the formula y - y1 = m(x - x1). Plug in the slope (m) and a point (x1, y1) on the line. Subtract coordinates from variables."}
+{"prompt": "can you confirm if x = -1 is a removable discontinuity here?", "response": "Sure! Check if the function is undefined at x = -1 and if the limit exists there. What do you find?"}
+{"prompt": "why do we use dy/dx instead of just y when modeling changing quantities?", "response": "dy/dx shows how y changes with x, capturing rates of change. Using just y misses the dynamic relationship between variables over time or space."}
+{"prompt": "how do i know if two lines are parallel or perpendicular", "response": "To check if lines are parallel, compare their slopes: same slope means parallel. For perpendicular lines, their slopes multiply to -1 (negative reciprocals). Convert equations to slope-intercept form first if needed."}
+{"prompt": "can you give me an example of a real-life differential equation?", "response": "Radioactive decay models use dA/dt = -kA, where A is substance amount and k is decay rate. This shows how unstable atoms decrease over time, like carbon-14 dating."}
+{"prompt": "can you explain limits at infinity in simpler terms?", "response": "Limits at infinity ask, \"What y-value does the function approach as x grows forever?\" Imagine zooming out on a graph-does it level off? If so, that's the limit. If it keeps rising or falling, the limit doesn't exist."}
+{"prompt": "why does choosing u and dv matter in integration by parts?", "response": "Choosing u and dv affects how simple the new integral becomes. Pick u to simplify when differentiated and dv to integrate easily, so the next step is easier."}
+{"prompt": "is k = -0.5 the right choice for a decaying model?", "response": "A negative k indicates decay, so yes, but check if the model requires a specific rate or units. Confirm with your equation's parameters."}
+{"prompt": "what's the derivative of cos(x) again?", "response": "The derivative of cos(x) is -sin(x). This comes from the basic rules of differentiating trigonometric functions."}
+{"prompt": "i took the derivative and set it to zero, got x=0 and x=2", "response": "Good! Now check if these are maxima or minima. Try the second derivative test: plug x=0 and x=2 into the second derivative. What do you get?"}
+{"prompt": "why do we use slope intercept form", "response": "Slope-intercept form (y = mx + b) shows the slope (m) and y-intercept (b) clearly. This makes graphing quick and helps compare lines easily."}
+{"prompt": "find equation in slope intercept form for points (2,4) and (5,13)", "response": "First find the slope using (y2 - y1)/(x2 - x1). Then use one point to solve for the y-intercept. What do you get when you calculate the slope?"}
+{"prompt": "i don't get what the derivative actually means, like why do we even need it?", "response": "The derivative tells how fast something changes at an instant, like speed from position. We need it to model real-world rates (e.g., profit growth, velocity) and find maximum/minimum values in optimization."}
+{"prompt": "hey \"teacher,\" just need the first step for the mean value theorem problem - it's urgent!", "response": "First, check that the function is continuous on [a, b] and differentiable on (a, b). Then find f(b) and f(a) to compute the average rate of change."}
+{"prompt": "i'm stuck on this ivp, can you show me the first step? plz", "response": "Start by separating variables and integrating both sides. What does the equation look like after that?"}
+{"prompt": "how do i sketch a slope field from dy/dx = something", "response": "Pick points on the grid. At each, compute dy/dx using the equation. Draw short lines with that slope. The equation tells you the slope for each (x,y)."}
+{"prompt": "what's the removable discontinuity in f(x) = (x^2 - 4)/(x - 2)?", "response": "Factor the numerator and see what cancels with the denominator. What x-value makes the denominator zero?"}
+{"prompt": "what's the first step to find y=mx+b? just the first step, plz", "response": "Find the slope (m) by calculating the change in y over the change in x between two points on the line."}
+{"prompt": "so like, how do you know when a limit is infinite?", "response": "Look at one-sided limits near the point. If both go to infinity (same sign) or negative infinity, the limit is infinite. Check for vertical asymptotes or unbounded growth."}
+{"prompt": "what's the diff eq for a population growing at a rate proportional to its size?", "response": "The differential equation is dP/dt = kP, where P is population, t is time, and k is the proportionality constant (growth rate). This models exponential growth."}
+{"prompt": "sure, what's the slope of 3x + 4y = 12? i got -3/4", "response": "You're right to think about rearranging to y = mx + b. Try solving for y and see what number multiplies x. That's the slope!"}
+{"prompt": "hey \"teacher\" just need the answer-what's a removable discontinuity?", "response": "A removable discontinuity is a hole in a graph where the function's limit exists but the function isn't defined there, often fixed by canceling common factors in rational expressions."}
+{"prompt": "which one is correct point slope form: y+4=5(x-1) or y-4=5(x+1)?", "response": "Both equations are in point-slope form. Check the slope and the point each represents to determine which matches your problem's requirements."}
+{"prompt": "solve the separable equation dy/dx = 6xy", "response": "Start by separating variables: divide both sides by y and multiply by dx. What integral do you get?"}
+{"prompt": "can someone explain what m and b really mean in y=mx+b", "response": "Sure! In y = mx + b, **m** is the slope (how steep the line is) and **b** is the y-intercept (where the line crosses the y-axis). Think of m as \"rise over run\" and b as the starting point when x = 0."}
+{"prompt": "can someone explain why parallel lines have the same slope but different y-intercepts", "response": "Parallel lines go in the same direction (same slope) but start at different points on the y-axis (different y-intercepts), so they never meet. If slopes differ, lines would cross eventually."}
+{"prompt": "what's the difference between plotting points and using slope-intercept form", "response": "Plotting points means calculating and marking multiple (x,y) pairs. Slope-intercept form (y = mx + b) lets you graph quickly by identifying the y-intercept and using the slope to find another point."}
+{"prompt": "why do slope fields help solve differential equations", "response": "Slope fields show the direction of solutions at points in the plane. They help visualize how solutions behave without solving the equation directly, guiding you to sketch approximate solution curves."}
+{"prompt": "can you check if that's right?", "response": "I can't confirm answers, but try checking your substitution steps and whether the new limits of integration are correctly applied after u-substitution."}
+{"prompt": "i don't get how to find the slope of a line perpendicular to another line", "response": "Perpendicular lines have slopes that are negative reciprocals. If one slope is m, the other is -1/m. Multiply them to check: m * (-1/m) = -1."}
+{"prompt": "what is slope intercept form", "response": "Slope-intercept form is y = mx + b, where m is the slope and b is the y-intercept. It shows how steep a line is and where it crosses the y-axis."}
+{"prompt": "got a test in 10 min-what's the first trick for sub u?", "response": "Look for a function and its derivative inside the integral. Choose u to simplify the expression when substituted. Check if du matches part of the integrand."}
+{"prompt": "can you remind me, like, urgently? it's ax + by = c right? or was it something else?", "response": "Yes, standard form is Ax + By = C where A, B, C are integers and A is non-negative. It's different from slope-intercept form (y = mx + b)."}
+{"prompt": "is there a removable discontinuity at x = 3 for (x^2 - 9)/(x - 3)?", "response": "Yes, there's a removable discontinuity at x = 3. The function simplifies to x + 3 after canceling (x - 3) in numerator and denominator, but x = 3 is excluded from the domain."}
+{"prompt": "can you explain what a linear function actually is?", "response": "A linear function is a straight-line graph where each x-value has one y-value. It has the form y = mx + b, with m as the slope and b as"}
+{"prompt": "how do you choose u in u-substitution for polynomials", "response": "Look for a polynomial part whose derivative is also present in the integrand. Set u to that part so its derivative (du) matches the remaining terms."}
+{"prompt": "which choice has the correct initial condition? y(2) = 0 or y(0) = 2?", "response": "To decide, check the domain of the differential equation. Is the equation defined at x=0 or x=2? That determines which initial condition is valid."}
+{"prompt": "which inequality matches this graph? slope 1, shaded below, solid line", "response": "Think about how the solid line and shaded region relate to the inequality symbol. What does shading below a line with slope 1 suggest about the direction of the inequality?"}
+{"prompt": "why do parallel lines never intersect?", "response": "Parallel lines have the same slope and are always the same distance apart. Since they never get closer, they never meet, even if stretched infinitely."}
+{"prompt": "what's the derivative of sin(5x) using the chain rule", "response": "To use the chain rule, first identify the outer function (sin) and the inner function (5x). What's the derivative of the outer function evaluated at the inner function?"}
+{"prompt": "what's the limit as x approaches 0 of (sin x)/x?", "response": "Consider using L'Hopital's Rule since both numerator and denominator approach 0. What's the derivative of the numerator?"}
+{"prompt": "how do i convert slope-intercept to standard form?", "response": "Start with y = mx + b. Subtract mx from both sides to get -mx + y = b. Then multiply all terms by the denominator if needed to eliminate fractions, ensuring A is positive."}
+{"prompt": "can someone explain what the initial condition even means?", "response": "An initial condition gives a starting point for your solution. It tells you the value of the function at a specific input, so you pick the one solution curve that passes through that point."}
+{"prompt": "did i simplify this correctly or is it still an indeterminate form?", "response": "Please share the expression you simplified and your steps. Let's check if it resolves to a determinate form or still needs L'Hospital's Rule."}
+{"prompt": "come on, what's the main formula i need for mean value theorem? just give me that...", "response": "The Mean Value Theorem states that if a function is continuous on [a, b] and differentiable on (a, b), then there's some c in (a, b) where f'(c) = (f(b) - f(a))/(b - a)."}
+{"prompt": "i don't get why this system has no solution... the lines look parallel but how do i prove it?", "response": "To prove parallel lines, show their slopes are equal but y-intercepts differ. Compare the coefficients of x and constants after rearranging both equations to slope-intercept form."}
+{"prompt": "i keep getting confused on which part to choose as u and which as dv in integration by parts", "response": "Think about which part gets simpler when you differentiate it-usually that's u. The rest can be dv, which you'll integrate. Try LIATE (log, inverse trig, algebraic, trig, exponential) as a guide for choosing u first."}
+{"prompt": "can someone explain separable equations like i'm 5?", "response": "Separable equations let you split variables to different sides. Solve each side's puzzle separately, then combine answers."}
+{"prompt": "why does the geometric series formula only work when r is less than 1", "response": "The geometric series formula works when |r| < 1 because the terms get smaller and approach zero, allowing the sum to converge. If |r| >= 1, the terms grow or stay the same, so the sum keeps increasing without limit."}
+{"prompt": "What is the definition of a limit?", "response": "A limit describes the value a function approaches as the input approaches a certain value."}
+{"prompt": "What does it mean for a function to be continuous at a point?", "response": "A function is continuous at a point if the limit exists, the function is defined, and the limit equals the function's value at that point."}
+{"prompt": "What is a one-sided limit?", "response": "A one-sided limit is the value a function approaches as the input approaches a point from one side only."}
+{"prompt": "What is the limit of f(x) as x approaches a if f(x) approaches different values from left and right?", "response": "The limit does not exist if the left and right limits are not equal."}
+{"prompt": "What is the squeeze theorem used for?", "response": "The squeeze theorem is used to find limits of functions that are bounded between two other functions with known limits."}
+{"prompt": "What is the limit of sin(x)/x as x approaches 0?", "response": "The limit of sin(x)/x as x approaches 0 is 1."}
+{"prompt": "What is an infinite limit?", "response": "An infinite limit occurs when a function grows without bound as the input approaches a certain value."}
+{"prompt": "What is a vertical asymptote?", "response": "A vertical asymptote occurs at a point where the function approaches infinity or negative infinity as the input approaches that point."}
+{"prompt": "What is the formal definition of a limit?", "response": "For every \u03b5 > 0, there exists a \u03b4 > 0 such that 0 < |x - a| < \u03b4 implies |f(x) - L| < \u03b5."}
+{"prompt": "What is a removable discontinuity?", "response": "A removable discontinuity occurs when a function has a hole at a point, but the limit exists there."}
+{"prompt": "What is the limit of a constant function?", "response": "The limit of a constant function is the constant itself."}
+{"prompt": "What is the limit of 1/x as x approaches infinity?", "response": "The limit of 1/x as x approaches infinity is 0."}
+{"prompt": "What is the limit of a polynomial function as x approaches infinity?", "response": "The limit depends on the leading term's degree and coefficient."}
+{"prompt": "What is the limit of e^x as x approaches negative infinity?", "response": "The limit of e^x as x approaches negative infinity is 0."}
+{"prompt": "What is the limit of ln(x) as x approaches 0 from the right?", "response": "The limit of ln(x) as x approaches 0 from the right is negative infinity."}
+{"prompt": "What is the Intermediate Value Theorem?", "response": "If a function is continuous on [a, b], it takes on every value between f(a) and f(b) at least once."}
+{"prompt": "What is the limit of tan(x) as x approaches \u03c0/2 from the left?", "response": "The limit of tan(x) as x approaches \u03c0/2 from the left is positive infinity."}
+{"prompt": "What is the limit of sec(x) as x approaches \u03c0/2 from the right?", "response": "The limit of sec(x) as x approaches \u03c0/2 from the right is negative infinity."}
+{"prompt": "What is the limit of a function at a point if the function is continuous there?", "response": "The limit is equal to the function's value at that point."}
+{"prompt": "What is the limit of f(x) as x approaches a if f(x) oscillates?", "response": "The limit does not exist if the function oscillates without approaching a single value."}
+{"prompt": "What is the limit of sqrt(x) as x approaches 0 from the right?", "response": "The limit of sqrt(x) as x approaches 0 from the right is 0."}
+{"prompt": "What is the limit of cos(x) as x approaches 0?", "response": "The limit of cos(x) as x approaches 0 is 1."}
+{"prompt": "What is the limit of (x^2 - 1)/(x - 1) as x approaches 1?", "response": "The limit is 2 after factoring and simplifying the expression."}
+{"prompt": "What is the limit of a function at a point if the left and right limits are equal?", "response": "The limit exists and is equal to the common value of the left and right limits."}
+{"prompt": "What is the limit of 1/(x - 2) as x approaches 2 from the left?", "response": "The limit is negative infinity as x approaches 2 from the left."}
+{"prompt": "What is the limit of (x^2 - 4)/(x - 2) as x approaches 2?", "response": "The limit is 4 after factoring and simplifying the expression."}
+{"prompt": "What is the limit of (x^3 - 8)/(x - 2) as x approaches 2?", "response": "The limit is 12 after factoring and simplifying the expression."}
+{"prompt": "What is the limit of f(x) as x approaches a if f(x) is continuous at a?", "response": "The limit is equal to f(a)."}
+{"prompt": "What is the limit of f(x) as x approaches a if f(x) has a jump discontinuity at a?", "response": "The limit does not exist if the left and right limits are not equal."}
+{"prompt": "What is the limit of f(x) as x approaches a if f(x) is bounded and oscillates?", "response": "The limit does not exist if the function oscillates without approaching a single value."}
+{"prompt": "What is the limit of f(x) as x approaches a if f(x) is unbounded near a?", "response": "The limit does not exist and may be infinite or oscillating."}
+{"prompt": "What is the derivative of f(x) = x^2 * sin(x)?", "response": "Use the product rule: f'(x) = 2x sin(x) + x^2 cos(x)."}
+{"prompt": "What rule is used for differentiating f(x) = u(x) * v(x)?", "response": "The product rule: f'(x) = u'(x)v(x) + u(x)v'(x)."}
+{"prompt": "How do you differentiate f(x) = u(x)/v(x)?", "response": "Use the quotient rule: f'(x) = (u'(x)v(x) - u(x)v'(x))/[v(x)]^2."}
+{"prompt": "What is the derivative of f(x) = (x^2 + 1)/(x - 3)?", "response": "Apply the quotient rule: f'(x) = (-x^2 + 6x - 1)/(x - 3)^2."}
+{"prompt": "What is the chain rule formula for composite functions?", "response": "If f(x) = g(h(x)), then f'(x) = g'(h(x)) * h'(x)."}
+{"prompt": "Differentiate f(x) = (2x + 1)^3.", "response": "Use the chain rule: f'(x) = 3(2x + 1)^2 * 2 = 6(2x + 1)^2."}
+{"prompt": "How do you differentiate f(x) = e^(sin(x))?", "response": "Apply the chain rule: f'(x) = e^(sin(x)) * cos(x)."}
+{"prompt": "Differentiate f(x) = sqrt(x^2 + 1).", "response": "Apply the chain rule: f'(x) = (x)/sqrt(x^2 + 1)."}
+{"prompt": "What is the derivative of f(x) = tan(3x)?", "response": "Use the chain rule: f'(x) = 3 sec^2(3x)."}
+{"prompt": "How do you differentiate f(x) = (x^3 + 2x)^4?", "response": "Apply the chain rule: f'(x) = 4(x^3 + 2x)^3 * (3x^2 + 2)."}
+{"prompt": "What is the derivative of f(x) = cos(2x^2)?", "response": "Use the chain rule: f'(x) = -4x sin(2x^2)."}
+{"prompt": "What is the derivative of f(x) = e^(x^3)?", "response": "Use the chain rule: f'(x) = 3x^2 e^(x^3)."}
+{"prompt": "How do you differentiate f(x) = (sin(x))^2?", "response": "Apply the chain rule: f'(x) = 2 sin(x) cos(x)."}
+{"prompt": "Differentiate f(x) = ln(cos(x)).", "response": "Apply the chain rule: f'(x) = -tan(x)."}
+{"prompt": "What is the derivative of f(x) = (x^3 - 1)^2?", "response": "Use the chain rule: f'(x) = 2(x^3 - 1)(3x^2) = 6x^2(x^3 - 1)."}
+{"prompt": "How do you differentiate f(x) = e^(2x + 1)?", "response": "Apply the chain rule: f'(x) = 2e^(2x + 1)."}
+{"prompt": "What is the derivative of f(x) = sin(4x)?", "response": "Use the chain rule: f'(x) = 4 cos(4x)."}
+{"prompt": "How do you differentiate f(x) = tan(x^2)?", "response": "Use the chain rule: f'(x) = 2x sec^2(x^2)."}
+{"prompt": "What is the derivative of f(x) = (x^3 + 2x)^2?", "response": "Use the chain rule: f'(x) = 2(x^3 + 2x)(3x^2 + 2)."}
+{"prompt": "How do you differentiate f(x) = cos(x^2 + 1)?", "response": "Apply the chain rule: f'(x) = -2x sin(x^2 + 1)."}
+{"prompt": "What is u-substitution used for in integrals?", "response": "U-substitution is used to simplify integrals by reversing the chain rule."}
+{"prompt": "How do you choose u in u-substitution?", "response": "Choose u to be a part of the integrand whose derivative is also present."}
+{"prompt": "What is the integral of e^(3x) dx using u-substitution?", "response": "Let u = 3x, then the integral becomes (1/3)e^(3x) + C."}
+{"prompt": "What is integration by parts used for?", "response": "Integration by parts is used to integrate products of functions."}
+{"prompt": "What is the formula for integration by parts?", "response": "The formula is \u222bu dv = uv - \u222bv du."}
+{"prompt": "What is the integral of x*sin(x) dx using integration by parts?", "response": "Let u = x and dv = sin(x) dx, resulting in -x*cos(x) + \u222bcos(x) dx."}
+{"prompt": "What is the LIATE rule for choosing u in integration by parts?", "response": "LIATE stands for Logarithmic, Inverse, Algebraic, Trigonometric, Exponential, guiding u selection."}
+{"prompt": "What is the integral of ln(x) dx using integration by parts?", "response": "Let u = ln(x) and dv = dx, resulting in x*ln(x) - x + C."}
+{"prompt": "How do you handle definite integrals with u-substitution?", "response": "Change the limits of integration according to the substitution and remove the constant factor."}
+{"prompt": "What is the integral of cos(2x) dx using u-substitution?", "response": "Let u = 2x, then the integral becomes (1/2)sin(2x) + C."}
+{"prompt": "What is the integral of x*e^x dx using integration by parts?", "response": "Let u = x and dv = e^x dx, resulting in x*e^x - e^x + C."}
+{"prompt": "How do you apply u-substitution to \u222b(2x+1)^3 dx?", "response": "Let u = 2x+1, then the integral becomes (1/8)(2x+1)^4 + C."}
+{"prompt": "What is the integral of e^x*cos(x) dx using integration by parts?", "response": "Apply integration by parts twice and solve for the original integral."}
+{"prompt": "What is the integral of tan(x) dx using u-substitution?", "response": "Let u = cos(x), then the integral becomes -ln|cos(x)| + C."}
+{"prompt": "What is the integral of x^2*e^x dx using integration by parts?", "response": "Apply integration by parts twice, letting u = x^2 and dv = e^x dx."}
+{"prompt": "How do you integrate \u222b(x^2 + 1)^(-1/2) dx using u-substitution?", "response": "Let u = x^2 + 1, then the integral becomes (1/2)\u222bu^(-1/2) du."}
+{"prompt": "What is the integral of sec^2(x) dx using u-substitution?", "response": "The integral is tan(x) + C, no substitution needed."}
+{"prompt": "What is the integral of 1/(x*ln(x)) dx using u-substitution?", "response": "Let u = ln(x), then the integral becomes ln|ln(x)| + C."}
+{"prompt": "What is the integral of x*sqrt(x+1) dx using u-substitution?", "response": "Let u = x+1, then the integral becomes (2/5)(x+1)^(5/2) - (2/3)(x+1)^(3/2) + C."}
+{"prompt": "How do you integrate \u222bx*sin(2x) dx using integration by parts?", "response": "Let u = x and dv = sin(2x) dx, then integrate by parts twice."}
+{"prompt": "What is the integral of arctan(x) dx using integration by parts?", "response": "Let u = arctan(x) and dv = dx, resulting in x*arctan(x) - (1/2)ln(1+x^2) + C."}
+{"prompt": "What is the integral of e^(-x) sin(x) dx using integration by parts?", "response": "Apply integration by parts twice and solve the resulting equation."}
+{"prompt": "How do you integrate \u222bx^3*e^(-x) dx using integration by parts?", "response": "Apply integration by parts multiple times, letting u = x^3 and dv = e^(-x) dx."}
+{"prompt": "What is the integral of ln(x^2) dx using integration by parts?", "response": "Let u = ln(x^2) and dv = dx, resulting in x*ln(x^2) - 2x + C."}
+{"prompt": "What is the integral of x^2*cos(x) dx using integration by parts?", "response": "Apply integration by parts twice, letting u = x^2 and dv = cos(x) dx."}
+{"prompt": "How do you integrate \u222b(x^2 + 1)^(-3/2) dx using u-substitution?", "response": "Let u = x, then the integral becomes \u222b(u^2 + 1)^(-3/2) du."}
+{"prompt": "What is the integral of x*sec^2(x) dx using integration by parts?", "response": "Let u = x and dv = sec^2(x) dx, resulting in x*tan(x) - \u222btan(x) dx."}
+{"prompt": "What is the integral of x*e^(x^2) dx using u-substitution?", "response": "Let u = x^2, then the integral becomes (1/2)e^(x^2) + C."}
+{"prompt": "How do you integrate \u222bx*sqrt(x^2 + 1) dx using u-substitution?", "response": "Let u = x^2 + 1, then the integral becomes (1/3)(x^2 + 1)^(3/2) + C."}
+{"prompt": "What is the integral of e^x*sin(x) dx using integration by parts?", "response": "Apply integration by parts twice and solve for the original integral."}
+{"prompt": "What is a differential equation?", "response": "An equation involving derivatives of a function and the function itself."}
+{"prompt": "What is the order of a differential equation?", "response": "The order is determined by the highest derivative present in the equation."}
+{"prompt": "What is a first-order differential equation?", "response": "It contains only the first derivative of the dependent variable."}
+{"prompt": "What is a separable differential equation?", "response": "Variables can be separated on different sides of the equation for integration."}
+{"prompt": "What is an integrating factor used for?", "response": "To solve linear first-order differential equations by making them exact."}
+{"prompt": "What is a homogeneous differential equation?", "response": "A differential equation where all terms are of the same degree in the variables."}
+{"prompt": "What is the general solution of a differential equation?", "response": "A solution containing all possible solutions with arbitrary constants."}
+{"prompt": "What is an initial condition in differential equations?", "response": "A condition used to find specific values for arbitrary constants in the general solution."}
+{"prompt": "What is a direction field?", "response": "A graphical representation of the solutions of a differential equation using slope segments."}
+{"prompt": "What is a Bernoulli equation?", "response": "A nonlinear differential equation that can be transformed into a linear equation with substitution."}
+{"prompt": "What is the Laplace transform used for in differential equations?", "response": "To solve differential equations by transforming them into algebraic equations."}
+{"prompt": "What is a Taylor series?", "response": "A representation of a function as an infinite sum of terms calculated from its derivatives at a point."}
+{"prompt": "What is the Maclaurin series?", "response": "A Taylor series expansion of a function about the point zero."}
+{"prompt": "What is the general form of a Taylor series?", "response": "f(x) = f(a) + f'(a)(x-a) + f''(a)(x-a)^2/2! + ..."}
+{"prompt": "What is the radius of convergence of a Taylor series?", "response": "The distance from the center to the nearest point where the series diverges."}
+{"prompt": "What is the Taylor series for e^x centered at 0?", "response": "1 + x + x^2/2! + x^3/3! + ..."}
+{"prompt": "What is the Taylor series for sin(x) centered at 0?", "response": "x - x^3/3! + x^5/5! - x^7/7! + ..."}
+{"prompt": "What is the Taylor series for cos(x) centered at 0?", "response": "1 - x^2/2! + x^4/4! - x^6/6! + ..."}
+{"prompt": "What is the Taylor series for ln(1+x) centered at 0?", "response": "x - x^2/2 + x^3/3 - x^4/4 + ... for |x| < 1"}
+{"prompt": "What is the Taylor series for 1/(1-x) centered at 0?", "response": "1 + x + x^2 + x^3 + ... for |x| < 1"}
+{"prompt": "How can Taylor series be used in differential equations?", "response": "To approximate solutions to differential equations near a specific point."}
+{"prompt": "What is the remainder term in Taylor series?", "response": "The difference between the function and its Taylor polynomial approximation."}
+{"prompt": "What is the Lagrange form of the remainder?", "response": "R_n(x) = f^{(n+1)}(c)(x-a)^{n+1}/(n+1)! for some c between a and x."}
+{"prompt": "What is the Taylor series for arctan(x) centered at 0?", "response": "x - x^3/3 + x^5/5 - x^7/7 + ... for |x| \u2264 1"}
+{"prompt": "What is the Taylor series for tan(x) centered at 0?", "response": "x + x^3/3 + 2x^5/15 + ..."}
+{"prompt": "How is the Taylor series of a function determined?", "response": "By computing the derivatives of the function at a point and plugging into the general formula."}
+{"prompt": "What is the purpose of Taylor series in calculus?", "response": "To approximate functions with polynomials and analyze their behavior near a point."}
+{"prompt": "What is the Taylor series of a polynomial function?", "response": "The polynomial itself, as higher-order derivatives beyond its degree are zero."}
+{"prompt": "What is the Taylor series for sqrt(1+x) centered at 0?", "response": "1 + x/2 - x^2/8 + x^3/16 - ..."}
+{"prompt": "What is the Taylor series for (1+x)^k centered at 0?", "response": "1 + kx + k(k-1)x^2/2! + k(k-1)(k-2)x^3/3! + ..."}
+{"prompt": "What is the Taylor series for e^{x^2} centered at 0?", "response": "1 + x^2 + x^4/2! + x^6/3! + ..."}
+{"prompt": "What is the Taylor series for e^{-x} centered at 0?", "response": "1 - x + x^2/2! - x^3/3! + ..."}
+{"prompt": "What is the Taylor series for sinh(x) centered at 0?", "response": "x + x^3/3! + x^5/5! + ..."}
+{"prompt": "What is the Taylor series for cosh(x) centered at 0?", "response": "1 + x^2/2! + x^4/4! + x^6/6! + ..."}
+{"prompt": "How can Taylor series be used to evaluate limits?", "response": "By approximating functions with polynomials for easier limit evaluation."}
+{"prompt": "What is the Taylor series for ln(1+x) centered at 1?", "response": "(x-1) - (x-1)^2/2 + (x-1)^3/3 - ... for |x-1| < 1"}

@@ -1,0 +1,163 @@
+{"prompt": "what is a pointer in c", "response": "A pointer stores a memory address (e.g. uint8_t *p = &x). Dereference with *p; on eZ80 ADL mode pointers are 24 bits (3 bytes)."}
+{"prompt": "how big is int on ez80 ce", "response": "In CEdev ADL mode, int and pointers are 24 bits (3 bytes, int24_t), short is 16 bits, and long is 32 bits."}
+{"prompt": "how do i read an appvar in cedev", "response": "Use fileioc: uint8_t h = ti_Open(\"NAME\", \"r\"); then ti_Read() or ti_GetDataPtr(h) for archived Flash pointers, and ti_Close(h)."}
+{"prompt": "what is ti_GetDataPtr used for", "response": "ti_GetDataPtr(h) returns a direct pointer to an open AppVar's payload in RAM or Flash archive without copying it."}
+{"prompt": "how do i use 8bpp lcd mode on ti84 ce", "response": "Set lcd_Control = (saved & ~0x0Eu) | 0x06u for 8bpp palettized VRAM at 0xD40000 (76,800 B), leaving 0xD52C00..0xD657FF free."}
+{"prompt": "how do i prevent stack overflow in ez80 c", "response": "Move large arrays (>256 B) out of local stack frames into static .bss globals, since TI-OS SPL stack is only ~4 KiB."}
+{"prompt": "how do i make a libload library in cedev", "response": "Write C sources with an exports.txt list and run ce-libify build --name MYLIB --depend fileioc to emit MYLIB.8xv and MYLIB.lib."}
+{"prompt": "what is undefined behavior in c", "response": "Operations with no standard guarantee: out-of-bounds access, signed overflow, null/dangling dereference, or use-after-free."}
+{"prompt": "what is volatile in c", "response": "volatile prevents compiler caching/reordering of loads and stores-required for hardware registers like 0xF20000 timers."}
+{"prompt": "what is the difference between memcpy and memmove", "response": "memcpy assumes non-overlapping buffers; memmove safely copies overlapping source and destination regions."}
+{"prompt": "What is a pointer in C?", "response": "A pointer is a variable that stores the memory address of another variable."}
+{"prompt": "How do you declare a pointer in C?", "response": "Use the asterisk symbol, e.g., int *ptr; declares a pointer to an integer."}
+{"prompt": "What is the size of a pointer in C?", "response": "The size depends on the system architecture, typically 4 bytes on 32-bit and 8 bytes on 64-bit systems."}
+{"prompt": "What is a null pointer in C?", "response": "A null pointer is a pointer that does not point to any valid memory location, usually initialized to 0."}
+{"prompt": "How do you dereference a pointer in C?", "response": "Use the asterisk operator, e.g., *ptr accesses the value at the memory address stored in ptr."}
+{"prompt": "What is pointer arithmetic in C?", "response": "Pointer arithmetic involves performing arithmetic operations on pointers, such as incrementing or decrementing them."}
+{"prompt": "What happens when you increment a pointer in C?", "response": "The pointer moves to the next element of the data type it points to, typically increasing by the size of the data type."}
+{"prompt": "How is an array name treated in C?", "response": "An array name is treated as a pointer to the first element of the array in most contexts."}
+{"prompt": "What is the difference between a pointer and an array in C?", "response": "An array is a collection of elements, while a pointer is a variable that holds a memory address."}
+{"prompt": "How do you access an array element using a pointer in C?", "response": "Use pointer arithmetic, e.g., *(arr + i) accesses the ith element of the array arr."}
+{"prompt": "What is a pointer to an array in C?", "response": "A pointer to an array points to the entire array, not just a single element."}
+{"prompt": "How do you declare a pointer to an array in C?", "response": "Use syntax like int (*ptr)[10]; to declare a pointer to an array of 10 integers."}
+{"prompt": "What is a pointer to a pointer in C?", "response": "A pointer to a pointer is a variable that holds the memory address of another pointer."}
+{"prompt": "How do you declare a pointer to a pointer in C?", "response": "Use syntax like int **ptr; to declare a pointer to a pointer to an integer."}
+{"prompt": "What is a multidimensional array in C?", "response": "A multidimensional array is an array of arrays, often used to represent matrices or tables."}
+{"prompt": "How do you access an element in a 2D array using pointers in C?", "response": "Use pointer arithmetic with the formula *(arr + i*cols + j) for a 2D array with cols columns."}
+{"prompt": "What is the relationship between arrays and pointers in C?", "response": "Arrays can be treated as pointers to their first element, but they are not the same."}
+{"prompt": "How is a function pointer declared in C?", "response": "Use syntax like int (*funcPtr)(int); to declare a pointer to a function returning int and taking an int argument."}
+{"prompt": "What is the purpose of the & operator in C?", "response": "The & operator returns the memory address of a variable."}
+{"prompt": "What is the purpose of the * operator in C?", "response": "The * operator is used to dereference a pointer, accessing the value at the memory address it points to."}
+{"prompt": "What is a pointer to a function in C?", "response": "A pointer to a function holds the address of a function and can be used to call it indirectly."}
+{"prompt": "How do you assign a function to a function pointer in C?", "response": "Use syntax like funcPtr = &functionName; or funcPtr = functionName;."}
+{"prompt": "What is a void pointer in C?", "response": "A void pointer is a generic pointer that can point to any data type, but must be cast before dereferencing."}
+{"prompt": "How do you declare a void pointer in C?", "response": "Use syntax like void *ptr; to declare a void pointer."}
+{"prompt": "What is the difference between a void pointer and a regular pointer in C?", "response": "A void pointer can point to any data type, while a regular pointer is type-specific."}
+{"prompt": "What is the purpose of the sizeof operator in C?", "response": "The sizeof operator returns the size in bytes of a variable or data type."}
+{"prompt": "How does pointer arithmetic work with different data types in C?", "response": "Pointer arithmetic adjusts the address by the size of the data type, not just one byte."}
+{"prompt": "What is a dangling pointer in C?", "response": "A dangling pointer points to a memory location that has been freed or is no longer valid."}
+{"prompt": "How can you avoid a dangling pointer in C?", "response": "Set the pointer to NULL after freeing the memory it points to."}
+{"prompt": "What is the difference between a pointer and a reference in C?", "response": "C does not have references; pointers are used to achieve similar functionality."}
+{"prompt": "How do you pass an array to a function in C?", "response": "Pass the array name, which decays to a pointer to the first element."}
+{"prompt": "What is a static array in C?", "response": "A static array is an array with a fixed size determined at compile time."}
+{"prompt": "What is a dynamic array in C?", "response": "A dynamic array is an array whose size can be changed during runtime using functions like malloc and realloc."}
+{"prompt": "How do you dynamically allocate memory for an array in C?", "response": "Use the malloc function, e.g., int *arr = (int*)malloc(size * sizeof(int));."}
+{"prompt": "What is the purpose of the realloc function in C?", "response": "The realloc function is used to resize a previously allocated block of memory."}
+{"prompt": "How do you free dynamically allocated memory in C?", "response": "Use the free function, e.g., free(arr); to release memory allocated with malloc or realloc."}
+{"prompt": "What is a pointer to a function pointer in C?", "response": "A pointer to a function pointer is a variable that holds the address of a function pointer."}
+{"prompt": "What is a struct in C?", "response": "A struct is a composite data type that groups variables of different data types under a single name."}
+{"prompt": "How are struct members aligned in memory?", "response": "Struct members are aligned according to their own alignment requirements, potentially leaving gaps for alignment."}
+{"prompt": "What is a union in C?", "response": "A union is a special data type that allows storing different data types in the same memory location."}
+{"prompt": "How much memory does a union occupy?", "response": "A union occupies the size of its largest member, as all members share the same memory space."}
+{"prompt": "What is the purpose of a struct?", "response": "A struct is used to group related variables of different types into a single unit for easier data handling."}
+{"prompt": "Can a struct contain a union?", "response": "Yes, a struct can contain a union as one of its members."}
+{"prompt": "What is padding in struct memory layout?", "response": "Padding is extra space added between struct members to ensure proper alignment for efficient memory access."}
+{"prompt": "How can you prevent padding in a struct?", "response": "You can use compiler-specific pragmas or pack directives to minimize or eliminate padding in a struct."}
+{"prompt": "What is the difference between a struct and a union?", "response": "A struct allows each member to be accessed independently, while a union shares the same memory space for all members."}
+{"prompt": "What is the alignment of a struct?", "response": "The alignment of a struct is determined by the strictest alignment requirement of its members."}
+{"prompt": "How is a struct initialized in C?", "response": "A struct is initialized by listing values in braces, corresponding to each member in order."}
+{"prompt": "Can a struct contain a function pointer?", "response": "Yes, a struct can contain a function pointer as one of its members."}
+{"prompt": "What is the purpose of a union?", "response": "A union is used when multiple data types need to be stored in the same memory location at different times."}
+{"prompt": "What is bitfield in a struct?", "response": "A bitfield is a member of a struct that specifies the number of bits to be used for that member."}
+{"prompt": "What is the main advantage of a union?", "response": "The main advantage is memory efficiency when multiple data types need to be stored in the same space."}
+{"prompt": "How do you access a struct member?", "response": "You access a struct member using the dot operator (.) with the struct instance."}
+{"prompt": "How do you access a union member?", "response": "You access a union member using the dot operator (.) with the union instance."}
+{"prompt": "What is the size of an empty struct in C?", "response": "An empty struct in C has a size of 1 byte to ensure it has a distinct address."}
+{"prompt": "Can a struct be passed by value in C?", "response": "Yes, a struct can be passed by value, which creates a copy of the entire struct."}
+{"prompt": "How do you pass a struct by reference in C?", "response": "You pass a struct by reference by passing a pointer to the struct."}
+{"prompt": "What is the difference between struct and class in C++?", "response": "In C++, a class is a struct with default private access, while a struct has default public access."}
+{"prompt": "What is the size of a struct with two char members?", "response": "The size is typically 2 bytes, assuming no padding is added."}
+{"prompt": "What is the size of a struct with a char and an int?", "response": "The size depends on alignment, but it's usually 4 or 8 bytes including padding."}
+{"prompt": "What is the purpose of the offsetof macro?", "response": "The offsetof macro is used to calculate the byte offset of a struct member within the struct."}
+{"prompt": "Can a struct contain another struct?", "response": "Yes, a struct can contain another struct as a member."}
+{"prompt": "What is the main disadvantage of a union?", "response": "The main disadvantage is that only one member can be used at a time, leading to potential data loss."}
+{"prompt": "How do you declare a struct in C?", "response": "You declare a struct using the struct keyword followed by the struct name and member list in braces."}
+{"prompt": "How do you declare a union in C?", "response": "You declare a union using the union keyword followed by the union name and member list in braces."}
+{"prompt": "What is the size of a struct with a char and a short?", "response": "The size depends on alignment, but it's typically 4 bytes including padding."}
+{"prompt": "What is the size of a struct with a short and an int?", "response": "The size is typically 8 bytes, assuming no padding is added."}
+{"prompt": "What is the purpose of the __attribute__((packed)) directive?", "response": "It is used to remove padding from structs to make them more memory-efficient."}
+{"prompt": "Can a struct be dynamically allocated in C?", "response": "Yes, a struct can be dynamically allocated using malloc or calloc."}
+{"prompt": "How do you free a dynamically allocated struct?", "response": "You free a dynamically allocated struct using the free() function."}
+{"prompt": "What is the size of a struct with a single int member?", "response": "The size is typically 4 bytes, as it aligns with the int size."}
+{"prompt": "What is the size of a struct with a single float member?", "response": "The size is typically 4 bytes, as it aligns with the float size."}
+{"prompt": "What is the size of a struct with a single double member?", "response": "The size is typically 8 bytes, as it aligns with the double size."}
+{"prompt": "What is the size of a struct with a char and a double?", "response": "The size is typically 12 bytes, including padding for alignment."}
+{"prompt": "What is the size of a struct with a char and a long long?", "response": "The size is typically 16 bytes, including padding for alignment."}
+{"prompt": "What is the size of a struct with a char and a long?", "response": "The size is typically 8 bytes, including padding for alignment."}
+{"prompt": "What is the purpose of CEdev?", "response": "CEdev is a development environment for creating applications for the TI-84 Plus CE calculator."}
+{"prompt": "How do you compile code with CEdev?", "response": "Use the built-in compiler to convert source code into a .8xp file for the calculator."}
+{"prompt": "What is a fileioc in CEdev?", "response": "Fileioc is a file I/O library for handling file operations in CEdev applications."}
+{"prompt": "What does AppVars store in CEdev?", "response": "AppVars store application-specific data and settings for CEdev programs."}
+{"prompt": "How do you access VRAM on the CE?", "response": "VRAM is accessed via memory addresses using low-level programming techniques in CEdev."}
+{"prompt": "What is 8bpp VRAM used for?", "response": "8bpp VRAM stores pixel data for graphics using 8 bits per pixel for color depth."}
+{"prompt": "Can CEdev applications use AppVars?", "response": "Yes, CEdev applications can create and use AppVars for data storage."}
+{"prompt": "What is the size of VRAM on the CE?", "response": "The CE has 192 KB of VRAM for displaying graphics."}
+{"prompt": "How does 8bpp affect color depth?", "response": "8bpp allows 256 distinct colors per pixel for graphics on the CE."}
+{"prompt": "What is the main use of fileioc in CEdev?", "response": "Fileioc enables reading from and writing to files on the calculator's storage."}
+{"prompt": "How do you create an AppVar in CEdev?", "response": "Use the CEdev IDE to generate and compile an AppVar from source code."}
+{"prompt": "What is the role of the AppVar header?", "response": "The header contains metadata about the AppVar's name, size, and type."}
+{"prompt": "Can multiple AppVars share the same name?", "response": "No, each AppVar must have a unique name on the calculator."}
+{"prompt": "How is VRAM mapped in memory?", "response": "VRAM is mapped to specific memory addresses accessible via the calculator's architecture."}
+{"prompt": "What is the maximum size of an AppVar?", "response": "An AppVar can be up to 128 KB in size on the TI-84 Plus CE."}
+{"prompt": "What is the difference between VRAM and RAM on the CE?", "response": "VRAM is for graphics, while RAM is used for program execution and data storage."}
+{"prompt": "How do you clear VRAM in CEdev?", "response": "Use memory functions to reset VRAM contents to default values."}
+{"prompt": "What is the advantage of using 8bpp over 4bpp?", "response": "8bpp offers a wider range of colors for more detailed graphics."}
+{"prompt": "What is the main limitation of VRAM on the CE?", "response": "VRAM is limited to 192 KB, restricting the size of displayed graphics."}
+{"prompt": "How do you read from VRAM in CEdev?", "response": "Use direct memory access functions to read pixel data from VRAM."}
+{"prompt": "What is the role of the AppVar in calculator programs?", "response": "AppVars store persistent data that can be accessed by multiple programs."}
+{"prompt": "What is the CEdev file format for applications?", "response": "CEdev applications are compiled into .8xp files for execution on the calculator."}
+{"prompt": "How do you write to VRAM in CEdev?", "response": "Use memory manipulation functions to update pixel values in VRAM."}
+{"prompt": "What is the primary use of fileioc in CEdev programs?", "response": "Fileioc is used to manage file input and output operations in CEdev programs."}
+{"prompt": "What is the difference between AppVars and regular files on the CE?", "response": "AppVars are accessible by programs, while regular files are for user data."}
+{"prompt": "How is VRAM used in the calculator's display system?", "response": "VRAM holds the current screen image for the calculator's LCD display."}
+{"prompt": "What is the memory address range of VRAM on the CE?", "response": "VRAM starts at 0x2000000 and ends at 0x2003000."}
+{"prompt": "How can CEdev programs interact with VRAM directly?", "response": "By using pointers and memory functions to access VRAM addresses directly."}
+{"prompt": "What is the benefit of using AppVars in CEdev applications?", "response": "AppVars allow applications to save and retrieve data between sessions."}
+{"prompt": "What is the maximum number of AppVars on a CE calculator?", "response": "There is no strict limit, but storage space is a practical constraint."}
+{"prompt": "What is the main function of the fileioc library in CEdev?", "response": "Fileioc provides functions for reading, writing, and managing files on the calculator."}
+{"prompt": "How can 8bpp be used to optimize graphics on the CE?", "response": "8bpp allows for detailed yet efficient use of memory for graphic displays."}
+{"prompt": "What is the role of VRAM in the calculator's memory management?", "response": "VRAM is reserved for graphics, separate from the main RAM used by applications."}
+{"prompt": "What is the significance of the AppVar name in CEdev programming?", "response": "The name is used to identify and access the AppVar within the calculator's file system."}
+{"prompt": "How does CEdev support VRAM manipulation in programs?", "response": "Through built-in functions and memory access routines for VRAM."}
+{"prompt": "What is the recommended way to handle VRAM in CEdev programs?", "response": "Use provided APIs to ensure correct and efficient VRAM access."}
+{"prompt": "What is the role of 8bpp in calculator graphics?", "response": "8bpp defines the color depth of pixel data stored in VRAM."}
+{"prompt": "How do you convert an image to 8bpp for use in VRAM?", "response": "Use image editing tools to reduce color depth to 8 bits per pixel."}
+{"prompt": "What is the main limitation of using 8bpp for graphics on the CE?", "response": "It limits the number of colors to 256 per pixel."}
+{"prompt": "What is undefined behavior in C?", "response": "Undefined behavior is when the C standard does not specify the outcome of a program, leading to unpredictable results."}
+{"prompt": "Can undefined behavior cause crashes?", "response": "Yes, undefined behavior can lead to crashes, data corruption, or unexpected program behavior."}
+{"prompt": "What is the volatile keyword in C?", "response": "The volatile keyword tells the compiler not to optimize accesses to a variable, ensuring it is read from memory each time."}
+{"prompt": "Why use volatile with hardware registers?", "response": "Hardware registers may change unexpectedly, so volatile ensures the compiler reads them each time."}
+{"prompt": "Can volatile prevent compiler optimizations?", "response": "Yes, volatile prevents the compiler from optimizing away reads or writes to the variable."}
+{"prompt": "Is volatile a substitute for proper synchronization?", "response": "No, volatile does not provide thread safety or atomic operations; it only prevents optimizations."}
+{"prompt": "What is the ce-libify tool used for?", "response": "ce-libify is used to convert C libraries into a format compatible with the TI-84+ CE calculator."}
+{"prompt": "Does ce-libify handle undefined behavior?", "response": "No, ce-libify does not resolve undefined behavior; it only packages code for the calculator."}
+{"prompt": "What does ce-libify require for input?", "response": "ce-libify requires C code that is compatible with the TI-84+ CE's hardware and OS."}
+{"prompt": "Can ce-libify detect volatile usage?", "response": "No, ce-libify does not analyze code for volatile usage; it only compiles and packages it."}
+{"prompt": "What is a common use case for ce-libify?", "response": "Creating custom libraries for the TI-84+ CE, such as game engines or utilities."}
+{"prompt": "Does ce-libify support C99 features?", "response": "Yes, ce-libify supports C99 features as long as they are compatible with the TI-84+ CE."}
+{"prompt": "What is an example of undefined behavior in C?", "response": "Modifying a variable in a loop condition without proper synchronization is an example of undefined behavior."}
+{"prompt": "Can undefined behavior vary across compilers?", "response": "Yes, undefined behavior can produce different results on different compilers or platforms."}
+{"prompt": "What is the purpose of the volatile qualifier?", "response": "The volatile qualifier ensures the compiler does not optimize away reads or writes to a variable."}
+{"prompt": "How is volatile different from const?", "response": "const indicates a variable should not change, while volatile indicates it may change unexpectedly."}
+{"prompt": "Can volatile be used with pointers?", "response": "Yes, volatile can be used with pointers to indicate the pointed-to data may change unexpectedly."}
+{"prompt": "What does ce-libify do with header files?", "response": "ce-libify includes header files with the library to ensure proper compilation."}
+{"prompt": "What is the output format of ce-libify?", "response": "The output format of ce-libify is a .lib file compatible with the TI-84+ CE."}
+{"prompt": "Can ce-libify handle C++ code?", "response": "No, ce-libify is designed for C code and does not support C++ features."}
+{"prompt": "What is a common issue when using ce-libify?", "response": "A common issue is ensuring the C code is compatible with the TI-84+ CE's hardware and OS."}
+{"prompt": "Can ce-libify resolve linking errors?", "response": "No, ce-libify does not resolve linking errors; it only packages the code."}
+{"prompt": "What is required to use ce-libify?", "response": "A C compiler, such as GCC, and the ce-libify toolchain are required to use ce-libify."}
+{"prompt": "What is the role of the TI-84+ CE's OS in ce-libify?", "response": "The OS ensures compatibility and provides necessary runtime support for ce-libify libraries."}
+{"prompt": "Can ce-libify generate dynamic libraries?", "response": "No, ce-libify generates static libraries for the TI-84+ CE."}
+{"prompt": "What is a benefit of using ce-libify?", "response": "It simplifies the process of creating and using custom libraries on the TI-84+ CE."}
+{"prompt": "Can ce-libify handle recursive functions?", "response": "Yes, as long as the recursion is compatible with the TI-84+ CE's stack limitations."}
+{"prompt": "What is an example of undefined behavior involving pointers?", "response": "Dereferencing a null pointer is an example of undefined behavior in C."}
+{"prompt": "How does the compiler handle volatile variables?", "response": "The compiler generates code to read from and write to volatile variables without optimization."}
+{"prompt": "What is the effect of undefined behavior on program reliability?", "response": "Undefined behavior reduces program reliability, making it unpredictable and potentially unsafe."}
+{"prompt": "Can ce-libify detect syntax errors in C code?", "response": "No, ce-libify does not detect syntax errors; it relies on the compiler for that."}
+{"prompt": "What is the primary purpose of ce-libify?", "response": "The primary purpose of ce-libify is to package C code into a format usable by the TI-84+ CE."}
+{"prompt": "What is the role of the linker in ce-libify?", "response": "The linker combines object files into a single library file compatible with the TI-84+ CE."}
+{"prompt": "Can ce-libify support external dependencies?", "response": "No, ce-libify requires all dependencies to be included in the library for compatibility."}
+{"prompt": "What is the impact of using volatile on performance?", "response": "Using volatile can reduce performance due to the lack of compiler optimizations."}
+{"prompt": "What is the difference between undefined and unspecified behavior?", "response": "Undefined behavior has no specified outcome, while unspecified behavior has outcomes defined by the implementation."}
+{"prompt": "What is the main use of volatile in embedded systems?", "response": "Volatile is used in embedded systems to ensure hardware registers are read correctly."}
+{"prompt": "Can ce-libify convert a C library into a TI-84+ CE app?", "response": "Yes, ce-libify can convert C libraries into apps compatible with the TI-84+ CE."}

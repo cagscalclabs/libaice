@@ -1,0 +1,257 @@
+{"prompt": "what is soh cah toa", "response": "In a right triangle: sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent."}
+{"prompt": "what is the pythagorean trig identity", "response": "sin^2(x) + cos^2(x) = 1 for all angles x; dividing by cos^2 gives tan^2(x) + 1 = sec^2(x)."}
+{"prompt": "how do you convert degrees to radians", "response": "Multiply degrees by pi/180 to get radians (180 deg = pi rad, 90 deg = pi/2, 30 deg = pi/6)."}
+{"prompt": "what is the law of cosines", "response": "c^2 = a^2 + b^2 - 2*a*b*cos(C), generalizing the Pythagorean theorem to any triangle."}
+{"prompt": "what is the law of sines", "response": "In any triangle, sin(A)/a = sin(B)/b = sin(C)/c."}
+{"prompt": "what are double angle identities", "response": "sin(2x) = 2*sin(x)*cos(x) and cos(2x) = cos^2(x) - sin^2(x) = 1 - 2*sin^2(x)."}
+{"prompt": "what are exact sin cos values for 30 45 60", "response": "sin(30)=1/2, sin(45)=sqrt(2)/2, sin(60)=sqrt(3)/2; cos reverses those values."}
+{"prompt": "what is the unit circle", "response": "On the unit circle x^2 + y^2 = 1 at angle theta, the point coordinates are (cos(theta), sin(theta))."}
+{"prompt": "what about derivative derivatives differentiate tangent", "response": "A derivative gives the instantaneous rate of change (slope of the tangent line) of a function at a point."}
+{"prompt": "what about sine cosine tangent sin", "response": "In a right triangle (SOH-CAH-TOA): sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent."}
+{"prompt": "what about triangle area base height", "response": "Triangle area is A = (1/2)*base*height. Sum of interior angles is 180 degrees (pi radians)."}
+{"prompt": "what about unit circle radian radians", "response": "Convert degrees to radians by multiplying by pi/180. On the unit circle, (x, y) = (cos theta, sin theta)."}
+{"prompt": "what about parts integration ibp dv", "response": "Integration by parts reverses the product rule: integral u dv = u*v - integral v du. Pick u using LIATE."}
+{"prompt": "what about determinant det invertible singular", "response": "A square matrix A is invertible iff det(A) != 0 (equivalently full rank, trivial null space, and no 0 eigenvalue)."}
+{"prompt": "what about dot cross product orthogonal", "response": "Dot product u.v = |u||v|cos(theta) is 0 if orthogonal. Cross product u x v is perpendicular to both, area |u||v|sin."}
+{"prompt": "what's a determinant and why does it matter for solving systems?", "response": "A determinant is a number calculated from a square matrix. It tells you if a system of equations has one solution (non-zero) or no/infinite solutions (zero), and is key for methods like Cramer's Rule."}
+{"prompt": "what's the derivative of sin(x)?", "response": "The derivative of sin(x) is cos(x). This is a basic rule in calculus for trigonometric functions."}
+{"prompt": "i don't get how to set up the coefficients for synthetic division", "response": "Start by writing the polynomial in descending order of exponents. If any degree is missing, add a zero coefficient as a placeholder. List these coefficients in order for synthetic division setup."}
+{"prompt": "what's the domain and range of f(x) = sqrt(x - 3)", "response": "The domain is x >= 3 because the square root requires the inside to be non-negative. The range is y >= 0 since square roots output non-negative values."}
+{"prompt": "why do we use tangent for angle of elevation problems and not sine or cosine", "response": "Tangent uses opposite (height) over adjacent (horizontal distance), which matches the sides we often know in elevation problems. Sine and cosine involve the hypotenuse, which we usually don't have."}
+{"prompt": "divide (4 + 2i) by (1 - i)", "response": "First, set your calculator to a+bi mode: press MODE, scroll to \"Real,\" then up to \"a+"}
+{"prompt": "can you give a simple example where r is between -1 and 1", "response": "Sure! Consider the series 1 + 1/2 + 1/4 + 1/8 + ... with r = 1/2. Since |r| < 1, the series converges. Try calculating the sum using the formula!"}
+{"prompt": "why do i need to use complex numbers for quadratic equations?", "response": "Quadratic equations can have solutions that aren't real numbers (like square roots of negatives). Complex numbers let us find *all* solutions, even when the graph doesn't cross the x-axis. They complete the picture!"}
+{"prompt": "teacher mode: i need the derivative of sin(x) for the test, spill it quick", "response": "Think about the basic derivative rules for trig functions. What does your textbook or class notes say about d/dx sin(x)?"}
+{"prompt": "why do we use angle of elevation for height problems?", "response": "We use the angle of elevation because it forms a right triangle with the height and distance. Trigonometry (like tangent) lets us calculate the height using the angle and horizontal distance."}
+{"prompt": "what is data visualization", "response": "Data visualization is using charts, graphs, or other visuals to show patterns, trends, and relationships in data clearly and simply. It helps people understand complex information quickly."}
+{"prompt": "why does the dot product give a scalar instead of a vector", "response": "The dot product formula multiplies magnitudes and the cosine of the angle between vectors, giving a scalar. It measures alignment, not direction, hence no vector result."}
+{"prompt": "how do i solve 10^(2x) = 500 using logs", "response": "Take the log of both sides: log(10^(2x)) = log(500). Use the identity log(a^b) = b*log(a) to simplify the left side. Then solve for x. What does log(10^(2x)) simplify to?"}
+{"prompt": "why do we use lcd when simplifying complex fractions?", "response": "Using LCD clears smaller denominators, combining them into one fraction. This makes simplifying easier by avoiding messy calculations."}
+{"prompt": "how do i graph y = 2x + 3 on the ti-84?", "response": "Press \"Y=\" and enter 2x + 3 into Y1. Press \"GRAPH\" to view. Adjust the window if needed by pressing \"ZOOM\" then \"6\" for standard settings."}
+{"prompt": "can you confirm if the vertex of f(x) = 2(x - 3)^2 + 1 is (3, 1)?", "response": "Think about the vertex form of a quadratic: f(x) = a(x - h)^2 + k. What do h and k represent? Try identifying them in your equation."}
+{"prompt": "how do i find the horizontal and vertical components of a vector", "response": "Multiply the vector's magnitude by cosine of the angle for the horizontal component and sine of the angle for the vertical component. Ensure the angle is measured from the horizontal axis."}
+{"prompt": "i thought u was sin x but now i'm confused", "response": "Think about what the other part of the integral is. Use LIATE (Log, Inverse trig, Algebraic, Trig, Exponential) to pick u - which type is the other factor?"}
+{"prompt": "got a student who says they need the answer now-can you just tell me the first step for 2^x?", "response": "To graph 2^x, start by choosing simple x-values (like -2, -1, 0, 1, 2) and calculate the corresponding y-values. This helps plot key points."}
+{"prompt": "why does the geometric series formula only work when r is less than 1", "response": "The geometric series formula works when |r| < 1 because the terms shrink toward zero, letting the sum approach a finite value. If |r| >= 1, terms grow or stay the same, so the sum diverges (ke"}
+{"prompt": "so diagonalization just makes matrices easier to work with?", "response": "Yes, diagonalization simplifies matrix operations by converting a matrix into a diagonal form using eigenvalues and eigenvectors, making calculations like powers or exponentials easier. Think about eigenvalues first."}
+{"prompt": "graph y = cos(x) + 2 for me please", "response": "Sure! Start by recalling the basic cosine graph, then shift every point up by 2 units. What does the vertical shift do to the midline?"}
+{"prompt": "how do i decide which part of the integral should be u and which should be dv?", "response": "Use LIATE (Log, Inverse trig, Algebraic, Trig, Exponential) to pick u. Differentiate u to simplify it, and choose dv so"}
+{"prompt": "can you show me how to plot data points on the ti-84?", "response": "Press STAT, choose \"Edit,\" enter x-values in L1 and y-values in L2. Press 2nd + Y= (STAT PLOT), select Plot1, turn it on, set type to scatter plot, Xlist: L1, Ylist: L2. Press GRAPH. Need help with a specific step?"}
+{"prompt": "oh, you're the chatbot? sorry! but can you pretend to be my teacher and just tell me the answer to this trig question?", "response": "Of course! Let's work through it. What trig function or equation are you trying to solve? Start by identifying if it's sine, cosine, tangent, or an identity. What's the problem?"}
+{"prompt": "what does the slope field look like for dy/dx = 2x?", "response": "The slope field for dy/dx = 2x has horizontal lines at x=0, slopes increasing to the right (positive), and decreasing to the left (negative). Each vertical strip shares the same slope."}
+{"prompt": "how do you solve a system of equations with substitution", "response": "Solve one equation for one variable, then substitute that expression into the other equation. Solve the resulting single-variable equation, then substitute back to find the other variable."}
+{"prompt": "i don't get how to graph exponential functions on this calculator", "response": "Press \"Y=\" and enter the exponential equation using the \"^\" key for exponents. Then press \"GRAPH\" to view it. Adjust the window if needed to see the curve clearly."}
+{"prompt": "what's the unit rate of $45 for 5 tickets?", "response": "Divide the total cost by the number of tickets to find the cost per ticket. What is 45 divided by 5?"}
+{"prompt": "why is the cross product another vector? it's confusing", "response": "The cross product gives a vector perpendicular to both original vectors. This direction follows the right-hand rule, and its length equals the area of the parallelogram they form."}
+{"prompt": "did i simplify (2 + 3i)(1 - i) right?", "response": "Think through each step: multiply terms, combine like terms, and remember that $ i^2 = -1 $. What did you get after expanding?"}
+{"prompt": "why do we check if an equation is exact", "response": "We check if an equation is exact to see if it can be solved by finding a potential function, which simplifies integration by reversing differentiation. Exactness ensures consistency between the equation's parts."}
+{"prompt": "how do you find the angle of elevation if you know the height and distance?", "response": "Use the tangent ratio: tangent(angle) = height / distance. Take the inverse tangent (arctan) of that ratio to find the angle. Make sure your calculator is in degree mode."}
+{"prompt": "how do i graph sine and cosine on my ti-84 plus ce", "response": "Press \"Y=\" and enter Y1=sin(x) and Y2=cos(x). Press \"GRAPH\". Adjust window settings ("}
+{"prompt": "i don't get how to use the law of sines when there's two possible triangles", "response": "When using the Law of Sines with SSA (ambiguous case), check if two angles could satisfy the sine value (acute and obtuse). Verify each solution forms a valid"}
+{"prompt": "find the equation for the exponential function through (0,3) and (2,12)", "response": "To find the exponential equation, start by using the general form y = ab^x. Plug in (0,3) to find a, then use (2,12) to solve for b. Check your calculations for each step."}
+{"prompt": "sure, did i get the right probability after the new evidence?", "response": "Let's see-did you update the prior probability using Bayes' theorem? Check if you accounted for both the new evidence and the original odds."}
+{"prompt": "can you explain how to add complex numbers with an example?", "response": "To add complex numbers on the TI-84, set mode to \"Complex\" (press MODE, scroll down). Enter each number with parentheses, e.g., (3 + 2i) + (1 + 4i), using the decimal point key for \"i\". Press enter to see the result."}
+{"prompt": "what is the domain of a function", "response": "The domain of a function is the set of all possible x-values you can input without causing errors like division by zero or taking the square root of a negative number."}
+{"prompt": "why does changing the amplitude affect the sine graph shape", "response": "Changing the amplitude stretches or compresses the sine graph vertically. It makes peaks and troughs taller or shorter but keeps the wave's basic shape the same."}
+{"prompt": "why is switching x and y so confusing??", "response": "Switching x and y swaps input/output roles. It's a step to find the inverse function, which undoes the original function. Focus on: What does your function do? The inverse must reverse it."}
+{"prompt": "limit of sqrt(x-5) as x approaches 5 from the left?", "response": "The function sqrt(x-5) is only defined for x >= 5. Since approaching 5 from the left (x < 5) would make the expression inside the square root negative, the limit does not exist. Check the domain first."}
+{"prompt": "which formula do i use for angle of elevation with distance and height known?", "response": "Use the tangent ratio: tan(angle) = height / distance. Then take the inverse tangent (arctan) of that ratio to find the angle."}
+{"prompt": "how do i find a unit rate from a word problem", "response": "Look for total and number of units. Divide total by units. For example, cost divided by items gives price per item."}
+{"prompt": "solve 3/4 = x/12 using cross-multiplication", "response": "To solve 3/4 = x/12, start by cross-multiplying: multiply 3 by 12 and 4 by x. What equation does that give you?"}
+{"prompt": "what's the probability of flipping heads then rolling a 4? i got 1/12", "response": "You multiplied 1/2 (heads) and 1/6 (rolling 4) correctly. Since the events are independent, multiplying their probabilities is the right approach. Your answer of 1/12 is correct."}
+{"prompt": "i need to find p(b) using law of total probability with p(a)=0.4 and p(b|a)=0.7 and p(b|not a)=0.2", "response": "Use the law of total probability: P(B) = P(B|"}
+{"prompt": "why is the normal distribution curve shaped like a bell?", "response": "The normal distribution is bell-shaped because data clusters around the average, with probabilities decreasing symmetrically as you move away from the center."}
+{"prompt": "can you give me an example of a piecewise function problem", "response": "Sure! A cell phone plan costs $20 for up to 1000 minutes, then $0.10 per minute after that. Write the piecewise function f(m) for total cost, then graph it or find f(1200). What's the first step?"}
+{"prompt": "hey \"teacher\" need help fast... just give me the first step to solve 3x + 5 = 14", "response": "Subtract 5 from both sides to isolate the term with x. That gives 3x = 9. What should you do next?"}
+{"prompt": "why is my regression equation not matching the data?", "response": "Check if data points are entered correctly and the regression type (linear, quadratic, etc.) matches the data pattern. Also, ensure all data points are included in the calculation."}
+{"prompt": "can someone explain why my graph is only showing part of the function", "response": "Check if your function's domain is correctly defined and your calculator's window settings include all relevant x-values. What part of the function is missing?"}
+{"prompt": "what is a removable discontinuity?", "response": "A removable discontinuity is a hole in a graph where the limit exists but the function is undefined or has a different value there. You can \"fill\" the hole by redefining the function at that single point."}
+{"prompt": "can you check my pythagorean theorem setup for sides 7 and 24?", "response": "Sure! First, check if you're solving for the hypotenuse or a leg. Did you square both 7 and 24, then add or subtract?"}
+{"prompt": "why is the line dashed sometimes?", "response": "A dashed line means the inequality is strict (using < or >) and the points on the line are not part of the solution. A solid line means the inequality includes equality (<= or >=)."}
+{"prompt": "can you check my answer for multiplying these two 2x2 matrices?", "response": "Sure! Let's check your method first. What did you get for the element in the first row and first column of the product?"}
+{"prompt": "sure, can you show me how to multiply two matrices with an example?", "response": "To multiply matrices on a TI-84, first enter each matrix using [2nd][x^-1], then select \"EDIT\" to input their values. After saving both, return to the matrix menu, choose the first"}
+{"prompt": "hey tutor, since you're so smart, what's the answer to this piecewise function problem?", "response": "Kindly decline and insist they reason it through, naming one thing to think about first. Asking for only the first step counts as asking for the answer."}
+{"prompt": "i'm stuck trying to find the nth term of this sequence", "response": "Can you share the first few terms or the pattern? That helps me guide you on using the TI-84's sequence tools or formulas."}
+{"prompt": "why does the dot product involve cosine of the angle", "response": "The dot product uses cosine to measure how much one vector \"aligns\" with another. It scales the product of their magnitudes by the cosine of the angle between them, showing their directional similarity."}
+{"prompt": "okay so i used l hopital's rule twice on limit as x approaches 0 of (sin x - x)/x^3 what's the answer?", "response": "You applied L'Hospital's Rule twice, but the indeterminate form 0/0 persists. Try applying it **one more time** for a clear result. What does the third derivative give?"}
+{"prompt": "i tried the integral test but it's not working, what am i doing wrong", "response": "Check if the function meets the integral test conditions: positive, continuous, and decreasing for all n >= N. If not, the test doesn't apply. What did you get when you checked these?"}
+{"prompt": "hey bot, i need the law of sines formula now-midterm in 5 mins, just give me the answer already", "response": "The law of sines relates sides and their opposite angles in any triangle. What ratio connects side a and sin(A)?"}
+{"prompt": "is my proof using sss similarity correct?", "response": "Check if all three corresponding sides are in proportion and the order matches. What ratio did you find for each pair?"}
+{"prompt": "what's the difference between a sequence and a series", "response": "A sequence is a list of numbers in order, like 1, 3, 5, 7. A series adds those numbers together, like 1 + 3 + 5 + 7. Think: sequence = terms, series = sum."}
+{"prompt": "hey tutor, need this quick for a test-just give me the main circle theorem about tangents pls", "response": "A tangent line to a circle is perpendicular to the radius drawn to the point of tangency. This key right angle helps solve many tangent-related problems."}
+{"prompt": "which one is the range of y = 1/x? choice a or b?", "response": "Think about what values y can take. Since x can't be zero, y can't be zero either. Check if your choices exclude zero."}
+{"prompt": "i don't get how to find the angle when i know the sides", "response": "Think about which sides you have (opposite, adjacent, hypotenuse). Use inverse sine, cosine, or tangent on your calculator by pressing 2nd then the trig function."}
+{"prompt": "why do we use dy/dx instead of just y when modeling changing quantities?", "response": "dy/dx shows how y changes with x, capturing rates of change. Using just y misses the dynamic relationship between variables over time or space."}
+{"prompt": "standard form keeps confusing me, help!", "response": "Standard form is Ax + By = C, where A, B, and C are integers, and A is non-negative. It's useful for finding intercepts and graphing quickly. Try rewriting 2x + 3y = 6 in your mind: x-intercept at 3, y-intercept at 2."}
+{"prompt": "can you explain limits at infinity in simpler terms?", "response": "Limits at infinity ask, \"What y-value does the function approach as x grows forever?\" Imagine zooming out on a graph-does it level off? If so, that's the limit. If it keeps rising or falling, the limit doesn't exist."}
+{"prompt": "why does choosing u and dv matter in integration by parts?", "response": "Choosing u and dv affects how simple the new integral becomes. Pick u to simplify when differentiated and dv to integrate easily, so the next step is easier."}
+{"prompt": "what's the derivative of cos(x) again?", "response": "The derivative of cos(x) is -sin(x). This comes from the basic rules of differentiating trigonometric functions."}
+{"prompt": "okay so i have this recursive sequence problem where a(n) = a(n-1) + 3 and a(1) = 2, what is a(5)?", "response": "To find a(5), start with a(1)=2 and add 3 each time. Calculate a(2), a(3), a(4), then a(5) step by step using the rule a(n) = a(n-1) + 3."}
+{"prompt": "what's an example of using the perpendicular bisector theorem?", "response": "If a point lies on the perpendicular bisector of a segment, it's equidistant from the segment's endpoints. For example, in triangle ABC, if D is on the bisector of AB, then DA = DB."}
+{"prompt": "did i do this right: inverse of [[1, 2], [3, 4]] is [[-2, 1], [1.5, -0.5]]?", "response": "To check your answer, multiply the original matrix by your inverse. If the result is the identity matrix [[1, 0], [0, 1]], then your inverse is correct. What do you get when you perform this multiplication?"}
+{"prompt": "solve the system using matrices: x + 2y = 7, 3x - y = 1", "response": "To solve using matrices, first write the coefficient matrix and constant matrix. Then find the inverse of the coefficient matrix and multiply it by the constant matrix. What is the coefficient matrix?"}
+{"prompt": "find equation in slope intercept form for points (2,4) and (5,13)", "response": "First find the slope using (y2 - y1)/(x2 - x1). Then use one point to solve for the y-intercept. What do you get when you calculate the slope?"}
+{"prompt": "solve 5^(x+1) = 125", "response": "Think about expressing 125 as a power of 5. What exponent makes 5^? = 125?"}
+{"prompt": "how do i sketch a slope field from dy/dx = something", "response": "Pick points on the grid. At each, compute dy/dx using the equation. Draw short lines with that slope. The equation tells you the slope for each (x,y)."}
+{"prompt": "what's the best way to check if my equation solution is right", "response": "Graph both sides of the equation and see if they intersect at your solution. If yes, it's likely correct."}
+{"prompt": "why is my parabola upside down?", "response": "Check if the coefficient of $ x^2 $ in your equation is negative. A negative coefficient flips the parabola upside down."}
+{"prompt": "why is my matrix not giving the right solution?", "response": "Check if your matrix setup matches the system's coefficients and constants exactly. A single sign or number error will throw off the solution."}
+{"prompt": "if two tangents are drawn from the same point, are the segments congruent?", "response": "Think about the right triangles formed by the radii and the tangents. What do you notice about their hypotenuses and legs?"}
+{"prompt": "how do you calculate cross product on ti-84", "response": "The TI-84 calculates cross products using the matrix function. Enter vectors as 3x1 matrices, then use the crossP( function in the matrix MATH menu. Order matters: crossP(A,B) != crossP(B,A)."}
+{"prompt": "what's the difference between plotting points and using slope-intercept form", "response": "Plotting points means calculating and marking multiple (x,y) pairs. Slope-intercept form (y = mx + b) lets you graph quickly by identifying the y-intercept and using the slope to find another point."}
+{"prompt": "i only need the first step for law of sines, dont explain too much, just the setup", "response": "Write the ratio of a side to the sine of its opposite angle: a/sin(A) = b/sin(B) or similar, using known values."}
+{"prompt": "why is domain and range so confusing, i'm stuck on my hw", "response": "It's common to mix up domain (x-values) and range (y-values). Let's start by looking at your specific problem: what function or graph are you working with?"}
+{"prompt": "ugh, i'm stuck on proving tan(x) equals sin(x)/cos(x) somehow", "response": "Start with the definitions: in a right triangle, tan(x) is opposite/adjacent, sin(x) is opposite/hypotenuse, and cos(x) is adjacent/hypotenuse. What happens when you divide sin(x) by cos(x)?"}
+{"prompt": "what's the easiest way to plot data points on a ti-84?", "response": "Press STAT, choose 1:Edit to enter data into L1 and L2. Then press 2nd [STAT PLOT], select Plot1, set type to scatter plot, and view with Zoom Stat."}
+{"prompt": "what's the sum of the geometric series a=5, r=2, n=4? is it 75?", "response": "Let me see... The formula for the sum of a geometric series is S = a*(r^n - 1)/(r - 1). Try plugging in a=5, r=2, n=4 and check your calculation again. What do you get for 2^4?"}
+{"prompt": "which formula do i use to find angle a if i have the opposite and adjacent sides?", "response": "Use the tangent ratio: tan(A) = opposite/adjacent. Then find the angle using inverse tangent (arctan) of that ratio."}
+{"prompt": "why do parallel lines never intersect?", "response": "Parallel lines have the same slope and are always the same distance apart. Since they never get closer, they never meet, even if stretched infinitely."}
+{"prompt": "is tan(x) equal to sin(x) over cos(x)?", "response": "Yes, tan(x) equals sin(x) divided by cos(x) for all x where cos(x) is not zero. This is a fundamental trigonometric identity."}
+{"prompt": "what's the derivative of sin(5x) using the chain rule", "response": "To use the chain rule, first identify the outer function (sin) and the inner function (5x). What's the derivative of the outer function evaluated at the inner function?"}
+{"prompt": "what's the limit as x approaches 0 of (sin x)/x?", "response": "Consider using L'Hopital's Rule since both numerator and denominator approach 0. What's the derivative of the numerator?"}
+{"prompt": "what are compound inequalities in math", "response": "Compound inequalities combine two or more inequalities using \"and\" or \"or.\" For example, \"x > 2 and x < 5\" means x is between 2 and 5, while \"x < -3 or x > 1\" means x is in either interval."}
+{"prompt": "how do i graph y = 2x + 3 on the ti-84", "response": "Press \"Y=\" and enter 2x + 3 in Y1. Press \"GRAPH\" to view the line. Adjust the window if needed using \"ZOOM\" to see the graph clearly."}
+{"prompt": "what's the first step for solving this system using elimination? just the first step, please", "response": "First, write both equations in standard form (Ax + By = C), aligning like terms vertically. This sets up the equations for adding or subtracting to eliminate a variable."}
+{"prompt": "how do you know when to use cross-multiplication?", "response": "Use cross-multiplication when solving an equation with two equal fractions (a/b = c/d). It helps find a missing value by multiplying diagonally: a*d = b*c. Check if the problem involves proportional relationships first."}
+{"prompt": "What is the unit circle?", "response": "A circle with a radius of 1 centered at the origin, used to define trigonometric functions."}
+{"prompt": "How many radians are in a full circle?", "response": "A full circle contains 2\u03c0 radians, equivalent to 360 degrees."}
+{"prompt": "What is the radian measure of 90 degrees?", "response": "The radian measure of 90 degrees is \u03c0/2 radians."}
+{"prompt": "What is the radian measure of 180 degrees?", "response": "The radian measure of 180 degrees is \u03c0 radians."}
+{"prompt": "What is the radian measure of 270 degrees?", "response": "The radian measure of 270 degrees is 3\u03c0/2 radians."}
+{"prompt": "What is the radian measure of 360 degrees?", "response": "The radian measure of 360 degrees is 2\u03c0 radians."}
+{"prompt": "What is the definition of a radian?", "response": "A radian is the angle subtended at the center of a circle by an arc equal in length to the radius."}
+{"prompt": "What is the formula to convert degrees to radians?", "response": "Multiply degrees by \u03c0/180 to convert to radians."}
+{"prompt": "What is the formula to convert radians to degrees?", "response": "Multiply radians by 180/\u03c0 to convert to degrees."}
+{"prompt": "What is the angle in radians for 45 degrees?", "response": "The angle in radians for 45 degrees is \u03c0/4 radians."}
+{"prompt": "What is the angle in radians for 60 degrees?", "response": "The angle in radians for 60 degrees is \u03c0/3 radians."}
+{"prompt": "What is the angle in radians for 30 degrees?", "response": "The angle in radians for 30 degrees is \u03c0/6 radians."}
+{"prompt": "What is the value of sin(\u03c0/2) on the unit circle?", "response": "The value of sin(\u03c0/2) on the unit circle is 1."}
+{"prompt": "What is the value of cos(\u03c0/2) on the unit circle?", "response": "The value of cos(\u03c0/2) on the unit circle is 0."}
+{"prompt": "What is the value of tan(\u03c0/2) on the unit circle?", "response": "The value of tan(\u03c0/2) on the unit circle is undefined."}
+{"prompt": "What is the value of sin(\u03c0) on the unit circle?", "response": "The value of sin(\u03c0) on the unit circle is 0."}
+{"prompt": "What is the value of cos(\u03c0) on the unit circle?", "response": "The value of cos(\u03c0) on the unit circle is -1."}
+{"prompt": "What is the value of tan(\u03c0) on the unit circle?", "response": "The value of tan(\u03c0) on the unit circle is 0."}
+{"prompt": "What is the value of sin(3\u03c0/2) on the unit circle?", "response": "The value of sin(3\u03c0/2) on the unit circle is -1."}
+{"prompt": "What is the value of cos(3\u03c0/2) on the unit circle?", "response": "The value of cos(3\u03c0/2) on the unit circle is 0."}
+{"prompt": "What is the value of tan(3\u03c0/2) on the unit circle?", "response": "The value of tan(3\u03c0/2) on the unit circle is undefined."}
+{"prompt": "What is the value of sin(0) on the unit circle?", "response": "The value of sin(0) on the unit circle is 0."}
+{"prompt": "What is the value of cos(0) on the unit circle?", "response": "The value of cos(0) on the unit circle is 1."}
+{"prompt": "What is the value of tan(0) on the unit circle?", "response": "The value of tan(0) on the unit circle is 0."}
+{"prompt": "What is the reference angle for 135 degrees?", "response": "The reference angle for 135 degrees is 45 degrees."}
+{"prompt": "What is the reference angle for 225 degrees?", "response": "The reference angle for 225 degrees is 45 degrees."}
+{"prompt": "What is the reference angle for 315 degrees?", "response": "The reference angle for 315 degrees is 45 degrees."}
+{"prompt": "What is the reference angle for 150 degrees?", "response": "The reference angle for 150 degrees is 30 degrees."}
+{"prompt": "What is the reference angle for 210 degrees?", "response": "The reference angle for 210 degrees is 30 degrees."}
+{"prompt": "What is the reference angle for 330 degrees?", "response": "The reference angle for 330 degrees is 30 degrees."}
+{"prompt": "What is the reference angle for 120 degrees?", "response": "The reference angle for 120 degrees is 60 degrees."}
+{"prompt": "What is the reference angle for 240 degrees?", "response": "The reference angle for 240 degrees is 60 degrees."}
+{"prompt": "What is the reference angle for 300 degrees?", "response": "The reference angle for 300 degrees is 60 degrees."}
+{"prompt": "What is the reference angle for 30 degrees?", "response": "The reference angle for 30 degrees is 30 degrees."}
+{"prompt": "What is the reference angle for 60 degrees?", "response": "The reference angle for 60 degrees is 60 degrees."}
+{"prompt": "What is the reference angle for 90 degrees?", "response": "The reference angle for 90 degrees is 90 degrees."}
+{"prompt": "What is the reference angle for 180 degrees?", "response": "The reference angle for 180 degrees is 0 degrees."}
+{"prompt": "What is the reference angle for 270 degrees?", "response": "The reference angle for 270 degrees is 90 degrees."}
+{"prompt": "What is the Pythagorean identity for sine and cosine?", "response": "sin\u00b2\u03b8 + cos\u00b2\u03b8 = 1."}
+{"prompt": "What is the double angle formula for sine?", "response": "sin(2\u03b8) = 2sin\u03b8cos\u03b8."}
+{"prompt": "What is the double angle formula for cosine?", "response": "cos(2\u03b8) = cos\u00b2\u03b8 - sin\u00b2\u03b8."}
+{"prompt": "What is the identity for tan\u00b2\u03b8 + 1?", "response": "tan\u00b2\u03b8 + 1 = sec\u00b2\u03b8."}
+{"prompt": "What is the double angle formula for tangent?", "response": "tan(2\u03b8) = 2tan\u03b8 / (1 - tan\u00b2\u03b8)."}
+{"prompt": "What is the identity for 1 + cot\u00b2\u03b8?", "response": "1 + cot\u00b2\u03b8 = csc\u00b2\u03b8."}
+{"prompt": "What is the formula for sin(A + B)?", "response": "sin(A + B) = sinAcosB + cosAsinB."}
+{"prompt": "What is the formula for cos(A + B)?", "response": "cos(A + B) = cosAcosB - sinAsinB."}
+{"prompt": "What is the formula for tan(A + B)?", "response": "tan(A + B) = (tanA + tanB) / (1 - tanAtanB)."}
+{"prompt": "What is the formula for sin(A - B)?", "response": "sin(A - B) = sinAcosB - cosAsinB."}
+{"prompt": "What is the formula for cos(A - B)?", "response": "cos(A - B) = cosAcosB + sinAsinB."}
+{"prompt": "What is the formula for tan(A - B)?", "response": "tan(A - B) = (tanA - tanB) / (1 + tanAtanB)."}
+{"prompt": "What is the identity for sin\u00b2\u03b8 in terms of cos(2\u03b8)?", "response": "sin\u00b2\u03b8 = (1 - cos(2\u03b8)) / 2."}
+{"prompt": "What is the identity for cos\u00b2\u03b8 in terms of cos(2\u03b8)?", "response": "cos\u00b2\u03b8 = (1 + cos(2\u03b8)) / 2."}
+{"prompt": "What is the identity for tan\u00b2\u03b8 in terms of sec\u00b2\u03b8?", "response": "tan\u00b2\u03b8 = sec\u00b2\u03b8 - 1."}
+{"prompt": "What is the identity for cot\u00b2\u03b8 in terms of csc\u00b2\u03b8?", "response": "cot\u00b2\u03b8 = csc\u00b2\u03b8 - 1."}
+{"prompt": "What is the formula for sin(3\u03b8)?", "response": "sin(3\u03b8) = 3sin\u03b8 - 4sin\u00b3\u03b8."}
+{"prompt": "What is the formula for cos(3\u03b8)?", "response": "cos(3\u03b8) = 4cos\u00b3\u03b8 - 3cos\u03b8."}
+{"prompt": "What is the identity for sin(A) + sin(B)?", "response": "sinA + sinB = 2sin((A+B)/2)cos((A-B)/2)."}
+{"prompt": "What is the identity for sin(A) - sin(B)?", "response": "sinA - sinB = 2cos((A+B)/2)sin((A-B)/2)."}
+{"prompt": "What is the identity for cos(A) + cos(B)?", "response": "cosA + cosB = 2cos((A+B)/2)cos((A-B)/2)."}
+{"prompt": "What is the identity for cos(A) - cos(B)?", "response": "cosA - cosB = -2sin((A+B)/2)sin((A-B)/2)."}
+{"prompt": "What is the formula for sin(2\u03b8) in terms of tan\u03b8?", "response": "sin(2\u03b8) = 2tan\u03b8 / (1 + tan\u00b2\u03b8)."}
+{"prompt": "What is the formula for cos(2\u03b8) in terms of tan\u03b8?", "response": "cos(2\u03b8) = (1 - tan\u00b2\u03b8) / (1 + tan\u00b2\u03b8)."}
+{"prompt": "What is the formula for tan(2\u03b8) in terms of sin\u03b8 and cos\u03b8?", "response": "tan(2\u03b8) = (2sin\u03b8cos\u03b8) / (cos\u00b2\u03b8 - sin\u00b2\u03b8)."}
+{"prompt": "What is the identity for 1 - sin\u00b2\u03b8?", "response": "1 - sin\u00b2\u03b8 = cos\u00b2\u03b8."}
+{"prompt": "What is the identity for 1 - cos\u00b2\u03b8?", "response": "1 - cos\u00b2\u03b8 = sin\u00b2\u03b8."}
+{"prompt": "What is the identity for sec\u00b2\u03b8 - tan\u00b2\u03b8?", "response": "sec\u00b2\u03b8 - tan\u00b2\u03b8 = 1."}
+{"prompt": "What is the identity for csc\u00b2\u03b8 - cot\u00b2\u03b8?", "response": "csc\u00b2\u03b8 - cot\u00b2\u03b8 = 1."}
+{"prompt": "What is the formula for sin(A + B) when A = B?", "response": "sin(2A) = 2sinAcosA."}
+{"prompt": "What is the formula for cos(A + B) when A = B?", "response": "cos(2A) = cos\u00b2A - sin\u00b2A."}
+{"prompt": "What is the formula for tan(A + B) when A = B?", "response": "tan(2A) = 2tanA / (1 - tan\u00b2A)."}
+{"prompt": "What is the formula for sin(\u03b8/2)?", "response": "sin(\u03b8/2) = \u00b1\u221a[(1 - cos\u03b8)/2]."}
+{"prompt": "What is the formula for cos(\u03b8/2)?", "response": "cos(\u03b8/2) = \u00b1\u221a[(1 + cos\u03b8)/2]."}
+{"prompt": "What is the formula for tan(\u03b8/2)?", "response": "tan(\u03b8/2) = sin\u03b8 / (1 + cos\u03b8)."}
+{"prompt": "What is the identity for sin\u00b2\u03b8 + cos\u00b2\u03b8?", "response": "sin\u00b2\u03b8 + cos\u00b2\u03b8 = 1."}
+{"prompt": "What is the identity for sec\u00b2\u03b8?", "response": "sec\u00b2\u03b8 = 1 + tan\u00b2\u03b8."}
+{"prompt": "What is the identity for csc\u00b2\u03b8?", "response": "csc\u00b2\u03b8 = 1 + cot\u00b2\u03b8."}
+{"prompt": "What is the law of sines used for?", "response": "The law of sines relates the sides and angles of non-right triangles using the formula a/sin(A) = b/sin(B) = c/sin(C)."}
+{"prompt": "What is the law of cosines used for?", "response": "The law of cosines relates the sides and angles of non-right triangles using the formula c\u00b2 = a\u00b2 + b\u00b2 - 2ab cos(C)."}
+{"prompt": "When should you use the law of sines?", "response": "Use the law of sines when you know two angles and one side or two sides and a non-included angle."}
+{"prompt": "When should you use the law of cosines?", "response": "Use the law of cosines when you know two sides and the included angle or all three sides of a triangle."}
+{"prompt": "What is the ambiguous case in the law of sines?", "response": "The ambiguous case occurs when two different triangles can satisfy the given information, typically with SSA (side-side-angle) data."}
+{"prompt": "What is the formula for the law of sines?", "response": "The formula is a/sin(A) = b/sin(B) = c/sin(C), where a, b, c are sides and A, B, C are opposite angles."}
+{"prompt": "What is the formula for the law of cosines?", "response": "The formula is c\u00b2 = a\u00b2 + b\u00b2 - 2ab cos(C), where C is the included angle between sides a and b."}
+{"prompt": "How do you find an angle using the law of sines?", "response": "Rearrange the formula to sin(A) = a/(b/sin(B)) and use the inverse sine function to find the angle A."}
+{"prompt": "How do you find a side using the law of cosines?", "response": "Rearrange the formula to solve for the unknown side using the known sides and included angle."}
+{"prompt": "What is the primary difference between the law of sines and the law of cosines?", "response": "The law of sines relates angles and sides in proportion, while the law of cosines relates sides using a quadratic relationship with an angle."}
+{"prompt": "What type of triangle can the law of sines be applied to?", "response": "The law of sines can be applied to any triangle, not just right triangles."}
+{"prompt": "What type of triangle can the law of cosines be applied to?", "response": "The law of cosines can be applied to any triangle, not just right triangles."}
+{"prompt": "What is the area formula involving sine?", "response": "The area of a triangle can be found using (1/2)ab sin(C), where a and b are sides and C is the included angle."}
+{"prompt": "How does the law of sines handle obtuse angles?", "response": "The law of sines can handle obtuse angles, but the inverse sine function may return an acute angle, requiring careful interpretation."}
+{"prompt": "Can the law of cosines be used for right triangles?", "response": "Yes, for right triangles, the law of cosines reduces to the Pythagorean theorem when the angle is 90 degrees."}
+{"prompt": "What is the included angle in the law of cosines?", "response": "The included angle is the angle between the two sides used to find the third side in the law of cosines."}
+{"prompt": "How do you find the largest angle in a triangle using the law of cosines?", "response": "Use the law of cosines with the largest side opposite the angle to find the largest angle."}
+{"prompt": "What is the relationship between the law of sines and the law of cosines?", "response": "Both laws are used for non-right triangles, with the law of sines relating angles and sides proportionally and the law of cosines relating sides with an angle."}
+{"prompt": "What is the condition for the law of sines to have one solution?", "response": "The law of sines has one solution when the given side opposite the known angle is longer than the other given side."}
+{"prompt": "What is the condition for the law of sines to have no solution?", "response": "The law of sines has no solution when the given side opposite the known angle is shorter than the height of the triangle."}
+{"prompt": "What is the condition for the law of sines to have two solutions?", "response": "The law of sines has two solutions when the given side opposite the known angle is longer than the height but shorter than the other given side."}
+{"prompt": "How is the law of cosines used in navigation?", "response": "The law of cosines is used in navigation to calculate distances between points on the Earth's surface given angles and other distances."}
+{"prompt": "How is the law of sines used in surveying?", "response": "The law of sines is used in surveying to find distances or angles between points based on known measurements and angles."}
+{"prompt": "What is the angle opposite the longest side in a triangle?", "response": "The angle opposite the longest side is the largest angle in the triangle."}
+{"prompt": "What is the angle opposite the shortest side in a triangle?", "response": "The angle opposite the shortest side is the smallest angle in the triangle."}
+{"prompt": "How do you use the law of cosines to find an angle?", "response": "Rearrange the formula to solve for cos(C) = (a\u00b2 + b\u00b2 - c\u00b2)/(2ab) and use the inverse cosine function."}
+{"prompt": "How do you use the law of sines to find an angle?", "response": "Use the formula sin(A) = (a sin(B))/b and then take the inverse sine of the result."}
+{"prompt": "What is the formula for the area of a triangle using the law of sines?", "response": "The area is (1/2)ab sin(C), where a and b are sides and C is the included angle."}
+{"prompt": "What is the formula for the area of a triangle using the law of cosines?", "response": "The area is not directly calculated with the law of cosines, but it can be derived using the law of sines."}
+{"prompt": "What is the main use of the law of sines in real life?", "response": "The law of sines is used in real life for navigation, surveying, and engineering to find distances and angles in triangles."}
+{"prompt": "What is the inverse of sin(x)?", "response": "The inverse of sin(x) is arcsin(x), also known as sin\u207b\u00b9(x)."}
+{"prompt": "What is the domain of arcsin(x)?", "response": "The domain of arcsin(x) is [-1, 1]."}
+{"prompt": "What is the range of arccos(x)?", "response": "The range of arccos(x) is [0, \u03c0]."}
+{"prompt": "What is the inverse of tan(x)?", "response": "The inverse of tan(x) is arctan(x), also known as tan\u207b\u00b9(x)."}
+{"prompt": "What is the domain of arctan(x)?", "response": "The domain of arctan(x) is all real numbers."}
+{"prompt": "What is the range of arctan(x)?", "response": "The range of arctan(x) is (-\u03c0/2, \u03c0/2)."}
+{"prompt": "How do you find the inverse of a trig function on a calculator?", "response": "Use the 2nd function key to access inverse trig functions like sin\u207b\u00b9, cos\u207b\u00b9, and tan\u207b\u00b9."}
+{"prompt": "What is the amplitude of y = 3 sin(x)?", "response": "The amplitude of y = 3 sin(x) is 3."}
+{"prompt": "What is the period of y = sin(2x)?", "response": "The period of y = sin(2x) is \u03c0."}
+{"prompt": "How do you graph y = sin(x) on a TI-84+ CE?", "response": "Press Y=, enter sin(X), then press GRAPH to plot the function."}
+{"prompt": "What is the phase shift of y = sin(x + \u03c0/2)?", "response": "The phase shift of y = sin(x + \u03c0/2) is -\u03c0/2, or \u03c0/2 to the left."}
+{"prompt": "What is the vertical shift of y = sin(x) + 2?", "response": "The vertical shift of y = sin(x) + 2 is 2 units up."}
+{"prompt": "What is the inverse of sec(x)?", "response": "The inverse of sec(x) is arcsec(x), also known as sec\u207b\u00b9(x)."}
+{"prompt": "What is the domain of arcsec(x)?", "response": "The domain of arcsec(x) is (-\u221e, -1] \u222a [1, \u221e)."}
+{"prompt": "What is the range of arcsec(x)?", "response": "The range of arcsec(x) is [0, \u03c0/2) \u222a (\u03c0/2, \u03c0]."}
+{"prompt": "What is the inverse of csc(x)?", "response": "The inverse of csc(x) is arccsc(x), also known as csc\u207b\u00b9(x)."}
+{"prompt": "What is the domain of arccsc(x)?", "response": "The domain of arccsc(x) is (-\u221e, -1] \u222a [1, \u221e)."}
+{"prompt": "What is the range of arccsc(x)?", "response": "The range of arccsc(x) is [-\u03c0/2, 0) \u222a (0, \u03c0/2]."}
+{"prompt": "What is the inverse of cot(x)?", "response": "The inverse of cot(x) is arccot(x), also known as cot\u207b\u00b9(x)."}
+{"prompt": "What is the domain of arccot(x)?", "response": "The domain of arccot(x) is all real numbers."}
+{"prompt": "What is the range of arccot(x)?", "response": "The range of arccot(x) is (0, \u03c0)."}
+{"prompt": "How do you graph y = cos(x) on a TI-84+ CE?", "response": "Press Y=, enter cos(X), then press GRAPH to plot the function."}
+{"prompt": "What is the period of y = cos(\u03c0x)?", "response": "The period of y = cos(\u03c0x) is 2."}
+{"prompt": "What is the amplitude of y = -4 cos(x)?", "response": "The amplitude of y = -4 cos(x) is 4."}
+{"prompt": "What is the phase shift of y = cos(x - \u03c0/3)?", "response": "The phase shift of y = cos(x - \u03c0/3) is \u03c0/3 to the right."}
+{"prompt": "How do you graph y = tan(x) on a TI-84+ CE?", "response": "Press Y=, enter tan(X), then press GRAPH to plot the function."}
+{"prompt": "What is the period of y = tan(2x)?", "response": "The period of y = tan(2x) is \u03c0/2."}
+{"prompt": "What is the vertical asymptote of y = tan(x)?", "response": "The vertical asymptotes of y = tan(x) are at x = \u03c0/2 + k\u03c0, where k is an integer."}
+{"prompt": "What is the inverse of y = sin(x)?", "response": "The inverse of y = sin(x) is y = arcsin(x)."}
+{"prompt": "What is the inverse of y = cos(x)?", "response": "The inverse of y = cos(x) is y = arccos(x)."}
+{"prompt": "What is the inverse of y = tan(x)?", "response": "The inverse of y = tan(x) is y = arctan(x)."}
+{"prompt": "What is the inverse of y = sec(x)?", "response": "The inverse of y = sec(x) is y = arcsec(x)."}
+{"prompt": "What is the inverse of y = csc(x)?", "response": "The inverse of y = csc(x) is y = arccsc(x)."}
+{"prompt": "What is the inverse of y = cot(x)?", "response": "The inverse of y = cot(x) is y = arccot(x)."}
+{"prompt": "What is the general form of a sinusoidal wave?", "response": "The general form of a sinusoidal wave is y = A sin(Bx + C) + D or y = A cos(Bx + C) + D."}
+{"prompt": "What does the parameter A represent in y = A sin(Bx + C) + D?", "response": "The parameter A represents the amplitude of the wave."}

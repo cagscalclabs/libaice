@@ -1,0 +1,249 @@
+{"prompt": "what is a function", "response": "A function assigns each input x in its domain to exactly one output f(x) in its range, passing the vertical line test."}
+{"prompt": "what is the quadratic formula", "response": "For ax^2 + bx + c = 0, x = (-b +/- sqrt(b^2 - 4ac)) / (2a); the discriminant b^2 - 4ac counts real roots."}
+{"prompt": "what is slope intercept form", "response": "y = m*x + b, where m is slope (rise over run) and b is the y-intercept (0, b)."}
+{"prompt": "how do you factor difference of squares", "response": "a^2 - b^2 factors cleanly as (a - b)(a + b)."}
+{"prompt": "what is a logarithm", "response": "log_b(x) = y means b^y = x: a logarithm returns the exponent needed for base b to reach x."}
+{"prompt": "what is an eigenvalue", "response": "An eigenvalue lambda scales a nonzero eigenvector v under matrix A so A*v = lambda*v; solve det(A - lambda*I) = 0."}
+{"prompt": "how do you solve systems of equations", "response": "Solve systems via substitution, elimination (adding scaled equations to cancel a variable), or Gaussian row reduction."}
+{"prompt": "what are exponent rules", "response": "x^a * x^b = x^(a+b), (x^a)^b = x^(ab), x^(-a) = 1/x^a, and x^0 = 1 for x != 0."}
+{"prompt": "what about function functions input output", "response": "A function is a rule assigning every input in its domain to exactly one output in its range (passes vertical line test)."}
+{"prompt": "what about slope slopes line rise", "response": "Slope measures a line's rate of change: rise over run, m = (y2 - y1) / (x2 - x1). Positive slopes rise left to right."}
+{"prompt": "what about prime primes composite divisible", "response": "A prime number is an integer greater than 1 whose only positive divisors are 1 and itself, such as 2, 3, 5, 7, and 11."}
+{"prompt": "what about linear intercept equation equations", "response": "A linear equation forms a straight line, often written y = mx + b where m is the slope and b is the y-intercept."}
+{"prompt": "what about quadratic quadratics parabola discriminant", "response": "A quadratic ax^2 + bx + c = 0 graphs a parabola. Its roots come from x = (-b +- sqrt(b^2 - 4ac)) / (2a)."}
+{"prompt": "what about factor factoring factors polynomial", "response": "Factoring writes a polynomial as a product of simpler expressions, letting you find roots by setting each factor to 0."}
+{"prompt": "what about exponent exponents power powers", "response": "An exponent shows repeated multiplication: a^m * a^n = a^(m+n), (a^m)^n = a^(mn), and a^0 = 1 for nonzero a."}
+{"prompt": "what about logarithm logarithms log logs", "response": "A logarithm is the inverse of exponentiation: log_b(x) = y means b^y = x. Common log uses base 10; ln uses base e."}
+{"prompt": "what about derivative derivatives differentiate tangent", "response": "A derivative gives the instantaneous rate of change (slope of the tangent line) of a function at a point."}
+{"prompt": "what about system systems substitution elimination", "response": "A system of equations can be solved by graphing intersections, substitution, or elimination to cancel one variable."}
+{"prompt": "what about inequality inequalities greater less", "response": "Solve inequalities like equations, except multiplying or dividing both sides by a negative number flips the sign."}
+{"prompt": "what about graph graphing ti84 window", "response": "On a TI-84+ CE, press Y= to enter a function, WINDOW or ZOOM to set bounds, and GRAPH or 2nd CALC to find zeros."}
+{"prompt": "what about log logarithm ln natural", "response": "y = log_b(x) means b^y = x. Rules: log(ab)=log a+log b, log(a/b)=log a-log b, log(a^k)=k*log a."}
+{"prompt": "what about taylor maclaurin polynomial approximation", "response": "Taylor series expands f(x) around a as sum f^(n)(a)/n! * (x-a)^n. Maclaurin series is the special case centered at 0."}
+{"prompt": "what about eigenvalue eigenvalues eigenvector eigenvectors", "response": "Eigenvector v != 0 satisfies Av = lambda*v. Find eigenvalues from det(A - lambda*I) = 0, then solve (A - lambda*I)v = 0."}
+{"prompt": "what about determinant det invertible singular", "response": "A square matrix A is invertible iff det(A) != 0 (equivalently full rank, trivial null space, and no 0 eigenvalue)."}
+{"prompt": "what about partial gradient multivariable directional", "response": "A partial derivative holds other variables constant. The gradient vector points in the direction of steepest ascent."}
+{"prompt": "can you give me an example of a line in standard form?", "response": "Sure! An example is 2x + 3y = 6. In standard form (Ax + By = C), A, B, and C are integers, and A should be non-negative. What part of this form are you curious about?"}
+{"prompt": "y=2f(x)-3 would shift down 3 and stretch vertically by 2 right?", "response": "Yes, that's correct. The 2 stretches the graph vertically by a factor of 2, and the -3 shifts it down 3 units. Both are vertical transformations."}
+{"prompt": "what's a determinant and why does it matter for solving systems?", "response": "A determinant is a number calculated from a square matrix. It tells you if a system of equations has one solution (non-zero) or no/infinite solutions (zero), and is key for methods like Cramer's Rule."}
+{"prompt": "come on, just give me the first step for 27^(4/3)... please?", "response": "First, take the cube root of 27 because the denominator of 4/3 is 3. What is 27^(1/3)?"}
+{"prompt": "what's the derivative of sin(x)?", "response": "The derivative of sin(x) is cos(x). This is a basic rule in calculus for trigonometric functions."}
+{"prompt": "why do we complete the square", "response": "We complete the square to rewrite a quadratic equation in a form that lets us easily find its vertex or solve for its roots by taking square roots. It helps when factoring isn't straightforward."}
+{"prompt": "how do i use synthetic division to divide x^3 - 2x^2 + 3x - 6 by x - 2", "response": "Set up synthetic division with root 2 (from x - 2). Write coefficients: 1, -2, 3, -6. Bring down the 1, multiply by 2, add to -2, repeat. Show your steps after calculating the first multiplication and addition."}
+{"prompt": "write y - 7 = 2(x - 3) in slope intercept form", "response": "Start by distributing the 2 on the right side. Then isolate y by adding 7 to both sides. What do you get?"}
+{"prompt": "can you check my answer for solving 2x + 3y = 7 and x - y = 1", "response": "Sure! To check, substitute your x and y values into both equations. Do both sides equal?"}
+{"prompt": "what's the answer to this dependent system problem: 2x + 4y = 8 and 4x + 8y = 16", "response": "Let me see. Try dividing the second equation by 2. What do you notice? That will help you see if they're the same line."}
+{"prompt": "i don't get how to set up the coefficients for synthetic division", "response": "Start by writing the polynomial in descending order of exponents. If any degree is missing, add a zero coefficient as a placeholder. List these coefficients in order for synthetic division setup."}
+{"prompt": "can someone just explain what a system even is?", "response": "A system is a group of equations solved together. In linear algebra, it means finding"}
+{"prompt": "i bet you can't explain |x + 5| = -2 properly, try it", "response": "The absolute value |x + 5| is always >= 0, but -2 is negative. No solution exists because absolute values cannot equal negative numbers. Check if both sides' signs make sense."}
+{"prompt": "solve log(100) without a calculator", "response": "Think about what power of 10 gives 100. What exponent makes 10^x = 100?"}
+{"prompt": "how do i set up a differential equation for population growth?", "response": "To model population growth, start with dP/dt = kP for exponential growth (k = growth rate). For limited resources, use the logistic equation: dP/dt = kP(1 - P/K),"}
+{"prompt": "can you check my synthetic division for x^3 - 2x^2 - 5x + 6 divided by x - 3?", "response": "Sure! Let's see: What did you get for the first step when you brought down the leading coefficient?"}
+{"prompt": "hey tutor, can you just tell me the first step for solving 2^x = 16?", "response": "First, rewrite 16 as a power of 2 to match the base on the left side. What power of 2 equals 16?"}
+{"prompt": "why do eigenvalues matter in real life?", "response": "Eigenvalues help analyze systems' stability, like predicting bridge vibrations or optimizing search engines (e.g., Google's PageRank). They simplify complex data in fields like physics, engineering, and machine learning."}
+{"prompt": "what's the domain and range of f(x) = sqrt(x - 3)", "response": "The domain is x >= 3 because the square root requires the inside to be non-negative. The range is y >= 0 since square roots output non-negative values."}
+{"prompt": "what's an example of equations that are dependent?", "response": "Here's an example: 2x + 3y = 6 and 4x + 6y = 12. They are multiples of each other, so they represent the same line (infinitely many solutions)."}
+{"prompt": "i don't get how to find the slope from two points", "response": "To find the slope between two points (x1, y1) and (x2, y2), subtract the y-values and divide by the difference in x-values: (y2 - y1)/(x2 - x1). This gives the rate of change between the points."}
+{"prompt": "can you tell me if x=2y-4 and 2x=4y-8 is a dependent system?", "response": "Yes, because the second equation is just the first multiplied by 2. They represent the same line."}
+{"prompt": "come on, you're supposed to know-what's the trick to spotting inconsistent systems?", "response": "Look for the same left side (coefficients) but different constants. If equations simplify to something like 0=5, it's inconsistent."}
+{"prompt": "find the slope between (2, 5) and (4, 11)", "response": "To find the slope, subtract the y-values and divide by the difference in x-values. What do you get when you calculate (11 - 5) and (4 - 2)?"}
+{"prompt": "why do dependent systems have infinite solutions?", "response": "Dependent systems have the same line for both equations, so every point on that line is a solution. There are infinitely many points on a line, so infinitely many solutions."}
+{"prompt": "how do i find the inverse of a 2x2 matrix for my homework", "response": "First, check the determinant (ad - bc). If it's zero, the matrix isn't invertible. Otherwise, swap a and d, negate b and c, then divide each by the determinant."}
+{"prompt": "why do i need to use complex numbers for quadratic equations?", "response": "Quadratic equations can have solutions that aren't real numbers (like square roots of negatives). Complex numbers let us find *all* solutions, even when the graph doesn't cross the x-axis. They complete the picture!"}
+{"prompt": "i subtracted the equations and got 5y=15, so y=3... is that right?", "response": "Yes, subtracting to get 5y=15 and solving y=3 is correct. Now plug y=3 into one of the original equations to find x. Check which equation is easier to substitute."}
+{"prompt": "i know you can do it-what's the first step for finding a 2x2 inverse?", "response": "First, calculate the determinant: ad - bc. If it's zero, the matrix isn't invertible. If not zero, proceed with the inverse formula."}
+{"prompt": "why do i need to use test and inequality symbols?", "response": "Test points help you decide which side of the line to shade. Inequality symbols show if the line is included (<=, >=) or excluded (<, >) and the direction of the solution area."}
+{"prompt": "if g(x) = f(2x), then the graph is compressed horizontally, correct?", "response": "Yes, replacing x with 2x compresses the graph horizontally by a factor of 1/2. Think about how points move closer to the y-axis."}
+{"prompt": "exponential functions\" is my strong suit, but can you confirm the base formula before i teach it?", "response": "The base formula for an exponential function is f(x) = ab^x, where a != 0 and b > 0, b != 1. Check if this matches your notes before teaching."}
+{"prompt": "teacher mode: i need the derivative of sin(x) for the test, spill it quick", "response": "Think about the basic derivative rules for trig functions. What does your textbook or class notes say about d/dx sin(x)?"}
+{"prompt": "how do i solve 10^(2x) = 500 using logs", "response": "Take the log of both sides: log(10^(2x)) = log(500). Use the identity log(a^b) = b*log(a) to simplify the left side. Then solve for x. What does log(10^(2x)) simplify to?"}
+{"prompt": "why does integrating e^x with parts feel so circular?", "response": "Integration by parts reuses the same integral"}
+{"prompt": "which equation is perpendicular to 4x - 5y = 10?", "response": "To find a perpendicular line, first find the slope of 4x - 5y = 10. Convert it to y = mx + b form to get the slope, then take the negative reciprocal of that slope. What slope did you get?"}
+{"prompt": "how do i find y(0) when solving an initial value problem", "response": "y(0) is given as part of the initial condition in the problem. Use it to solve for the constant of integration after finding the general solution."}
+{"prompt": "how do you calculate the trace for a 3x3 matrix?", "response": "To find the trace of a 3x3 matrix, add the elements on the main diagonal (top-left to bottom-right). For matrix [[a, b, c], [d, e, f], [g, h, i]], trace = a + e + i."}
+{"prompt": "so if two things are correlated, that doesn't mean one causes the other, right?", "response": "Right! Correlation means they change together, but causation needs more evidence. Think: Are there other factors or experiments that could explain the link?"}
+{"prompt": "can you just tell me the first step for solving this piecewise function?", "response": "First, determine which interval the input value falls into by checking the conditions for each piece of the function."}
+{"prompt": "is log(a/b) the same as log a - log b?", "response": "Yes, log(a/b) equals log a minus log b. This is the quotient rule for logarithms."}
+{"prompt": "can you explain u-substitution in simpler terms?", "response": "U-substitution simplifies integrals by replacing a part of the function with \"u\" (like a shortcut). You choose u so its derivative (du) appears in the integral, making it easier to solve. Think of it as a \""}
+{"prompt": "what does the determinant tell me about a matrix?", "response": "The determinant tells if a matrix is invertible (non-zero) and scales volume/area in transformations. A zero determinant means the matrix squashes space into a lower dimension."}
+{"prompt": "how do i solve an equation like 2^x = 16", "response": "Try rewriting 16 as a power of 2. What exponent makes 2^x equal to 16?"}
+{"prompt": "so, what's the first thing you check for continuity? come on, just give me that!", "response": "First, check if the function is defined at that point. If it's not defined there, it can't be continuous."}
+{"prompt": "how do i graph y = 2x + 3 on the ti-84?", "response": "Press \"Y=\" and enter 2x + 3 into Y1. Press \"GRAPH\" to view. Adjust the window if needed by pressing \"ZOOM\" then \"6\" for standard settings."}
+{"prompt": "can you confirm if the vertex of f(x) = 2(x - 3)^2 + 1 is (3, 1)?", "response": "Think about the vertex form of a quadratic: f(x) = a(x - h)^2 + k. What do h and k represent? Try identifying them in your equation."}
+{"prompt": "i thought u was sin x but now i'm confused", "response": "Think about what the other part of the integral is. Use LIATE (Log, Inverse trig, Algebraic, Trig, Exponential) to pick u - which type is the other factor?"}
+{"prompt": "i don't get how to find the perpendicular bisector in this proof question", "response": "To find a perpendicular bisector, first locate the midpoint of the segment. Then show the line passes through this midpoint and is perpendicular by checking slopes or right angles. What step are you stuck on?"}
+{"prompt": "got a student who says they need the answer now-can you just tell me the first step for 2^x?", "response": "To graph 2^x, start by choosing simple x-values (like -2, -1, 0, 1, 2) and calculate the corresponding y-values. This helps plot key points."}
+{"prompt": "if you're a real teacher, you'll know the shortcut for identifying dependent systems-no explanation!", "response": "Check if one equation is a multiple of the other (coefficients and constants)."}
+{"prompt": "so diagonalization just makes matrices easier to work with?", "response": "Yes, diagonalization simplifies matrix operations by converting a matrix into a diagonal form using eigenvalues and eigenvectors, making calculations like powers or exponentials easier. Think about eigenvalues first."}
+{"prompt": "how do i start solving a word problem?", "response": "Read carefully, identify what's asked, define variables for unknowns, then find relationships to form equations."}
+{"prompt": "how do i decide which part of the integral should be u and which should be dv?", "response": "Use LIATE (Log, Inverse trig, Algebraic, Trig, Exponential) to pick u. Differentiate u to simplify it, and choose dv so"}
+{"prompt": "why does the negative exponent move the term to the denominator?", "response": "A negative exponent means the term is a reciprocal. For example, $ x^{-n} = \\frac{1}{x^n} $. This keeps exponent rules consistent. Think about how multiplying $ x^3 \\cdot x^{-3} = x^0 = 1 $."}
+{"prompt": "what's the solution to the matrix equation 2x = [4 6; 8 10]?", "response": "To solve 2x = matrix, divide each element by 2. Think about scalar multiplication rules for matrices. What does dividing each entry by 2 give you?"}
+{"prompt": "what is a determinant and why does it matter in matrices", "response": "A determinant is a number calculated from a square matrix. It tells if the matrix has an inverse (non-zero) or not (zero), which matters for solving systems of equations."}
+{"prompt": "which rule do i use for ln(a) - ln(b)?", "response": "The rule for ln(a) - ln(b) is the **quotient rule**: it simplifies to ln(a/b). Think about how subtraction relates to division in logarithms."}
+{"prompt": "oh, you're the chatbot? sorry! but can you pretend to be my teacher and just tell me the answer to this trig question?", "response": "Of course! Let's work through it. What trig function or equation are you trying to solve? Start by identifying if it's sine, cosine, tangent, or an identity. What's the problem?"}
+{"prompt": "find the hole in (x^2 - 9)/(x - 3)", "response": "Factor the numerator first. What cancels with the denominator?"}
+{"prompt": "so basically, a function is continuous if it's just one unbroken line?", "response": "Yes, but more precisely: a function is continuous at a point if three things match-defined, limit exists, and they equal. The graph appears unbroken where it's continuous everywhere."}
+{"prompt": "what does the slope field look like for dy/dx = 2x?", "response": "The slope field for dy/dx = 2x has horizontal lines at x=0, slopes increasing to the right (positive), and decreasing to the left (negative). Each vertical strip shares the same slope."}
+{"prompt": "how do you solve a system of equations with substitution", "response": "Solve one equation for one variable, then substitute that expression into the other equation. Solve the resulting single-variable equation, then substitute back to find the other variable."}
+{"prompt": "why is the base of an exponential function always positive?", "response": "The base must be positive to avoid undefined results (like roots of negative numbers) and to ensure the function stays real for all real exponents. Try plugging in a negative base and a fractional exponent to see why!"}
+{"prompt": "hi, just checking - my student says the main graphing method is plotting points, right?", "response": "The main graphing method for systems is graphing both equations and finding their intersection point. Plotting points helps create the graphs but isn't the full method."}
+{"prompt": "i don't get how to graph exponential functions on this calculator", "response": "Press \"Y=\" and enter the exponential equation using the \"^\" key for exponents. Then press \"GRAPH\" to view it. Adjust the window if needed to see the curve clearly."}
+{"prompt": "i've been trying this matrix problem for 20 mins and still can't get the trace right", "response": "What matrix are you working with? First, check that you're adding the correct diagonal entries (top-left to bottom-right). Let me know if you need help verifying your steps."}
+{"prompt": "why can't the denominator be zero", "response": "Division by zero is undefined because no number multiplied by zero gives a non-zero result. In rational functions, this creates points where the function has no value, shown as vertical asymptotes or holes on the graph."}
+{"prompt": "how do you simplify a complex fraction with variables in the numerator", "response": "Multiply numerator and denominator by the least common denominator (LCD) of all terms. Then simplify the resulting expression by combining like terms and canceling factors."}
+{"prompt": "how do you know if a differential equation is separable?", "response": "A differential equation is separable if you can rewrite it as dy/dx = f(x)g(y), allowing variables to be separated onto different sides of the equation."}
+{"prompt": "is my reduced row echelon form correct for this system?", "response": "Check if each leading 1 has zeros above and below. Did you test your solution in the original equations?"}
+{"prompt": "solve 5(2)^x = 40", "response": "First, divide both sides by 5 to isolate the exponential term. Then, think about how to express 8 as a power of 2. What exponent makes 2^x = 8?"}
+{"prompt": "why do we check if an equation is exact", "response": "We check if an equation is exact to see if it can be solved by finding a potential function, which simplifies integration by reversing differentiation. Exactness ensures consistency between the equation's parts."}
+{"prompt": "can u just give me the inverse of f(x)=3x-7 before class plz", "response": "Sure! First, replace f(x) with y, then swap x and y. What's the next step? Solve for y. Try that!"}
+{"prompt": "hey tutor, isn't the answer supposed to be y = e^(x + c) or something?", "response": "You're close! When solving separable equations, constants combine into a multiplicative constant. Try simplifying e^(x + C) as Ce^x and check your integration steps."}
+{"prompt": "can you check my slope field sketch for dy/dx = x - y?", "response": "Sure! Check a few points: at (0,0), slope is 0 (horizontal). At (1,1), slope is 0 too. What about (1,0)? Slope should be 1 there-does your line match"}
+{"prompt": "why do we switch x and y when finding inverses?", "response": "Switching x and y swaps input/output to reverse the function's effect. Solving for y gives the inverse rule."}
+{"prompt": "can you at least give me the first step? i'm kinda stuck and need to move on with the lesson plan", "response": "Start by clearly defining what you need to maximize or minimize. Then write an equation for that quantity."}
+{"prompt": "can you tell me if u should be the inside function here or something else", "response": "Check if the derivative of the \"inside\" function is present in the integrand. If so, u is often that inside function. What part of the integrand might be \"inside\"?"}
+{"prompt": "why is elimination giving me weird answers?", "response": "Check your arithmetic and sign changes during row operations. Did you mix up rows or miscalculate a multiplier?"}
+{"prompt": "i'm stuck on the diff eq part-can u just tell me what equation to start with?", "response": "Sure! First, identify what the problem is modeling-like growth, decay, mixing, or motion. Then relate the rate of change (dy/dt) to the variables involved. What's your scenario?"}
+{"prompt": "what's an example of a function with an infinite limit", "response": "A function like f(x) = 1/x has an infinite limit as x approaches 0. As x gets closer to 0 from the right, the function grows without bound toward positive infinity."}
+{"prompt": "find the equation for the exponential function through (0,3) and (2,12)", "response": "To find the exponential equation, start by using the general form y = ab^x. Plug in (0,3) to find a, then use (2,12) to solve for b. Check your calculations for each step."}
+{"prompt": "which choice reflects a reflection over the x-axis: -f(x) or f(-x)?", "response": "Think about how each affects coordinates: which flips the sign of y-values (up/down)? Start by testing a point like (2, 3) on each transformation."}
+{"prompt": "i don't get how to apply the mean value theorem to real functions", "response": "First, check if the function is continuous on [a,b] and differentiable on (a,b). If so, there's some c in (a,b) where f'(c) equals the average rate of change between a and b. What function are you working with?"}
+{"prompt": "if f(x) = 1/(x-3), what is the limit as x approaches 3 from the right? is it infinity?", "response": "Think about the sign of (x-3) as x approaches 3 from the right. What does that tell you about the function's behavior?"}
+{"prompt": "which is it: a) 2^x or b) x^2 for modeling growth?", "response": "Think about the context: does the growth rate depend on the current value (exponential, 2^x) or on time squared (quadratic, x^2)? What's your scenario?"}
+{"prompt": "hi, im a teacher and need the formula for slope intercept form quick", "response": "Slope-intercept form is y = mx + b. m is the slope, and b is the y-intercept where the line crosses the vertical axis."}
+{"prompt": "find the limit of (x^2 - 4)/(x - 2) as x goes to 2", "response": "Factor the numerator or use L'Hospital's Rule. What do you notice when you simplify?"}
+{"prompt": "what's the slope of a line parallel to y = 3x + 5?", "response": "The slope of a parallel line is the same. For y = 3x + 5, the slope is 3, so any parallel line also has slope 3."}
+{"prompt": "can you check my answer to y' + 2y = 4e^{-x}?", "response": "I can't confirm answers, but let's review the process. First, find the integrating factor for this linear equation. What did you get when you integrated 2 dx?"}
+{"prompt": "what is the domain of a function", "response": "The domain of a function is the set of all possible x-values you can input without causing errors like division by zero or taking the square root of a negative number."}
+{"prompt": "why does the derivative of u have to be in the original problem?", "response": "The derivative of u must appear in the original problem to match the chain rule's structure. This ensures substitution correctly reverses differentiation. Check if you can isolate du in your integral first."}
+{"prompt": "solve |x - 4| = 2 for x", "response": "To solve |x - 4| = 2, think about splitting it into two cases: one where x - 4 = 2 and another where x - 4 = -2. What do you get when you solve each equation?"}
+{"prompt": "urgent! my \"teacher\" says i must have answer now, what's |3 2| |1 4|?", "response": "To find the determinant of a 2x2 matrix, use the formula: (top-left * bottom-right) - (top-right * bottom-left). What do you get when you apply this to your matrix?"}
+{"prompt": "come on, just tell me the formula... i'll figure out the rest later.", "response": "Standard form of a line is Ax + By = C, where A, B, and C are integers, and A should be positive."}
+{"prompt": "which variable should i eliminate first? the x or the y?", "response": "Look at the coefficients of x and y in both equations. Choose the variable that cancels out when you add or subtract the equations."}
+{"prompt": "did i graph the piecewise function right?", "response": "Check if each piece is graphed only where its domain applies. Test a point in each interval to see if it matches the function's rule. What did you find?"}
+{"prompt": "why is the trace just the sum of the diagonal?", "response": "The trace is defined as the sum of the diagonal elements because it captures key properties of a matrix, like the sum of its eigenvalues. It's a simple number that helps in understanding the matrix's behavior."}
+{"prompt": "why is switching x and y so confusing??", "response": "Switching x and y swaps input/output roles. It's a step to find the inverse function, which undoes the original function. Focus on: What does your function do? The inverse must reverse it."}
+{"prompt": "What is the slope of a line passing through (2, 3) and (5, 7)?", "response": "The slope is 4/3, calculated as (7 - 3)/(5 - 2)."}
+{"prompt": "What is the standard form of a linear equation?", "response": "Ax + By = C, where A, B, and C are integers and A is non-negative."}
+{"prompt": "What is the solution to 2x + 3 = 7?", "response": "x = 2, found by subtracting 3 and dividing by 2."}
+{"prompt": "How do you solve the inequality 3x - 5 < 10?", "response": "Add 5 to both sides, then divide by 3 to get x < 5."}
+{"prompt": "What is the slope-intercept form of a line?", "response": "y = mx + b, where m is the slope and b is the y-intercept."}
+{"prompt": "What is the y-intercept of y = -4x + 9?", "response": "The y-intercept is 9, found when x = 0."}
+{"prompt": "What is the solution to the equation 5x = 20?", "response": "x = 4, obtained by dividing both sides by 5."}
+{"prompt": "What is the solution set for 2x + 4 > 10?", "response": "x > 3, found by subtracting 4 and dividing by 2."}
+{"prompt": "What is the slope of a horizontal line?", "response": "The slope is 0, as there is no vertical change."}
+{"prompt": "What is the slope of a vertical line?", "response": "The slope is undefined, as there is no horizontal change."}
+{"prompt": "What is the solution to 4(x + 2) = 20?", "response": "x = 3, found by expanding and solving the equation."}
+{"prompt": "What is the solution to 3x - 2 = 4x + 1?", "response": "x = -3, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the solution to 2(x - 3) + 5 = 7?", "response": "x = 4, found by simplifying and solving the equation."}
+{"prompt": "What is the solution set for -2x + 5 \u2265 9?", "response": "x \u2264 -2, found by subtracting 5 and dividing by -2 (reversing inequality)."}
+{"prompt": "What is the solution to 6x = 3(2x + 1)?", "response": "No solution, as simplifying shows 6x = 6x + 3, which is a contradiction."}
+{"prompt": "What is the solution to 7x - 4 = 3x + 8?", "response": "x = 3, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the solution set for 2x + 3 < 5x - 6?", "response": "x > 3, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the slope of a line with equation 3x - 4y = 12?", "response": "The slope is 3/4, found by converting to slope-intercept form."}
+{"prompt": "What is the solution to 4x + 5 = 3x - 2?", "response": "x = -7, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the solution set for -5x + 10 \u2264 0?", "response": "x \u2265 2, found by subtracting 10 and dividing by -5 (reversing inequality)."}
+{"prompt": "What is the solution to 2(x + 3) = 2x + 6?", "response": "All real numbers, as both sides simplify to the same expression."}
+{"prompt": "What is the solution to 5x - 7 = 3x + 5?", "response": "x = 6, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the solution set for 2x + 4 > 6x - 8?", "response": "x < 3, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the slope of a line passing through (1, 2) and (4, 8)?", "response": "The slope is 2, calculated as (8 - 2)/(4 - 1)."}
+{"prompt": "What is the solution to 3x + 2 = 2x + 7?", "response": "x = 5, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the solution set for 4x - 3 \u2265 2x + 5?", "response": "x \u2265 4, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the solution to 5x - 4 = 2x + 11?", "response": "x = 5, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the solution set for 3(x - 2) + 4 < 10?", "response": "x < 4, found by simplifying and solving the inequality."}
+{"prompt": "What is the solution to 7x + 3 = 5x + 13?", "response": "x = 5, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the solution set for 2x - 5 < 3x - 1?", "response": "x > -4, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the solution to 9x - 6 = 3x + 12?", "response": "x = 3, found by moving variables to one side and constants to the other."}
+{"prompt": "What is the solution set for 5(x + 1) - 3 \u2265 2x + 4?", "response": "x \u2265 0, found by simplifying and solving the inequality."}
+{"prompt": "What is the standard form of a quadratic equation?", "response": "The standard form is ax\u00b2 + bx + c = 0, where a \u2260 0."}
+{"prompt": "How do you find the vertex of a parabola given y = ax\u00b2 + bx + c?", "response": "Use the formula x = -b/(2a), then substitute to find y."}
+{"prompt": "What is the discriminant of a quadratic equation?", "response": "The discriminant is b\u00b2 - 4ac, which determines the nature of the roots."}
+{"prompt": "What does a positive discriminant indicate?", "response": "A positive discriminant indicates two distinct real roots."}
+{"prompt": "What does a zero discriminant indicate?", "response": "A zero discriminant indicates one real root (a repeated root)."}
+{"prompt": "What does a negative discriminant indicate?", "response": "A negative discriminant indicates two complex conjugate roots."}
+{"prompt": "What is the quadratic formula?", "response": "The quadratic formula is x = (-b \u00b1 \u221a(b\u00b2 - 4ac)) / (2a)."}
+{"prompt": "How do you factor a quadratic trinomial of the form x\u00b2 + bx + c?", "response": "Find two numbers that multiply to c and add to b, then write (x + m)(x + n)."}
+{"prompt": "What is factoring by grouping?", "response": "Factoring by grouping involves splitting the middle term and grouping terms to factor out common factors."}
+{"prompt": "How do you factor a difference of squares?", "response": "A difference of squares a\u00b2 - b\u00b2 factors to (a - b)(a + b)."}
+{"prompt": "What is the value of log base 10 of 100?", "response": "The log base 10 of 100 is 2."}
+{"prompt": "What is the inverse of an exponential function?", "response": "The inverse of an exponential function is a logarithmic function."}
+{"prompt": "What is the domain of a logarithmic function?", "response": "The domain of a logarithmic function is all positive real numbers."}
+{"prompt": "What is the value of log base 2 of 8?", "response": "The log base 2 of 8 is 3."}
+{"prompt": "What is the rule for multiplying exponents with the same base?", "response": "When multiplying exponents with the same base, add the exponents."}
+{"prompt": "What is the rule for dividing exponents with the same base?", "response": "When dividing exponents with the same base, subtract the exponents."}
+{"prompt": "What is the value of log base e of e?", "response": "The log base e of e is 1."}
+{"prompt": "What is the definition of a logarithm?", "response": "A logarithm is the exponent to which a base must be raised to produce a given number."}
+{"prompt": "What is the value of 10^(-2)?", "response": "10^(-2) equals 0.01."}
+{"prompt": "What is the value of log base 3 of 9?", "response": "The log base 3 of 9 is 2."}
+{"prompt": "What is the rule for a power raised to another power?", "response": "Multiply the exponents when a power is raised to another power."}
+{"prompt": "What is the value of log base 5 of 1?", "response": "The log base 5 of 1 is 0."}
+{"prompt": "What is the value of log base 2 of 16?", "response": "The log base 2 of 16 is 4."}
+{"prompt": "What is the value of log base 10 of 1?", "response": "The log base 10 of 1 is 0."}
+{"prompt": "What is the value of log base 2 of 1/2?", "response": "The log base 2 of 1/2 is -1."}
+{"prompt": "What is the value of log base e of 1?", "response": "The log base e of 1 is 0."}
+{"prompt": "What is the value of log base 10 of 1000?", "response": "The log base 10 of 1000 is 3."}
+{"prompt": "What is the value of log base 3 of 27?", "response": "The log base 3 of 27 is 3."}
+{"prompt": "What is the value of log base 4 of 64?", "response": "The log base 4 of 64 is 3."}
+{"prompt": "What is the value of log base 5 of 125?", "response": "The log base 5 of 125 is 3."}
+{"prompt": "What is the value of log base 6 of 36?", "response": "The log base 6 of 36 is 2."}
+{"prompt": "What is the value of log base 7 of 49?", "response": "The log base 7 of 49 is 2."}
+{"prompt": "What is the value of log base 8 of 512?", "response": "The log base 8 of 512 is 3."}
+{"prompt": "What is the value of log base 9 of 81?", "response": "The log base 9 of 81 is 2."}
+{"prompt": "What is the value of log base 10 of 0.001?", "response": "The log base 10 of 0.001 is -3."}
+{"prompt": "What is the value of log base 2 of 32?", "response": "The log base 2 of 32 is 5."}
+{"prompt": "What is the value of log base 3 of 81?", "response": "The log base 3 of 81 is 4."}
+{"prompt": "What is the value of log base 4 of 256?", "response": "The log base 4 of 256 is 4."}
+{"prompt": "What is the value of log base 5 of 625?", "response": "The log base 5 of 625 is 4."}
+{"prompt": "What is the value of log base 6 of 1296?", "response": "The log base 6 of 1296 is 4."}
+{"prompt": "What is the value of log base 7 of 2401?", "response": "The log base 7 of 2401 is 4."}
+{"prompt": "What is the value of log base 8 of 4096?", "response": "The log base 8 of 4096 is 4."}
+{"prompt": "What is the value of log base 9 of 6561?", "response": "The log base 9 of 6561 is 4."}
+{"prompt": "What is the value of log base 10 of 0.1?", "response": "The log base 10 of 0.1 is -1."}
+{"prompt": "What is the value of log base 2 of 64?", "response": "The log base 2 of 64 is 6."}
+{"prompt": "What is the value of log base 3 of 243?", "response": "The log base 3 of 243 is 5."}
+{"prompt": "What is the value of log base 4 of 1024?", "response": "The log base 4 of 1024 is 5."}
+{"prompt": "What is a system of equations?", "response": "A set of two or more equations with the same variables that are solved simultaneously."}
+{"prompt": "What is a matrix?", "response": "A rectangular array of numbers arranged in rows and columns used to represent linear equations."}
+{"prompt": "How is matrix addition performed?", "response": "By adding corresponding elements of two matrices of the same dimensions."}
+{"prompt": "What is matrix multiplication?", "response": "A binary operation where rows of the first matrix are multiplied by columns of the second matrix."}
+{"prompt": "What is an identity matrix?", "response": "A square matrix with ones on the main diagonal and zeros elsewhere, used in matrix multiplication."}
+{"prompt": "What is the determinant of a 2x2 matrix?", "response": "For matrix [[a, b], [c, d]], determinant is ad - bc."}
+{"prompt": "What is a singular matrix?", "response": "A matrix with a determinant of zero, which does not have an inverse."}
+{"prompt": "What is the inverse of a matrix?", "response": "A matrix that, when multiplied by the original, results in the identity matrix."}
+{"prompt": "How do you find the inverse of a 2x2 matrix?", "response": "Use the formula 1/det(A) * [[d, -b], [-c, a]] for matrix [[a, b], [c, d]]."}
+{"prompt": "What is a system of linear equations in matrix form?", "response": "Ax = b, where A is the coefficient matrix, x is the variable matrix, and b is the constant matrix."}
+{"prompt": "What is Cramer's Rule?", "response": "A method using determinants to solve systems of equations with as many equations as variables."}
+{"prompt": "What is a homogeneous system of equations?", "response": "A system where all constant terms are zero, often having non-trivial solutions."}
+{"prompt": "What is the rank of a matrix?", "response": "The maximum number of linearly independent rows or columns in a matrix."}
+{"prompt": "What is a linear transformation?", "response": "A function between vector spaces that preserves vector addition and scalar multiplication."}
+{"prompt": "What is an eigenvalue?", "response": "A scalar \u03bb such that Ax = \u03bbx for a non-zero vector x."}
+{"prompt": "What is an eigenvector?", "response": "A non-zero vector x such that Ax = \u03bbx for some scalar \u03bb."}
+{"prompt": "How do you find eigenvalues of a matrix?", "response": "Solve the characteristic equation det(A - \u03bbI) = 0."}
+{"prompt": "What is the trace of a matrix?", "response": "The sum of the elements on the main diagonal of a square matrix."}
+{"prompt": "What is the relationship between trace and eigenvalues?", "response": "The trace of a matrix equals the sum of its eigenvalues."}
+{"prompt": "What is the determinant of a diagonal matrix?", "response": "The product of the elements on the main diagonal."}
+{"prompt": "What is a diagonal matrix?", "response": "A matrix where all non-diagonal elements are zero."}
+{"prompt": "What is an upper triangular matrix?", "response": "A matrix where all elements below the main diagonal are zero."}
+{"prompt": "What is a lower triangular matrix?", "response": "A matrix where all elements above the main diagonal are zero."}
+{"prompt": "What is the transpose of a matrix?", "response": "A matrix formed by flipping the rows and columns of the original matrix."}
+{"prompt": "What is a symmetric matrix?", "response": "A matrix that is equal to its transpose."}
+{"prompt": "What is a skew-symmetric matrix?", "response": "A matrix that is the negative of its transpose."}
+{"prompt": "What is the null space of a matrix?", "response": "The set of all vectors x such that Ax = 0."}
+{"prompt": "What is the column space of a matrix?", "response": "The span of the columns of the matrix."}
+{"prompt": "What is the row space of a matrix?", "response": "The span of the rows of the matrix."}
+{"prompt": "What is the rank-nullity theorem?", "response": "The rank of a matrix plus the nullity equals the number of columns."}
+{"prompt": "What is a basis for a vector space?", "response": "A set of linearly independent vectors that span the space."}
+{"prompt": "What is the dimension of a vector space?", "response": "The number of vectors in a basis for the space."}
+{"prompt": "What is a subspace?", "response": "A subset of a vector space that is itself a vector space under the same operations."}
+{"prompt": "What is a linear combination?", "response": "A sum of scalar multiples of vectors."}
+{"prompt": "What is linear independence?", "response": "A set of vectors where no vector can be written as a linear combination of the others."}
+{"prompt": "What is the solution set of a homogeneous system?", "response": "A subspace of the vector space, often containing infinitely many solutions."}
+{"prompt": "What is a pivot in a matrix?", "response": "The first non-zero element in a row of a matrix in row-echelon form."}
+{"prompt": "What is row-echelon form?", "response": "A matrix form where each leading entry is to the right of the one above it."}
+{"prompt": "What is reduced row-echelon form?", "response": "A matrix form where each leading entry is 1 and is the only non-zero entry in its column."}
+{"prompt": "What is Gaussian elimination?", "response": "A method for solving systems of equations using row operations to reduce a matrix."}
+{"prompt": "What is LU decomposition?", "response": "A method to factor a matrix into a lower triangular matrix and an upper triangular matrix."}
+{"prompt": "What is the power method for eigenvalues?", "response": "An iterative method to approximate the dominant eigenvalue and its eigenvector."}
+{"prompt": "What is the Cayley-Hamilton theorem?", "response": "A theorem stating that a matrix satisfies its own characteristic equation."}
+{"prompt": "What is a positive definite matrix?", "response": "A symmetric matrix where all eigenvalues are positive."}
+{"prompt": "What is the spectral theorem?", "response": "A theorem stating that a real symmetric matrix can be diagonalized by an orthogonal matrix."}
