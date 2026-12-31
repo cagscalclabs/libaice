@@ -4,6 +4,6 @@ COMPRESSED = YES
 COMPRESSED_MODE = zx0
 ARCHIVED = YES
 LTO = YES
-CFLAGS = -Wall -Wextra -O2
+CFLAGS = -Wall -Wextra -Os
 CXXFLAGS = -Wall -Wextra -O2
 include $(shell cedev-config --makefile)

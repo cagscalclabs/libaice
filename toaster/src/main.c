@@ -84,6 +84,7 @@ static uint8_t input_len = 0;
 static uint8_t key_mode = MODE_LOWER;
 static bool second_shift = false;
 static uint8_t turn_counter = 0;
+static uint32_t prng_state = 0x5A17C3E1UL;
 static uint8_t recent_cores[6];
 static uint8_t recent_n = 0;
 static char reply_buf[360];
@@ -247,9 +248,18 @@ static uint32_t djb2_str(const char *s, size_t n) {
     return h;
 }
 
+static bool str_eq(const char *a, const char *b) {
+    while (*a) {
+        if (*a != *b) return false;
+        ++a;
+        ++b;
+    }
+    return *b == '\0';
+}
+
 static bool word_in_list(const char *w, const char * const *lst) {
     for (uint8_t i = 0; lst[i]; ++i) {
-        if (strcmp(w, lst[i]) == 0) return true;
+        if (str_eq(w, lst[i])) return true;
     }
     return false;
 }
@@ -292,6 +302,12 @@ static const char * const W_AI[] = {
 };
 static const char * const W_TIME[] = {
     "time","weather","rain","raining","day","date","hot","cold","outside","clock",NULL
+};
+static const char * const W_YOU[] = {
+    "you","your","youre","you're","u","ur",NULL
+};
+static const char * const W_ME[] = {
+    "i","me","my","im","i'm",NULL
 };
 
 static void matrix_featurize(const char *text, int8_t feat[TM_D_IN]) {
@@ -337,10 +353,8 @@ static void matrix_featurize(const char *text, int8_t feat[TM_D_IN]) {
         if (word_in_list(w, W_TRIV)) has_triv = true;
         if (word_in_list(w, W_DOC))  has_doc = true;
         if (word_in_list(w, W_WH))   has_wh = true;
-        if (strcmp(w,"you")==0 || strcmp(w,"your")==0 || strcmp(w,"youre")==0 ||
-            strcmp(w,"you're")==0 || strcmp(w,"u")==0 || strcmp(w,"ur")==0) has_you = true;
-        if (strcmp(w,"i")==0 || strcmp(w,"me")==0 || strcmp(w,"my")==0 ||
-            strcmp(w,"im")==0 || strcmp(w,"i'm")==0) has_me = true;
+        if (word_in_list(w, W_YOU))  has_you = true;
+        if (word_in_list(w, W_ME))   has_me = true;
         if (word_in_list(w, W_MATH)) has_math = true;
         if (word_in_list(w, W_AI))   has_ai = true;
         if (word_in_list(w, W_TIME)) has_time = true;
@@ -403,100 +417,192 @@ static void matrix_featurize(const char *text, int8_t feat[TM_D_IN]) {
     }
 }
 
-static void pick_top2(const int24_t *scores, uint16_t n, uint16_t *i0, uint16_t *i1) {
-    uint16_t b0 = 0, b1 = 0;
-    int24_t s0 = -8000000, s1 = -8000000;
-    for (uint16_t i = 0; i < n; ++i) {
-        int24_t sc = scores[i];
-        if (sc > s0) { s1 = s0; b1 = b0; s0 = sc; b0 = i; }
-        else if (sc > s1) { s1 = sc; b1 = i; }
+static const char * const W_TOPIC_STOP[] = {
+    "a","an","the","is","are","was","were","be","do","does","did",
+    "can","could","would","should","will","about","of","in","on",
+    "to","for","with","tell","me","explain","define","give","and",
+    "calculator","geronimo","you","your","youre","u","ur",
+    "please","bro","mate","now","this","that","it",
+    "re","ve","ll","im","am","have","has","had","been",
+    "dont","cant","whats","whos","isnt","arent",NULL
+};
+
+static bool extract_topic(const char *prompt, char *out, size_t cap) {
+    out[0] = '\0';
+    size_t pos = 0;
+    uint8_t kept = 0;
+    const char *p = prompt;
+    while (*p && kept < 3) {
+        char w[24];
+        uint8_t wl = 0;
+        while (*p) {
+            char c = *p++;
+            if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                if (wl < 23) w[wl++] = c;
+            } else {
+                break;
+            }
+        }
+        if (wl < 2) continue;
+        w[wl] = '\0';
+        if (word_in_list(w, W_COMP) || word_in_list(w, W_INS) ||
+            word_in_list(w, W_WH)   || word_in_list(w, W_TOPIC_STOP)) {
+            continue;
+        }
+        size_t need = (kept > 0 ? 1u : 0u) + wl;
+        if (pos + need > 22 || pos + need >= cap) break;
+        if (kept > 0) out[pos++] = ' ';
+        memcpy(out + pos, w, wl);
+        pos += wl;
+        out[pos] = '\0';
+        ++kept;
     }
-    *i0 = b0;
-    *i1 = b1;
+    if (pos < 3 || pos > 22) {
+        out[0] = '\0';
+        return false;
+    }
+    return true;
+}
+
+static uint16_t sample_probs(const int24_t *scores, uint16_t n, int24_t min_p_gap) {
+    int24_t best = -8000000;
+    uint16_t best_idx = 0;
+    for (uint16_t i = 0; i < n; ++i) {
+        if (scores[i] > best) {
+            best = scores[i];
+            best_idx = i;
+        }
+    }
+    if (best <= -100000) return best_idx;
+
+    uint16_t w[TM_N_CORE]; /* TM_N_CORE >= TM_N_OPEN, TM_N_CLOSE */
+    uint32_t tot = 0;
+    for (uint16_t i = 0; i < n; ++i) {
+        int24_t diff = best - scores[i];
+        if (diff >= 0 && diff <= min_p_gap) {
+            int24_t idx = diff * 2;
+            if (idx > 255) idx = 255;
+            uint16_t wi = (uint16_t)TM_EXP_LUT[idx];
+            w[i] = wi;
+            tot += wi;
+        } else {
+            w[i] = 0;
+        }
+    }
+    if (tot == 0) return best_idx;
+
+    prng_state = prng_state * 1664525UL + 1013904223UL;
+    uint32_t r = (prng_state >> 8) % tot;
+    uint32_t acc = 0;
+    for (uint16_t i = 0; i < n; ++i) {
+        acc += w[i];
+        if (r < acc) return i;
+    }
+    return best_idx;
+}
+
+static void score_head(const int8_t *wmat, const int24_t *bias, const int8_t *u,
+                       uint16_t n, uint16_t mul, int24_t *out) {
+    for (uint16_t i = 0; i < n; ++i) {
+        const int8_t *w = wmat + (uint24_t)i * TM_H_DIM;
+        int24_t s = bias[i];
+        for (uint8_t j = 0; j < TM_H_DIM; ++j) s += (int24_t)w[j] * (int24_t)u[j];
+        out[i] = (int24_t)(((int32_t)s * (int32_t)mul) >> 10);
+    }
 }
 
 static void matrix_compose(const char *prompt, char *out, size_t cap, uint8_t seed) {
     int8_t x[TM_D_IN];
     matrix_featurize(prompt, x);
 
+    prng_state ^= (uint32_t)timer_GetSafe(1, TIMER_UP) ^ ((uint32_t)seed * 0x9E3779B1UL);
+    prng_state ^= (uint32_t)djb2_str(prompt, strlen(prompt));
+    if (prng_state == 0) prng_state = 0xA1CE8401UL;
+
     int8_t h[TM_H_DIM];
+    int8_t h_mod[TM_H_DIM];
     for (uint8_t i = 0; i < TM_H_DIM; ++i) {
-        const int8_t *w = TM_W1 + (uint24_t)i * TM_D_IN;
-        int32_t s = (int32_t)TM_B1[i];
+        const int8_t *w1 = TM_W1 + (uint24_t)i * TM_D_IN;
+        const int8_t *wm = TM_WM + (uint24_t)i * TM_D_IN;
+        int24_t s1_w = TM_B1[i];
+        int24_t sm_w = TM_BM[i];
         for (uint16_t j = 0; j < TM_D_IN; ++j) {
-            if (x[j]) s += (int32_t)w[j] * (int32_t)x[j];
+            int24_t xj = (int24_t)x[j];
+            if (xj) {
+                s1_w += (int24_t)w1[j] * xj;
+                sm_w += (int24_t)wm[j] * xj;
+            }
         }
-        int32_t v = (s * (int32_t)TM_K1_MUL) >> 9;
+        int24_t v = (int24_t)(((int32_t)s1_w * (int32_t)TM_K1_MUL) >> 9);
         if (v < 0) v = 0;
         if (v > 127) v = 127;
         h[i] = (int8_t)v;
+
+        int24_t mw = (int24_t)(((int32_t)sm_w * (int32_t)TM_KM_MUL) >> 9);
+        if (mw < -48) mw = -48;
+        if (mw > 48) mw = 48;
+
+        int24_t hm = (v * (64 + mw)) >> 6;
+        if (hm < 0) hm = 0;
+        if (hm > 191) hm = 191;
+        h_mod[i] = (int8_t)hm;
     }
 
-    int8_t u[TM_H_DIM];
+    int8_t u0[TM_H_DIM];
     for (uint8_t i = 0; i < TM_H_DIM; ++i) {
         const int8_t *w = TM_W2 + (uint16_t)i * TM_H_DIM;
-        int32_t s = (int32_t)TM_B2[i];
+        int24_t s = TM_B2[i];
         for (uint8_t j = 0; j < TM_H_DIM; ++j) {
-            if (h[j]) s += (int32_t)w[j] * (int32_t)h[j];
+            if (h[j]) s += (int24_t)w[j] * (int24_t)h[j];
         }
-        int32_t v = ((s * (int32_t)TM_K2_MUL) >> 9) + (int32_t)h[i];
+        int24_t v = (int24_t)(((int32_t)s * (int32_t)TM_K2_MUL) >> 9) + (int24_t)h_mod[i];
         if (v < 0) v = 0;
         if (v > 127) v = 127;
-        u[i] = (int8_t)v;
+        u0[i] = (int8_t)v;
     }
 
-    int32_t us = (int32_t)TM_BU;
-    for (uint8_t j = 0; j < TM_H_DIM; ++j) us += (int32_t)TM_WU[j] * (int32_t)u[j];
-    int24_t unk_s = (int24_t)((us * (int32_t)TM_M_U) >> 10);
+    int24_t us = TM_BU;
+    for (uint8_t j = 0; j < TM_H_DIM; ++j) us += (int24_t)TM_WU[j] * (int24_t)u0[j];
+    int24_t unk_s = (int24_t)(((int32_t)us * (int32_t)TM_M_U) >> 10);
 
+    /* 1. Probabilistic Opener selection */
     int24_t s0[TM_N_OPEN];
-    for (uint16_t i = 0; i < TM_N_OPEN; ++i) {
-        const int8_t *w = TM_EO + i * TM_H_DIM;
-        int32_t s = (int32_t)TM_BO[i];
-        for (uint8_t j = 0; j < TM_H_DIM; ++j) s += (int32_t)w[j] * (int32_t)u[j];
-        s0[i] = (int24_t)((s * (int32_t)TM_M_O) >> 10);
+    score_head(TM_EO, TM_BO, u0, TM_N_OPEN, TM_M_O, s0);
+    uint16_t oid = sample_probs(s0, TM_N_OPEN, 72);
+
+    /* 2. Autoregressive weight modulation conditioned on sampled Opener */
+    int8_t u1[TM_H_DIM];
+    const int8_t *t01 = TM_T01 + (uint24_t)oid * TM_H_DIM;
+    for (uint8_t d = 0; d < TM_H_DIM; ++d) {
+        int32_t v = ((int32_t)u0[d] * (64 + (int32_t)t01[d])) >> 6;
+        if (v < 0) v = 0;
+        if (v > 127) v = 127;
+        u1[d] = (int8_t)v;
     }
+
+    char topic[24];
+    bool has_topic = extract_topic(prompt, topic, sizeof topic);
 
     int24_t unk_boost = (unk_s > 0) ? (unk_s * 2 + 128) : 0;
     if (unk_boost > 640) unk_boost = 640;
 
     int24_t s1[TM_N_CORE];
-    for (uint16_t i = 0; i < TM_N_CORE; ++i) {
-        const int8_t *w = TM_EC + i * TM_H_DIM;
-        int32_t s = (int32_t)TM_BC[i];
-        for (uint8_t j = 0; j < TM_H_DIM; ++j) s += (int32_t)w[j] * (int32_t)u[j];
-        int24_t sc = (int24_t)((s * (int32_t)TM_M_C) >> 10);
-        if (TM_IS_UNK_CORE[i]) sc += unk_boost;
-        /* Soft anti-repeat penalty across recent turns */
-        for (uint8_t r = 0; r < recent_n; ++r) {
-            if (recent_cores[r] == (uint8_t)i) sc -= 80;
-        }
-        s1[i] = sc;
-    }
-
-    int24_t s2[TM_N_CLOSE];
-    for (uint16_t i = 0; i < TM_N_CLOSE; ++i) {
-        const int8_t *w = TM_EZ + i * TM_H_DIM;
-        int32_t s = (int32_t)TM_BZ[i];
-        for (uint8_t j = 0; j < TM_H_DIM; ++j) s += (int32_t)w[j] * (int32_t)u[j];
-        s2[i] = (int24_t)((s * (int32_t)TM_M_Z) >> 10);
-    }
-
-    /* 1. Pick Opener */
-    uint16_t o0, o1;
-    pick_top2(s0, TM_N_OPEN, &o0, &o1);
-    uint16_t oid = ((seed & 1u) && (s0[o0] - s0[o1] < 32)) ? o1 : o0;
-
-    /* 2. Apply Compatibility Matrix M01[oid, :] -> pick Core */
-    const int8_t *row01 = TM_M01 + (uint16_t)oid * TM_N_CORE;
+    score_head(TM_EC, TM_BC, u1, TM_N_CORE, TM_M_C, s1);
+    const int8_t *row01 = TM_M01 + (uint24_t)oid * TM_N_CORE;
     for (uint16_t j = 0; j < TM_N_CORE; ++j) {
         int8_t tr = row01[j];
-        if (tr == (int8_t)-128) s1[j] = -8000000;
-        else s1[j] += (int24_t)tr * 4;
+        if (tr == (int8_t)-128 || (TM_HAS_TOPIC_CORE[j] && !has_topic)) {
+            s1[j] = -8000000;
+            continue;
+        }
+        s1[j] += (int24_t)tr * 4;
+        if (TM_IS_UNK_CORE[j]) s1[j] += unk_boost;
+        for (uint8_t r = 0; r < recent_n; ++r) {
+            if (recent_cores[r] == (uint8_t)j) s1[j] -= 80;
+        }
     }
-    uint16_t c0, c1;
-    pick_top2(s1, TM_N_CORE, &c0, &c1);
-    uint16_t cid = ((seed & 1u) && (s1[c0] - s1[c1] < 32)) ? c1 : c0;
+    uint16_t cid = sample_probs(s1, TM_N_CORE, 68);
 
     if (recent_n < 6) recent_cores[recent_n++] = (uint8_t)cid;
     else {
@@ -504,21 +610,40 @@ static void matrix_compose(const char *prompt, char *out, size_t cap, uint8_t se
         recent_cores[5] = (uint8_t)cid;
     }
 
-    /* 3. Apply Compatibility Matrix M12[cid, :] -> pick Closer */
-    const int8_t *row12 = TM_M12 + (uint16_t)cid * TM_N_CLOSE;
+    /* 3. Autoregressive weight modulation conditioned on sampled Core */
+    int8_t u2[TM_H_DIM];
+    const int8_t *t12 = TM_T12 + (uint24_t)cid * TM_H_DIM;
+    for (uint8_t d = 0; d < TM_H_DIM; ++d) {
+        int32_t v = ((int32_t)u1[d] * (64 + (int32_t)t12[d])) >> 6;
+        if (v < 0) v = 0;
+        if (v > 127) v = 127;
+        u2[d] = (int8_t)v;
+    }
+
+    int24_t s2[TM_N_CLOSE];
+    score_head(TM_EZ, TM_BZ, u2, TM_N_CLOSE, TM_M_Z, s2);
+    const int8_t *row12 = TM_M12 + (uint24_t)cid * TM_N_CLOSE;
     for (uint16_t k = 0; k < TM_N_CLOSE; ++k) {
         int8_t tr = row12[k];
         if (tr == (int8_t)-128) s2[k] = -8000000;
         else s2[k] += (int24_t)tr * 4;
     }
-    uint16_t z0, z1;
-    pick_top2(s2, TM_N_CLOSE, &z0, &z1);
-    uint16_t zid = (((seed >> 1) & 1u) && (s2[z0] - s2[z1] < 28)) ? z1 : z0;
+    uint16_t zid = sample_probs(s2, TM_N_CLOSE, 64);
 
-    /* 4. Assemble final crisp Matt Smith clap-back! */
+    /* 4. Assemble final probabilistic Matt Smith clap-back! */
     const char *p0 = TM_OPENERS[oid];
     const char *p1 = TM_CORES[cid];
     const char *p2 = TM_CLOSERS[zid];
+    char core_buf[220];
+    if (TM_HAS_TOPIC_CORE[cid] && has_topic) {
+        const char *ph = strstr(p1, "{TOPIC}");
+        if (ph) {
+            size_t pre = (size_t)(ph - p1);
+            if (pre > sizeof(core_buf) - 1) pre = sizeof(core_buf) - 1;
+            snprintf(core_buf, sizeof core_buf, "%.*s%s%s", (int)pre, p1, topic, ph + 7);
+            p1 = core_buf;
+        }
+    }
     snprintf(out, cap, "%s%s%s%s%s",
              p0, (p0[0] && p1[0]) ? " " : "", p1,
              ((p0[0] || p1[0]) && p2[0]) ? " " : "", p2);
@@ -598,13 +723,16 @@ static void handle_prompt(void) {
     }
     ++turn_counter;
 
-    append_wrapped(ROLE_AI, "Doc: ", reply_buf);
+    append_wrapped(ROLE_AI, "", reply_buf);
     draw_chat();
     draw_input();
 }
 
 int main(void) {
     os_DisableCursor();
+    timer_Disable(1);
+    timer_Set(1, 0);
+    timer_Enable(1, TIMER_CPU, TIMER_NOINT, TIMER_UP);
     uint24_t saved_ctrl = lcd_Control;
     memset(FB, COL_BG, (size_t)LCD_WIDTH * LCD_HEIGHT);
     memcpy(lcd_Palette, PALETTE_11, sizeof PALETTE_11);
@@ -656,6 +784,7 @@ int main(void) {
         }
     }
 
+    timer_Disable(1);
     memset(lcd_Ram, 0xFF, LCD_SIZE);
     lcd_Control = saved_ctrl;
     os_ClrHome();

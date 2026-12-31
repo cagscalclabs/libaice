@@ -91,7 +91,7 @@ SEED_CORES = [
 
     # --- Speed / Lag ---
     ("slow_1", ["slow"], ["*", "calc_reality", "insult_bold"], True,
-     "I'm running on a calculator. What's your excuse?"),
+     "I'm running on a 48 MHz CPU. What's your excuse?"),
     ("slow_2", ["slow"], ["*", "calc_patience", "doc_tardis"], True,
      "I'm bending space-time on an eZ80 chip, give me half a second."),
     ("slow_3", ["slow"], ["*", "calc_reality", "insult_dalek"], True,
@@ -208,6 +208,12 @@ SEED_CORES = [
      "Even a TARDIS needs an archive link for random facts - I've just got math and attitude."),
     ("unk_5", ["trivia_unknown", "absurd"], ["*", "unk_confess", "deadpan_huh", "flatter_sus"], True,
      "No idea, mate! Ask me to differentiate x^3 or mock your study habits instead."),
+    ("unk_topic1", ["trivia_unknown"], ["*", "unk_look", "flatter_but", "insult_but"], True,
+     "Not a clue about '{TOPIC}' - four AAAs and zero Wi-Fi, remember?"),
+    ("unk_topic2", ["trivia_unknown"], ["*", "unk_confess", "flatter_skeptical", "insult_ouch"], True,
+     "Look, I fit in 256 KB of RAM, not a textbook on '{TOPIC}'."),
+    ("unk_topic3", ["trivia_unknown"], ["*", "unk_nope", "flatter_but", "deadpan_huh"], True,
+     "Zero idea about '{TOPIC}', mate, and I refuse to invent facts on 48 MHz."),
 ]
 
 # Closers: (id_tag, text) — idx 0 is "" (<NONE>)

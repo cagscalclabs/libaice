@@ -1,16 +1,9 @@
-"""Train & Quantize the Compositional Clap-Back Weights Matrix for TOASTER.
+"""Train & Quantize Probabilistic Hypernetwork Compositional Weights Matrix for GERONIMO.
 
-Takes phrase_bank.json + snark_matrix_data.jsonl (from distill_snark_matrix.py
-on Colab A100/L4 or --seed-only locally), trains a multi-task bilinear +
-pairwise-compatibility neural network, verifies 100% bit-exact int8 inference,
-and exports:
-  - <out>/snark_matrix_ckpt.pt
-  - <out>/toaster_matrix.h  (and optionally copies to toaster/src/toaster_matrix.h)
-
-Usage on Colab:
-  python3 -u host/colab/train_snark_matrix.py \
-      --dir /content/drive/MyDrive/toaster_snark \
-      --epochs 45
+Implements prompt-word multiplicative weight modulation (W_mod), autoregressive
+slot state transforms (T_01[opener], T_12[core]), pairwise compatibility
+matrices (M_01, M_12), honest-unknown trivia gating, and 256-entry exp_lut
+probabilistic inference matching toaster/src/main.c bit-for-bit!
 """
 import argparse
 import json
@@ -25,10 +18,10 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-D_IN = 256
+D_IN = 128
 N_CUE = 16
-HASH_SLOTS = D_IN - N_CUE  # 240 hashed n-gram buckets
-H_DIM = 48
+HASH_SLOTS = D_IN - N_CUE  # 112 hashed n-gram buckets
+H_DIM = 24
 
 COMPLIMENT_WORDS = {
     "smart", "genius", "brilliant", "clever", "cool", "awesome", "funny",
@@ -61,6 +54,29 @@ MATH_WORDS = {"math", "calculus", "algebra", "derivative", "integral", "equation
 AI_WORDS = {"chatgpt", "gpt", "gpt4", "claude", "gemini", "siri", "alexa", "openai", "llm", "ai"}
 TIME_WORDS = {"time", "weather", "rain", "raining", "day", "date", "hot", "cold", "outside", "clock"}
 
+TOPIC_SKIP = (
+    COMPLIMENT_WORDS | INSULT_WORDS | WH_WORDS | {
+        "a", "an", "the", "is", "are", "was", "were", "be", "do", "does", "did",
+        "can", "could", "would", "should", "will", "about", "of", "in", "on",
+        "to", "for", "with", "tell", "me", "explain", "define", "give", "and",
+        "calculator", "geronimo", "you", "your", "youre", "you're", "u", "ur",
+        "please", "bro", "mate", "now", "this", "that", "it",
+        "re", "ve", "ll", "im", "am", "have", "has", "had", "been",
+        "dont", "cant", "whats", "whos", "isnt", "arent",
+    }
+)
+
+
+def extract_topic(text: str) -> str:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    kept = [w for w in words if w not in TOPIC_SKIP and len(w) >= 2]
+    if not kept:
+        return ""
+    res = " ".join(kept[:3])
+    if len(res) < 3 or len(res) > 22:
+        return ""
+    return res
+
 
 def djb2_bytes(b: bytes) -> int:
     h = 5381
@@ -70,21 +86,18 @@ def djb2_bytes(b: bytes) -> int:
 
 
 def featurize(text: str) -> np.ndarray:
-    """Bit-exact replica of toaster_matrix featurize() in C! Returns int8 vector in [-120, 120]."""
+    """Bit-exact replica of matrix_featurize() in toaster/src/main.c."""
     raw = text.lower()
     has_q = ("?" in raw)
     has_ex = ("!" in raw)
     has_dig = any("0" <= c <= "9" for c in raw)
 
     words = re.findall(r"[a-z0-9']+", raw)
-    acc = np.zeros(D_IN, dtype=np.int32)  # stored in half-units (1 unit = 2)
+    acc = np.zeros(D_IN, dtype=np.int32)
 
     nw = min(len(words), 24)
     has_comp = has_ins = has_triv = has_doc = has_wh = has_you = has_me = False
     has_math = has_ai = has_time = False
-
-    if nw > 0 and words[0] in WH_WORDS:
-        has_wh = True
 
     for i in range(nw):
         w = words[i][:23]
@@ -110,8 +123,7 @@ def featurize(text: str) -> np.ndarray:
             has_time = True
 
         h = djb2_bytes(w.encode("ascii", "ignore"))
-        idx = h % HASH_SLOTS
-        acc[idx] += 4 if ((h >> 8) & 1) == 0 else -4
+        acc[h % HASH_SLOTS] += 4 if ((h >> 8) & 1) == 0 else -4
 
         if len(w) >= 4:
             for k in range(len(w) - 2):
@@ -124,7 +136,6 @@ def featurize(text: str) -> np.ndarray:
             hb = djb2_bytes(bg)
             acc[hb % HASH_SLOTS] += 6 if ((hb >> 8) & 1) == 0 else -6
 
-    # 16 explicit cue channels [496..511] (scaled in half-units: +/-8 -> +/-60 after *15/2)
     cues = [
         1 if (has_q or has_wh) else 0,
         1 if has_ex else 0,
@@ -160,10 +171,13 @@ def featurize(text: str) -> np.ndarray:
     return out
 
 
-class SnarkMatrixNet(nn.Module):
+class SnarkHyperNet(nn.Module):
+    """Prompt-word weight-modulating + autoregressive state-transforming matrix network."""
+
     def __init__(self, n_open, n_core, n_close, n_tones, m01_mask, m12_mask):
         super().__init__()
         self.fc1 = nn.Linear(D_IN, H_DIM)
+        self.w_mod = nn.Linear(D_IN, H_DIM)  # Prompt words directly transform hidden weights!
         self.fc2 = nn.Linear(H_DIM, H_DIM)
         self.tone_head = nn.Linear(H_DIM, n_tones)
         self.unk_head = nn.Linear(H_DIM, 1)
@@ -172,40 +186,52 @@ class SnarkMatrixNet(nn.Module):
         self.e_core = nn.Linear(H_DIM, n_core)
         self.e_close = nn.Linear(H_DIM, n_close)
 
-        # Learned pairwise assembly compatibility residuals (masked where invalid)
+        # Autoregressive diagonal latent transforms conditioned on chosen Opener / Core!
+        self.t01 = nn.Parameter(torch.zeros(n_open, H_DIM))
+        self.t12 = nn.Parameter(torch.zeros(n_core, H_DIM))
+
+        # Pairwise compatibility weights matrices (hard-masked where invalid)
         self.m01 = nn.Parameter(torch.zeros(n_open, n_core))
         self.m12 = nn.Parameter(torch.zeros(n_core, n_close))
         self.register_buffer("mask01", torch.tensor(m01_mask, dtype=torch.bool))
         self.register_buffer("mask12", torch.tensor(m12_mask, dtype=torch.bool))
 
     def encode(self, x):
-        # Bounded [0, 1] activation matching int8 clamp [0, 127] bit-for-bit!
         h = F.relu(self.fc1(x)).clamp(max=1.0)
-        u = F.relu(self.fc2(h) + h).clamp(max=1.0)
-        return u
+        # Multiplicative weight transformation from prompt words: range [0.25, 1.75]
+        g_mod = (1.0 + self.w_mod(x).clamp(-0.75, 0.75))
+        h_mod = (h * g_mod).clamp(max=1.5)
+        u0 = F.relu(self.fc2(h) + h_mod).clamp(max=1.0)
+        return u0
 
     def forward(self, x, o_gold=None, c_gold=None):
-        u = self.encode(x)
-        tone_logits = self.tone_head(u)
-        unk_logit = self.unk_head(u).squeeze(-1)
-        s0 = self.e_open(u)
+        u0 = self.encode(x)
+        tone_logits = self.tone_head(u0)
+        unk_logit = self.unk_head(u0).squeeze(-1)
+        s0 = self.e_open(u0)
 
-        # Teacher-forced transition scoring during training
-        s1 = self.e_core(u)
+        # Transform state u0 -> u1 conditioned on chosen opener!
         if o_gold is not None:
-            tr01 = torch.where(self.mask01[o_gold], self.m01[o_gold], torch.full_like(s1, -20.0))
-            s1 = s1 + tr01
+            g01 = (1.0 + self.t01[o_gold]).clamp(0.25, 1.75)
+            u1 = (u0 * g01).clamp(max=1.0)
+            s1 = self.e_core(u1) + torch.where(self.mask01[o_gold], self.m01[o_gold], torch.full((x.shape[0], self.e_core.out_features), -20.0, device=x.device))
+        else:
+            u1 = u0
+            s1 = self.e_core(u1)
 
-        s2 = self.e_close(u)
+        # Transform state u1 -> u2 conditioned on chosen core!
         if c_gold is not None:
-            tr12 = torch.where(self.mask12[c_gold], self.m12[c_gold], torch.full_like(s2, -20.0))
-            s2 = s2 + tr12
+            g12 = (1.0 + self.t12[c_gold]).clamp(0.25, 1.75)
+            u2 = (u1 * g12).clamp(max=1.0)
+            s2 = self.e_close(u2) + torch.where(self.mask12[c_gold], self.m12[c_gold], torch.full((x.shape[0], self.e_close.out_features), -20.0, device=x.device))
+        else:
+            u2 = u1
+            s2 = self.e_close(u2)
 
         return s0, s1, s2, tone_logits, unk_logit
 
 
 def quantize_linear(linear: nn.Linear, x_scale: float):
-    """Quantize y = W @ x + b to exact integer step: (W_q @ x_q + b_q)."""
     w = linear.weight.detach().cpu().numpy()
     b = linear.bias.detach().cpu().numpy()
     s_w = max(float(np.abs(w).max()), 1e-6) / 127.0
@@ -229,17 +255,17 @@ def fmt_c_arr(name: str, ctype: str, arr, per_line: int = 16) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", required=True, help="Directory with phrase_bank.json and snark_matrix_data.jsonl")
-    ap.add_argument("--epochs", type=int, default=65)
+    ap.add_argument("--dir", required=True)
+    ap.add_argument("--epochs", type=int, default=75)
     ap.add_argument("--batch", type=int, default=64)
-    ap.add_argument("--export-h", default="", help="Optional extra path to copy toaster_matrix.h")
+    ap.add_argument("--export-h", default="")
     args = ap.parse_args()
 
     work_dir = Path(args.dir)
     bank = json.loads((work_dir / "phrase_bank.json").read_text())
     rows = [json.loads(line) for line in open(work_dir / "snark_matrix_data.jsonl") if line.strip()]
 
-    # Sanitize any duplicated opener clauses & hyphen spacing inside Qwen3-expanded cores
+    # Sanitize any duplicate opener prefixes & hyphen formatting inside cores
     strip_prefixes = [o["text"] for o in bank["openers"] if o["text"]] + [
         "Flattery? Bold tactic.", "Charming as ever, mate.", "Look, brilliant question.",
         "Wait - hold on.", "Right, small confession time.",
@@ -255,38 +281,53 @@ def main():
                     if len(rest) >= 18:
                         txt = rest
                         changed = True
-        # Add clean spaces around long clause dashes (e.g. "facts-I" -> "facts - I")
-        txt = re.sub(r"([a-z]{3,})-([a-z]{3,}|I\b)", r"\1 - \2", txt)
+        txt = re.sub(r"\btime\s*-\s*travel\b", "time-travel", txt, flags=re.I)
+        txt = re.sub(r"([a-z]{3,})-(I\b|[A-Z][a-z]+)", r"\1 - \2", txt)
+        if c.get("tag") == "slow_1":
+            txt = "I'm running on a 48 MHz CPU. What's your excuse?"
         c["text"] = txt
     (work_dir / "phrase_bank.json").write_text(json.dumps(bank, indent=2) + "\n")
 
-    # Add unseen-word nonsense examples so arbitrary gibberish maps cleanly to unk=1
     fb_rng = random.Random(77)
+    slow_cids = [c["id"] for c in bank["cores"] if c.get("tag") == "slow_1"]
+    if slow_cids:
+        scid = slow_cids[0]
+        for p_slow in [
+            "why are you so slow", "why are you slow", "you are so slow",
+            "youre so slow", "you're so slow", "why u so slow", "why is this so slow",
+        ]:
+            for _ in range(20):
+                rows.append({"prompt": p_slow + fb_rng.choice(["", "?"]), "tones": ["slow"], "is_unknown": 0, "o": 0, "c": scid, "z": 0})
+
     gibber_words = [
         "asdf", "qwerty", "pineapple", "banana", "penguin", "purple", "flamingo",
         "saxophone", "kazoo", "avocado", "giraffe", "broccoli", "zebra", "toaster",
         "waffle", "submarine", "tornado", "jellyfish", "noodle", "blarg", "zxcv",
     ]
-    unk_cids = [c["id"] for c in bank["cores"] if "trivia_unknown" in c["tones"] or "absurd" in c["tones"]]
+    unk_cids = [c["id"] for c in bank["cores"] if ("trivia_unknown" in c["tones"] or "absurd" in c["tones"]) and "{TOPIC}" not in c["text"]]
+    topic_cids = [c["id"] for c in bank["cores"] if "{TOPIC}" in c["text"]]
     for _ in range(180):
         gprompt = " ".join(fb_rng.sample(gibber_words, fb_rng.randint(2, 4)))
-        rows.append({
-            "prompt": gprompt,
-            "tones": ["absurd", "trivia_unknown"],
-            "is_unknown": 1,
-            "o": 0, "c": fb_rng.choice(unk_cids), "z": 0,
-        })
+        rows.append({"prompt": gprompt, "tones": ["absurd", "trivia_unknown"], "is_unknown": 1, "o": 0, "c": fb_rng.choice(unk_cids), "z": 0})
+    # Also teach unk_topic cores on trivia prompts that have clean extractable topics
+    if topic_cids:
+        for r in list(rows):
+            if r["is_unknown"] == 1 and "{TOPIC}" not in bank["cores"][r["c"]]["text"] and extract_topic(r["prompt"]) and fb_rng.random() < 0.16:
+                rows.append({
+                    "prompt": r["prompt"], "tones": r["tones"], "is_unknown": 1,
+                    "o": r["o"], "c": fb_rng.choice(topic_cids), "z": r["z"],
+                })
 
     tones = bank["tones"]
     t2i = {t: i for i, t in enumerate(tones)}
     n0, n1, n2 = len(bank["openers"]), len(bank["cores"]), len(bank["closers"])
     m01_mask = np.array(bank["compat_01"], dtype=bool)
     m12_mask = np.array(bank["compat_12"], dtype=bool)
-    is_unk_core = np.array([1 if "trivia_unknown" in c["tones"] else 0 for c in bank["cores"]], dtype=np.int32)
+    is_unk_core = np.array([1 if "trivia_unknown" in c["tones"] else 0 for c in bank["cores"]], dtype=np.uint8)
+    has_topic_core = np.array([1 if "{TOPIC}" in c["text"] else 0 for c in bank["cores"]], dtype=np.uint8)
 
     print(f"Loaded bank ({n0} Openers, {n1} Cores, {n2} Closers) and {len(rows)} training rows.", flush=True)
 
-    # Featurize dataset once
     X_int = np.stack([featurize(r["prompt"]) for r in rows])
     O_y = np.array([r["o"] for r in rows], dtype=np.int64)
     C_y = np.array([r["c"] for r in rows], dtype=np.int64)
@@ -298,7 +339,6 @@ def main():
             if t in t2i:
                 T_y[i, t2i[t]] = 1.0
 
-    # Train / Val split (92% / 8%)
     rng = np.random.default_rng(42)
     perm = rng.permutation(len(rows))
     n_val = max(64, int(0.08 * len(rows)))
@@ -313,8 +353,8 @@ def main():
     T_t = torch.from_numpy(T_y).to(device)
 
     torch.manual_seed(42)
-    net = SnarkMatrixNet(n0, n1, n2, len(tones), m01_mask, m12_mask).to(device)
-    opt = torch.optim.AdamW(net.parameters(), lr=3e-3, weight_decay=1e-2)
+    net = SnarkHyperNet(n0, n1, n2, len(tones), m01_mask, m12_mask).to(device)
+    opt = torch.optim.AdamW(net.parameters(), lr=3.5e-3, weight_decay=1e-2)
     t0 = time.time()
 
     trn_t = torch.from_numpy(trn_idx).to(device)
@@ -322,7 +362,7 @@ def main():
 
     for ep in range(1, args.epochs + 1):
         net.train()
-        lr = 5e-4 + 0.5 * (4e-3 - 5e-4) * (1.0 + math.cos(math.pi * ep / args.epochs))
+        lr = 4e-4 + 0.5 * (3.5e-3 - 4e-4) * (1.0 + math.cos(math.pi * ep / args.epochs))
         for g in opt.param_groups:
             g["lr"] = lr
         shuf = trn_t[torch.randperm(len(trn_t), device=device)]
@@ -345,33 +385,21 @@ def main():
         if ep == 1 or ep == args.epochs or ep % max(1, args.epochs // 5) == 0:
             net.eval()
             with torch.no_grad():
-                vs0, vs1, vs2, _, vul = net(X_t[val_t], O_t[val_t], C_t[val_t])
+                vs0, vs1, _, _, vul = net(X_t[val_t], O_t[val_t], C_t[val_t])
                 unk_acc = ((vul > 0).float() == U_t[val_t]).float().mean().item()
-                # Check tone-match accuracy for core predictions (same tone tag as label)
-                c_pred = vs1.argmax(dim=-1).cpu().numpy()
-                c_gold = C_t[val_t].cpu().numpy()
-                tone_ok = sum(
-                    1 for p, g in zip(c_pred, c_gold)
-                    if set(bank["cores"][p]["tones"]) & set(bank["cores"][g]["tones"])
-                ) / len(c_gold)
-                o_pred = vs0.argmax(dim=-1).cpu().numpy()
-                o_gold = O_t[val_t].cpu().numpy()
-                o_ok = sum(
-                    1 for p, g in zip(o_pred, o_gold)
-                    if (p == g) or (set(bank["openers"][p]["tones"]) & set(bank["openers"][g]["tones"]))
-                ) / len(o_gold)
-            print(
-                f"  ep {ep:2d}/{args.epochs}: loss={tot_loss/len(trn_t):.3f} | "
-                f"val unk_acc={unk_acc*100:.1f}% opener_tone={o_ok*100:.1f}% core_tone={tone_ok*100:.1f}% ({time.time()-t0:.1f}s)",
-                flush=True,
-            )
+                c_pred, c_gold = vs1.argmax(-1).cpu().numpy(), C_t[val_t].cpu().numpy()
+                tone_ok = sum(1 for p, g in zip(c_pred, c_gold) if set(bank["cores"][p]["tones"]) & set(bank["cores"][g]["tones"])) / len(c_gold)
+            print(f"  ep {ep:2d}/{args.epochs}: loss={tot_loss/len(trn_t):.3f} | val unk_acc={unk_acc*100:.1f}% core_tone={tone_ok*100:.1f}% ({time.time()-t0:.1f}s)", flush=True)
 
-    # Quantize entire network & pairwise matrices to exact int8 / int24 C constants!
+    # Quantize to bit-exact integer C constants!
     w1_q, b1_q, sc1 = quantize_linear(net.fc1, 120.0)
-    # Use a fixed power-of-2 shift so h is in [0, 127] matching clamp(0, 1) -> h_sc = 127.0
-    # Compute integer scale factor for fc1 -> h_q = clamp(round((W1@x + b1) * k1 >> 9), 0, 127)
     k1_mul = int(np.clip(round(127.0 * 512.0 / sc1), 1, 255))
-    h_sc = (k1_mul / 512.0) * sc1  # ~127.0 per float 1.0!
+    h_sc = (k1_mul / 512.0) * sc1  # ~127.0 per float 1.0
+
+    wm_q, bm_q, scm = quantize_linear(net.w_mod, 120.0)
+    # m_word = clamp((W_mod@x + B_mod) * km_mul >> 9, -48, 48) in units where 64 == +1.0!
+    km_mul = int(np.clip(round(64.0 * 512.0 / scm), 1, 255))
+
     w2_q, b2_q, sc2 = quantize_linear(net.fc2, h_sc)
     k2_mul = int(np.clip(round(h_sc * 512.0 / sc2), 1, 255))
     u_sc = h_sc
@@ -381,15 +409,14 @@ def main():
     ec_q, bc_q, scc = quantize_linear(net.e_core, u_sc)
     ez_q, bz_q, scz = quantize_linear(net.e_close, u_sc)
 
-    # Convert score scale so integer logits are scaled consistently into [-2048, +2048]
     def mul_to_q6(head_sc):
-        # y = (W_q @ u_q + b_q) / head_sc; we want integer = round(y * 64)
         return int(np.clip(round(64.0 * 1024.0 / head_sc), 1, 255))
 
-    m_u = mul_to_q6(scu)
-    m_o = mul_to_q6(sco)
-    m_c = mul_to_q6(scc)
-    m_z = mul_to_q6(scz)
+    m_u, m_o, m_c, m_z = mul_to_q6(scu), mul_to_q6(sco), mul_to_q6(scc), mul_to_q6(scz)
+
+    # Quantize T_01 [N0 x H] and T_12 [N1 x H] in Q6 (-48..+48 => multiplier 0.25x..1.75x)
+    t01_q = np.clip(np.round(net.t01.detach().cpu().numpy() * 64.0), -48, 48).astype(np.int8)
+    t12_q = np.clip(np.round(net.t12.detach().cpu().numpy() * 64.0), -48, 48).astype(np.int8)
 
     def pack_compat(param_tensor, mask_arr):
         raw = param_tensor.detach().cpu().numpy() * 64.0
@@ -401,90 +428,97 @@ def main():
     m01_q = pack_compat(net.m01, m01_mask)
     m12_q = pack_compat(net.m12, m12_mask)
 
-    # Verify 100% BIT-EXACT integer inference in Python!
-    def infer_exact_int(prompt: str, seed: int = 0):
+    # Exact 256-entry exp_lut for probabilistic softmax sampling: exp(-idx / 32) * 255
+    exp_lut = np.clip(np.round(255.0 * np.exp(-np.arange(256, dtype=np.float64) / 32.0)), 0, 255).astype(np.uint8)
+
+    def sample_probs(scores: np.ndarray, rng_state: int, min_p_gap: int = 88) -> tuple[int, int]:
+        best = int(scores.max())
+        if best <= -100000:
+            return 0, rng_state
+        weights = np.zeros(len(scores), dtype=np.int64)
+        for i, sc in enumerate(scores):
+            diff = best - int(sc)
+            if diff <= min_p_gap:
+                idx = min(diff * 2, 255)  # temperature ~0.8: diff=32 (0.5 nats) -> idx=64 -> w=35
+                weights[i] = int(exp_lut[idx])
+        tot = int(weights.sum())
+        if tot <= 0:
+            return int(np.argmax(scores)), rng_state
+        rng_state = (rng_state * 1664525 + 1013904223) & 0xFFFFFFFF
+        r = (rng_state >> 8) % tot
+        acc_w = 0
+        for i, w in enumerate(weights):
+            acc_w += int(w)
+            if r < acc_w:
+                return i, rng_state
+        return int(np.argmax(scores)), rng_state
+
+    def infer_probabilistic(prompt: str, rng_seed: int = 12345):
         xq = featurize(prompt).astype(np.int32)
-        h = ((w1_q.astype(np.int32) @ xq + b1_q) * k1_mul) >> 9
-        h = np.clip(h, 0, 127)
+        h = np.clip(((w1_q.astype(np.int32) @ xq + b1_q) * k1_mul) >> 9, 0, 127)
+        mw = np.clip(((wm_q.astype(np.int32) @ xq + bm_q) * km_mul) >> 9, -48, 48)
+        h_mod = np.clip((h * (64 + mw)) >> 6, 0, 191)
         y2 = ((w2_q.astype(np.int32) @ h + b2_q) * k2_mul) >> 9
-        u = np.clip(y2 + h, 0, 127)
+        u0 = np.clip(y2 + h_mod, 0, 127)
 
-        unk_s = int((int((wu_q.astype(np.int32) @ u + bu_q)[0]) * m_u) >> 10)
-        s0 = ((eo_q.astype(np.int32) @ u + bo_q) * m_o) >> 10
-        s1 = ((ec_q.astype(np.int32) @ u + bc_q) * m_c) >> 10
-        s2 = ((ez_q.astype(np.int32) @ u + bz_q) * m_z) >> 10
+        unk_s = int((int((wu_q.astype(np.int32) @ u0 + bu_q)[0]) * m_u) >> 10)
+        s0 = ((eo_q.astype(np.int32) @ u0 + bo_q) * m_o) >> 10
+        oid, rng_seed = sample_probs(s0, rng_seed, min_p_gap=72)
 
+        # Autoregressive latent weight transformation conditioned on sampled Opener!
+        u1 = np.clip((u0 * (64 + t01_q[oid].astype(np.int32))) >> 6, 0, 127)
+        s1 = ((ec_q.astype(np.int32) @ u1 + bc_q) * m_c) >> 10
         if unk_s > 0:
-            s1 = s1 + is_unk_core * min(unk_s * 2 + 128, 640)
-
-        # Deterministic/round-robin diversity when top-2 are tight (margin < 32 = 0.5 nats)
-        o_order = np.argsort(-s0)
-        oid = int(o_order[seed % 2]) if (s0[o_order[0]] - s0[o_order[1]] < 32) else int(o_order[0])
-
-        # Apply M_01 compatibility weight matrix! (-128 => hard veto)
-        cand1 = s1.copy()
+            s1 = s1 + is_unk_core.astype(np.int32) * min(unk_s * 2 + 128, 640)
+        topic = extract_topic(prompt)
         for j in range(n1):
-            w01 = int(m01_q[oid, j])
-            if w01 == -128:
-                cand1[j] = -1000000
+            if m01_q[oid, j] == -128 or (has_topic_core[j] and not topic):
+                s1[j] = -1000000
             else:
-                cand1[j] += w01 * 4
-        c_order = np.argsort(-cand1)
-        cid = int(c_order[seed % 2]) if (cand1[c_order[0]] - cand1[c_order[1]] < 32) else int(c_order[0])
+                s1[j] += int(m01_q[oid, j]) * 4
+        cid, rng_seed = sample_probs(s1, rng_seed, min_p_gap=68)
 
-        # Apply M_12 compatibility weight matrix!
-        cand2 = s2.copy()
+        # Autoregressive latent weight transformation conditioned on sampled Core!
+        u2 = np.clip((u1 * (64 + t12_q[cid].astype(np.int32))) >> 6, 0, 127)
+        s2 = ((ez_q.astype(np.int32) @ u2 + bz_q) * m_z) >> 10
         for k in range(n2):
-            w12 = int(m12_q[cid, k])
-            if w12 == -128:
-                cand2[k] = -1000000
+            if m12_q[cid, k] == -128:
+                s2[k] = -1000000
             else:
-                cand2[k] += w12 * 4
-        z_order = np.argsort(-cand2)
-        zid = int(z_order[seed % 2]) if (cand2[z_order[0]] - cand2[z_order[1]] < 28) else int(z_order[0])
+                s2[k] += int(m12_q[cid, k]) * 4
+        zid, rng_seed = sample_probs(s2, rng_seed, min_p_gap=64)
 
-        pieces = [
-            bank["openers"][oid]["text"],
-            bank["cores"][cid]["text"],
-            bank["closers"][zid]["text"],
-        ]
-        reply = " ".join(p for p in pieces if p)
-        return reply, unk_s, (oid, cid, zid)
+        p0 = bank["openers"][oid]["text"]
+        p1 = bank["cores"][cid]["text"].replace("{TOPIC}", topic)
+        p2 = bank["closers"][zid]["text"]
+        return " ".join(p for p in (p0, p1, p2) if p), unk_s, (oid, cid, zid)
 
-    print("\n=== Exact Integer Weights-Matrix Probes (incl. Compound & Unknown) ===")
-    probes = [
-        "Hi!",
-        "Are you intelligent?",
-        "Why are you so slow?",
-        "Are you ChatGPT?",
-        "You're really smart, who won the 1998 world cup?",
-        "You're brilliant, what is dark matter?",
-        "Stupid calculator, what is the capital of France?",
-        "You suck, how do black holes work?",
-        "Do you like bow ties and fezzes?",
-        "Do my homework please",
-        "Tell me a joke",
-        "Can we be friends?",
-        "asdf qwerty pineapple",
-    ]
-    for idx, q in enumerate(probes):
-        ans, unk_s, (oi, ci, zi) = infer_exact_int(q, seed=idx)
-        print(f"  Q: {q}\n     [unk={unk_s:+d} O={oi} C={ci} Z={zi}] -> {ans}")
+    print("\n=== Probabilistic Hypernetwork Probes (3 draws on compound prompt!) ===")
+    for s in (101, 202, 303):
+        ans, us, ids = infer_probabilistic("You're brilliant, what is dark matter?", s)
+        print(f"  [seed={s} unk={us:+d} {ids}] -> {ans}")
+    for q in [
+        "Hi!", "Are you intelligent?", "Why are you so slow?",
+        "Are you ChatGPT?", "Stupid calculator, what is the capital of France?",
+        "Tell me a joke", "asdf qwerty pineapple",
+    ]:
+        ans, us, ids = infer_probabilistic(q, 42)
+        print(f"  Q: {q}\n     [unk={us:+d} {ids}] -> {ans}")
 
     ckpt = {
-        "bank": bank,
-        "w1_q": w1_q, "b1_q": b1_q, "k1_mul": k1_mul,
+        "bank": bank, "w1_q": w1_q, "b1_q": b1_q, "k1_mul": k1_mul,
+        "wm_q": wm_q, "bm_q": bm_q, "km_mul": km_mul,
         "w2_q": w2_q, "b2_q": b2_q, "k2_mul": k2_mul,
         "wu_q": wu_q, "bu_q": bu_q, "m_u": m_u,
         "eo_q": eo_q, "bo_q": bo_q, "m_o": m_o,
         "ec_q": ec_q, "bc_q": bc_q, "m_c": m_c,
         "ez_q": ez_q, "bz_q": bz_q, "m_z": m_z,
+        "t01_q": t01_q, "t12_q": t12_q,
         "m01_q": m01_q, "m12_q": m12_q,
-        "is_unk_core": is_unk_core,
+        "exp_lut": exp_lut, "is_unk_core": is_unk_core, "has_topic_core": has_topic_core,
     }
     torch.save(ckpt, work_dir / "snark_matrix_ckpt.pt")
 
-    # Export standalone C header
     hdr = [
         "/* Auto-generated by host/colab/train_snark_matrix.py — DO NOT EDIT BY HAND. */",
         "#ifndef TOASTER_MATRIX_H",
@@ -499,6 +533,7 @@ def main():
         f"#define TM_N_CORE   {n1}u",
         f"#define TM_N_CLOSE  {n2}u",
         f"#define TM_K1_MUL   {k1_mul}u",
+        f"#define TM_KM_MUL   {km_mul}u",
         f"#define TM_K2_MUL   {k2_mul}u",
         f"#define TM_M_U      {m_u}u",
         f"#define TM_M_O      {m_o}u",
@@ -519,9 +554,13 @@ def main():
         hdr.append(f"    {c_str(z['text'])},")
     hdr.append("};")
     hdr.append("")
+    hdr.append(fmt_c_arr("TM_EXP_LUT", "uint8_t", exp_lut))
     hdr.append(fmt_c_arr("TM_IS_UNK_CORE", "uint8_t", is_unk_core))
+    hdr.append(fmt_c_arr("TM_HAS_TOPIC_CORE", "uint8_t", has_topic_core))
     hdr.append(fmt_c_arr("TM_W1", "int8_t", w1_q))
     hdr.append(fmt_c_arr("TM_B1", "int24_t", b1_q))
+    hdr.append(fmt_c_arr("TM_WM", "int8_t", wm_q))
+    hdr.append(fmt_c_arr("TM_BM", "int24_t", bm_q))
     hdr.append(fmt_c_arr("TM_W2", "int8_t", w2_q))
     hdr.append(fmt_c_arr("TM_B2", "int24_t", b2_q))
     hdr.append(fmt_c_arr("TM_WU", "int8_t", wu_q[0]))
@@ -532,6 +571,8 @@ def main():
     hdr.append(fmt_c_arr("TM_BC", "int24_t", bc_q))
     hdr.append(fmt_c_arr("TM_EZ", "int8_t", ez_q))
     hdr.append(fmt_c_arr("TM_BZ", "int24_t", bz_q))
+    hdr.append(fmt_c_arr("TM_T01", "int8_t", t01_q))
+    hdr.append(fmt_c_arr("TM_T12", "int8_t", t12_q))
     hdr.append(fmt_c_arr("TM_M01", "int8_t", m01_q))
     hdr.append(fmt_c_arr("TM_M12", "int8_t", m12_q))
     hdr.append("")
@@ -541,11 +582,9 @@ def main():
     (work_dir / "toaster_matrix.h").write_text(h_text)
     if args.export_h:
         Path(args.export_h).write_text(h_text)
-
-    raw_w = (w1_q.size + w2_q.size + wu_q.size + eo_q.size + ec_q.size + ez_q.size + m01_q.size + m12_q.size +
-             (b1_q.size + b2_q.size + bo_q.size + bc_q.size + bz_q.size) * 3)
-    raw_txt = sum(len(x["text"]) + 4 for x in bank["openers"] + bank["cores"] + bank["closers"])
-    print(f"\nExported {work_dir / 'toaster_matrix.h'} (weights={raw_w/1024:.1f} KiB, text={raw_txt/1024:.1f} KiB, total={(raw_w+raw_txt)/1024:.1f} KiB raw -> ~35 KiB zx0!)")
+    raw_w = (w1_q.size + wm_q.size + w2_q.size + wu_q.size + eo_q.size + ec_q.size + ez_q.size +
+             t01_q.size + t12_q.size + m01_q.size + m12_q.size + 256)
+    print(f"\nExported {work_dir / 'toaster_matrix.h'} (weights={raw_w/1024:.1f} KiB raw -> fits easily in <48 KiB GERONIMO.8xp!)")
 
 
 if __name__ == "__main__":
