@@ -289,3 +289,56 @@ Designed to fit `PACKFORMAT.md`'s 4-AppVar ceiling (`<= 65,500 B` each) with zer
 - `who won the 1998 world cup?`: **OK (`2,034 ms/t`)** -> `I don't have information on that in my knowledge bank.`
 - `ai_SaveContext` / `ai_LoadContext`: **OK (`Save=0 Load=0`)**.
 - `AICHAT.8xp` 8bpp visual test in CEmu: verified crisp 8bpp UI, math + neural+KB replies, and spotless 16bpp TI-OS Homescreen restore on `CLEAR` exit.
+
+---
+
+## Stage 8 — Settled Architecture: `LAIP` v4 Chained HyperNet Engine & Subfield Packs (2026-12-31)
+
+### Why We Pivoted Away from `ARCH_XFORMER = 8`
+- Although `xformer_v8_rag2.pt` inside the `506.9 KiB` Flash App solved open-domain
+  prompt drift when grounded in its 173-entry KB, autoregressive 5-layer 2-bit
+  decoding still ran at `~2.0–2.5 s/token` on real 48 MHz hardware (~30–60 s
+  per reply), consumed ~507 KiB of Flash as a fixed monolithic Flash App, and
+  couldn't easily load user-supplied domain packs without rebuilding/resigning
+  an `.8ek`.
+- Parallel exploration of a sarcastic calculator persona (`TOASTER` / `snark`
+  branch, Matt Smith 11th-Doctor style) demonstrated that a **multiplicative
+  prompt-to-bias HyperNetwork** selecting and modulating coherent response
+  components (`Opener` + `Core` + `Closer` + `{TOPIC}` + `unk_head` trivia
+  rejection + `EXP_LUT` probabilistic sampling) delivers grammatical, zero-hallucination,
+  sub-second replies at a fraction of the Flash and RAM cost.
+
+### Settled Runtime & Pack Design (`main`, `abf5de4` -> present)
+- **Separated Engine vs. Modular Packs:**
+  - `bin/LIBAICE.8xv` (`27,573 B`): Built cleanly from C (`lib/hypernet.c`,
+    `lib/snark_math.c`) via `ce-libify` + `host/fix_libify_asm.py` (fixing
+    `ce-libify`'s literal octal C string bug in `fasmg` output) + `fasmg`.
+    Depends only on `FILEIOC`; uses **`0 bytes` caller workspace (`AI_GEN_CONTEXT = 0`)**.
+  - **Symbolic Math Router (`lib/snark_math.c`):** Preserved `<5 ms` deterministic
+    integer/rational/linear/quadratic/polynomial math solver, enabled per pack
+    via `LAIP_FLAG_MATH`.
+  - **`LAIP` v4 Chained AppVars (`lib/aice_pack.h`):** 24-byte `laip_link_hdr_t`
+    chains up to `16` archived AppVars (`~1 MiB` max logical stream) via
+    `next_name` + `next_crc32`, read directly from Flash (`ti_Open` +
+    `ti_GetDataPtr`) with zero Flash-to-RAM bulk copying.
+- **Individual Subfield & Persona Packs (`training/colab/build_subject_packs.py`):**
+  Split broad math/science/dev buckets into **12 focused packs**:
+  `SNARK`, `ALGEBRA`, `GEOM`, `TRIG`, `CALC`, `STATS`, `PHYSICS`, `CHEM`,
+  `BIOLOGY`, `CLANG`, `EZ80`, and `CYBER`, plus Colab A100/L4 vLLM (`Qwen3-32B-AWQ` /
+  `14B-AWQ` auto-fallback) distillation in `training/colab/subject_packs_colab.ipynb`.
+- **Universal Training Pack Converter (`training/converter.py`):**
+  Organized all training tools/data under `training/{converter.py, data/, colab/, out/}`
+  and added ingestion for `.jsonl`/`.ndjson` (prompt/response, Q/A, ShareGPT,
+  Alpaca, OpenAI `messages`), `.json`, `.csv`/`.tsv`, `.md`/`.txt`, `.parquet`,
+  `phrase_bank.json`, and `.pt` checkpoints, emitting `.8xg` and/or `.8xv` shards.
+- **Unified `AICHAT.8xp` (`9,565 B` `zx0`) & Dynamic Context Switching:**
+  - Discovers installed `LAIP` v4 packs via `ai_ScanPacks()`.
+  - `Y=`/`MODE` opens **Select Training Source** and reloads chat cleanly on
+    the selected pack (`ai_Close()` + `ai_Init()`).
+  - `ai_SaveContext`/`ai_LoadContext` (`AISV` v4, 22 B) automatically resolves
+    and switches packs when loading a context saved under another installed pack.
+- **CEmu End-to-End Verification (`11dacf6`):**
+  Verified `SNARK.8xg` + `CLANG.8xg` + `LIBAICE.8xv` + `AICHAT.8xp` in
+  `cemu-autotester`: clean source-menu navigation, `CLANG` reload + honest
+  unknown reply, `Zoom` save -> `SNARK` switch -> `Window` load restoring `[CLANG]`,
+  and spotless 16bpp TI-OS Homescreen exit (`CLEAR` -> `Done`).

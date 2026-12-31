@@ -29,11 +29,20 @@ JSONL/CSV Q&A data into custom `.8xg` AppVar chains in seconds.
   - Packs span as many AppVars (`<= 64 KiB` each, up to 16 parts / `~1 MiB`) as
     needed to hold the training data, read directly from Flash archive via
     `ti_Open` + `ti_GetDataPtr` (`FILEIOC`).
-- **Dynamic Pack Discovery in [`chat/src/main.c`](chat/src/main.c) (`bin/AICHAT.8xp`, `9.4 KiB`):**
-  - Scans Flash/RAM on startup via `ai_ScanPacks()`, supports reloading the chat
-    on any installed training-source pack (`Y=` / `MODE`), displays
-    color-differentiated prefix-free AI replies, and restores 16bpp TI-OS
-    Homescreen cleanly on exit.
+- **Dynamic Pack Discovery in [`chat/src/main.c`](chat/src/main.c) (`bin/AICHAT.8xp`, `9.3 KiB`):**
+  - Scans Flash/RAM on startup via `ai_ScanPacks()`, lets users select any
+    installed training source (`Y=` / `MODE`) and reload the chat cleanly,
+    restores the original pack automatically on `WINDOW` (`ai_LoadContext`),
+    displays color-differentiated prefix-free AI replies, and restores 16bpp
+    TI-OS Homescreen cleanly on exit.
+
+## Documentation
+
+- [API.md](API.md) — C API (`ai_ScanPacks`, `ai_Init`, `ai_Request`, `ai_SaveContext`/`ai_LoadContext`)
+- [INFERENCE.md](INFERENCE.md) — Exact integer HyperNet & symbolic math pipeline
+- [PACKFORMAT.md](PACKFORMAT.md) — `LAIP` v4 chained AppVar binary specification
+- [DIRECTIONS.md](DIRECTIONS.md) & [ENGINEERING_LOG.md](ENGINEERING_LOG.md) — Scope history & experiment log
+- [docs/index.md](docs/index.md) — Project overview & usage guide
 
 ## Building From Source
 

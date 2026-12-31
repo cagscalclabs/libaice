@@ -1,6 +1,46 @@
 # libaice project directions
 
-## Current scope amendment (supersedes conflicting original directions below)
+## Settled Scope & Architecture (2026-12-31 — `LAIP` v4 Chained HyperNet Packs)
+
+**Supersedes all earlier catalog-only, subword-GRU, and `ARCH_XFORMER = 8` Flash-App
+directions below.** After benchmarking generation speed (~2.0–2.5 s/tok) and
+knowledge-drift behavior of tiny generative transformers on 48 MHz eZ80 hardware,
+`libaice` settled on the split **Flash HyperNet + Chained Pack** design:
+
+1. **Thin `LIBAICE.8xv` Runtime Engine (~27 KiB, LibLoad + `FILEIOC`):**
+   - No `.8ek` Flash App or installer program is required.
+   - `AI_GEN_CONTEXT = 0`: reads weights and phrase/knowledge banks directly
+     from Flash-archived AppVars via `ti_Open` + `ti_GetDataPtr`.
+   - Includes a `<5 ms` deterministic symbolic rational/linear math solver
+     (`lib/snark_math.c`) gated by `LAIP_FLAG_MATH` (`bit 0`).
+2. **Modular Chained `LAIP` v4 AppVar Packs (`SNARK` + 11 Individual Subfields):**
+   - Users install only the packs they want (keeps Flash footprint modular —
+     `~10–35 KiB` per local pack, or larger chained multi-AppVar `.8xg` groups
+     up to 16 parts / `~1 MiB` when distilled with Qwen3).
+   - Default built-in packs cover `SNARK` (11th-Doctor sarcastic calculator
+     persona) plus **11 individual subfields**: `ALGEBRA`, `GEOM`, `TRIG`,
+     `CALC`, `STATS`, `PHYSICS`, `CHEM`, `BIOLOGY`, `CLANG`, `EZ80`, and `CYBER`.
+3. **Multiplicative Prompt-to-Bias Inference + Probabilistic Sampling:**
+   - 128-dim word/trigram/bigram + 16-cue featurizer -> multiplicative word
+     modulation (`WM`) + residual `W2` -> honest-unknown trivia gate (`WU`) ->
+     autoregressive `Opener -> Core -> Closer` modulation (`T01`, `T12`,
+     `M01`, `M12`) -> streaming top-24 `EXP_LUT` probabilistic sampling with
+     `{TOPIC}` substitution.
+4. **Unified Training Converter (`training/`):**
+   - All training scripts, data, Colab notebooks, and built packs live under
+     `training/{converter.py, data/, colab/, out/}`.
+   - `training/converter.py` accepts JSONL, JSON, CSV, TSV, Markdown/Text,
+     and Parquet user datasets and outputs `.8xg` groups and/or `.8xv` shards.
+5. **Unified `AICHAT.8xp` Source Switching & Reload:**
+   - Discovers installed `LAIP` v4 packs via `ai_ScanPacks()`, lets the user
+     pick any installed training source (`Y=`/`MODE`), reloads chat cleanly on
+     the chosen pack, and switches pack chains automatically on `ai_LoadContext`.
+
+*(Earlier historical planning notes from 2026-12-29 are kept below for context.)*
+
+---
+
+## Earlier Scope Amendments (Historical — 2026-12-29)
 
 **2026-12-29, user decision.** libaice is a thin generative inference engine,
 not a catalog selector. Replies are decoded token by token from a small
