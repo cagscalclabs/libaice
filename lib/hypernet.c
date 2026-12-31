@@ -19,7 +19,7 @@
 #define SAVE_MAGIC_1 'I'
 #define SAVE_MAGIC_2 'S'
 #define SAVE_MAGIC_3 'V'
-#define SAVE_VER     5u
+#define SAVE_VER     6u
 
 typedef struct {
     char name[9];
@@ -34,7 +34,7 @@ typedef struct __attribute__((packed)) {
     char pack_name[9];
     uint8_t turn_counter;
     uint8_t recent_n;
-    uint8_t recent_cores[6];
+    uint16_t recent_cores[6];
     int8_t pref_bias[LAIP_MAX_HDIM];
     uint8_t liked_n;
     uint8_t disliked_n;
@@ -85,7 +85,7 @@ static uint32_t off_str_pool;
 /* Conversation, feedback memory & PRNG state */
 static uint8_t g_turn = 0;
 static uint32_t g_prng = 0x5A17C3E1UL;
-static uint8_t g_recent_cores[6];
+static uint16_t g_recent_cores[6];
 static uint8_t g_recent_n = 0;
 static char g_directions[161];
 
@@ -113,6 +113,8 @@ static int8_t comp_u2[LAIP_MAX_HDIM];
 static uint8_t row_scratch[LAIP_MAX_DIN];
 static topk_item_t g_topk[TOPK_CAP];
 static char g_reply_scratch[384];
+static char core_str_buf[240];
+static char prompt_kw[6][24];
 
 /* ------------------------------------------------------------------------- */
 /* Chained AppVar Reader                                                     */
@@ -361,6 +363,15 @@ static const char * const W_FB_NEGATE[] = {
 };
 static const char * const W_FB_TARGET[] = {
     "answer","reply","response","joke","that","one","this","it",NULL
+};
+static const char * const W_KW_STOP[] = {
+    "a","an","the","is","are","was","were","be","do","does","did",
+    "can","could","would","should","will","about","of","in","on",
+    "to","for","with","tell","me","explain","define","give","what",
+    "how","why","who","where","when","which","and","or","it","this","that",NULL
+};
+static const char * const W_KW_GREET[] = {
+    "hi","hello","hey","yo","sup","hiya","greetings",NULL
 };
 static const char * const W_TOPIC_STOP[] = {
     "a","an","the","is","are","was","were","be","do","does","did",
@@ -708,6 +719,102 @@ static void apply_feedback_step(const char *prompt, uint8_t h_dim) {
     g_pref_dirty = true;
 }
 
+static uint8_t extract_prompt_kws(const char *prompt, bool *is_greet_out) {
+    *is_greet_out = false;
+    uint8_t n_kw = 0;
+    uint8_t nw = 0;
+    bool has_greet = false;
+    const char *p = prompt;
+
+    while (*p) {
+        char w[24];
+        uint8_t wl = 0;
+        while (*p) {
+            char c = *p++;
+            if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                if (wl < 23) w[wl++] = c;
+            } else {
+                break;
+            }
+        }
+        if (wl == 0) continue;
+        w[wl] = '\0';
+        ++nw;
+        if (word_in_list(w, W_KW_GREET)) has_greet = true;
+        if (wl >= 2 && !word_in_list(w, W_KW_STOP) && !word_in_list(w, W_KW_GREET) && n_kw < 6) {
+            bool dup = false;
+            for (uint8_t k = 0; k < n_kw; ++k) {
+                if (str_eq(prompt_kw[k], w)) { dup = true; break; }
+            }
+            if (!dup) {
+                memcpy(prompt_kw[n_kw], w, wl + 1u);
+                ++n_kw;
+            }
+        }
+    }
+    if (has_greet && nw <= 3 && n_kw == 0) *is_greet_out = true;
+    return n_kw;
+}
+
+static int24_t score_core_keywords(uint16_t j, uint8_t n_kw, bool is_greet, uint8_t *hits_out) {
+    *hits_out = 0;
+    uint32_t s0 = chain_u32(off_core_offs + (uint32_t)j * 4u);
+    uint32_t s1 = chain_u32(off_core_offs + (uint32_t)(j + 1u) * 4u);
+    uint32_t slen32 = (s1 > s0) ? (s1 - s0) : 0u;
+    uint16_t slen = (slen32 > 239u) ? 239u : (uint16_t)slen32;
+    if (slen == 0) return 0;
+
+    const char *str = (const char *)chain_ptr(off_str_pool + s0, slen, core_str_buf);
+    if (!str) return 0;
+
+    if (is_greet) {
+        return (slen >= 11 && memcmp(str, "Ready with ", 11) == 0) ? 600 : 0;
+    }
+    if (n_kw == 0) return 0;
+
+    uint8_t hit_mask = 0;
+    uint8_t hits = 0, lead20 = 0, lead44 = 0;
+    uint16_t p = 0;
+    while (p < slen) {
+        char w[24];
+        uint8_t wl = 0;
+        uint16_t wpos = p;
+        while (p < slen) {
+            char c = str[p++];
+            if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                if (wl < 23) w[wl++] = c;
+            } else {
+                break;
+            }
+        }
+        if (wl < 2) continue;
+        w[wl] = '\0';
+
+        for (uint8_t k = 0; k < n_kw; ++k) {
+            if (hit_mask & (uint8_t)(1u << k)) continue;
+            size_t kl = strlen(prompt_kw[k]);
+            bool match = (wl == kl && memcmp(w, prompt_kw[k], kl) == 0);
+            if (!match && wl >= 4 && kl >= 4) {
+                uint8_t minl = (wl < kl) ? wl : (uint8_t)kl;
+                uint8_t diff = (wl > kl) ? (uint8_t)(wl - kl) : (uint8_t)(kl - wl);
+                if (diff <= 3 && memcmp(w, prompt_kw[k], minl) == 0) match = true;
+            }
+            if (match) {
+                hit_mask |= (uint8_t)(1u << k);
+                ++hits;
+                if (wpos < 20u) ++lead20;
+                else if (wpos < 44u) ++lead44;
+            }
+        }
+    }
+    *hits_out = hits;
+    if (hits == 0) return 0;
+    return (int24_t)hits * 130 + (int24_t)lead20 * 80 + (int24_t)lead44 * 35 +
+           ((hits == n_kw) ? 80 : 0);
+}
+
 __attribute__((noinline))
 static void matrix_compose(const char *prompt, char *out, size_t cap) {
     matrix_featurize(prompt, comp_x);
@@ -775,7 +882,8 @@ static void matrix_compose(const char *prompt, char *out, size_t cap) {
         for (uint8_t j = 0; j < H; ++j) s += (int24_t)w[j] * (int24_t)comp_u0[j];
         topk_push(i, (int24_t)(((int32_t)s * (int32_t)g_hdr.m_o) >> 10));
     }
-    uint16_t oid = topk_sample(72);
+    bool is_qa_pack = (g_hdr.n_close <= 1u);
+    uint16_t oid = topk_sample(is_qa_pack ? 16 : 48);
 
     /* 2. Autoregressive weight modulation conditioned on sampled Opener */
     const int8_t *t01 = (const int8_t *)chain_ptr(off_t01 + (uint32_t)oid * H, H, row_scratch);
@@ -788,12 +896,20 @@ static void matrix_compose(const char *prompt, char *out, size_t cap) {
 
     char topic[24];
     bool has_topic = extract_topic(prompt, topic, sizeof topic);
+    bool is_greet = false;
+    uint8_t n_kw = extract_prompt_kws(prompt, &is_greet);
+
     int24_t unk_boost = (unk_s > 0) ? (unk_s * 2 + 128) : 0;
     if (unk_boost > 640) unk_boost = 640;
+    if (is_qa_pack && is_greet) unk_boost = 0;
 
     uint32_t m01_row = off_m01 + (uint32_t)oid * g_hdr.n_core;
+    uint8_t max_hits = 0;
     topk_reset();
+
+    /* First score all non-unknown cores (with keyword matching on Q&A packs). */
     for (uint16_t j = 0; j < g_hdr.n_core; ++j) {
+        if (chain_u8(off_is_unk + j)) continue;
         int8_t tr = (int8_t)chain_u8(m01_row + j);
         if (tr == (int8_t)-128) continue;
         if (chain_u8(off_has_topic + j) && !has_topic) continue;
@@ -803,25 +919,50 @@ static void matrix_compose(const char *prompt, char *out, size_t cap) {
         for (uint8_t d = 0; d < H; ++d) s += (int24_t)w[d] * (int24_t)comp_u1[d];
         int24_t sc = (int24_t)(((int32_t)s * (int32_t)g_hdr.m_c) >> 10);
         sc += (int24_t)tr * 4;
-        if (chain_u8(off_is_unk + j)) sc += unk_boost;
+        if (is_qa_pack && (is_greet || n_kw > 0)) {
+            uint8_t hits = 0;
+            sc += score_core_keywords(j, n_kw, is_greet, &hits);
+            if (hits > max_hits) max_hits = hits;
+        }
         if (core_in_list(j, g_liked_cores, g_liked_n)) sc += 48;
         if (core_in_list(j, g_disliked_cores, g_disliked_n)) sc -= 140;
         for (uint8_t r = 0; r < g_recent_n; ++r) {
-            if (g_recent_cores[r] == (uint8_t)(j & 0xFFu)) { sc -= 80; break; }
+            if (g_recent_cores[r] == j) { sc -= is_qa_pack ? 20 : 80; break; }
         }
         topk_push(j, sc);
     }
-    uint16_t cid = topk_sample(68);
+
+    if (is_qa_pack && !is_greet && n_kw > 0 && max_hits == 0 && unk_boost < 260) {
+        unk_boost = 260;
+    }
+
+    /* Second score unknown-fallback cores with final unk_boost. */
+    for (uint16_t j = 0; j < g_hdr.n_core; ++j) {
+        if (!chain_u8(off_is_unk + j)) continue;
+        int8_t tr = (int8_t)chain_u8(m01_row + j);
+        if (tr == (int8_t)-128) continue;
+        if (chain_u8(off_has_topic + j) && !has_topic) continue;
+
+        const int8_t *w = (const int8_t *)chain_ptr(off_ec + (uint32_t)j * H, H, row_scratch);
+        int24_t s = (int24_t)chain_i32(off_bc + (uint32_t)j * 4u);
+        for (uint8_t d = 0; d < H; ++d) s += (int24_t)w[d] * (int24_t)comp_u1[d];
+        int24_t sc = (int24_t)(((int32_t)s * (int32_t)g_hdr.m_c) >> 10);
+        sc += (int24_t)tr * 4 + unk_boost;
+        topk_push(j, sc);
+    }
+    uint16_t cid = topk_sample(is_qa_pack ? 10 : 36);
 
     g_last_oid = oid;
     g_last_cid = cid;
     memcpy(g_last_u0, comp_u0, H);
     g_has_last = true;
 
-    if (g_recent_n < 6) g_recent_cores[g_recent_n++] = (uint8_t)(cid & 0xFFu);
-    else {
-        memmove(g_recent_cores, g_recent_cores + 1, 5);
-        g_recent_cores[5] = (uint8_t)(cid & 0xFFu);
+    if (!chain_u8(off_is_unk + cid)) {
+        if (g_recent_n < 6) g_recent_cores[g_recent_n++] = cid;
+        else {
+            memmove(g_recent_cores, g_recent_cores + 1, 5 * sizeof g_recent_cores[0]);
+            g_recent_cores[5] = cid;
+        }
     }
 
     /* 3. Autoregressive weight modulation conditioned on sampled Core */
@@ -845,7 +986,7 @@ static void matrix_compose(const char *prompt, char *out, size_t cap) {
         sc += (int24_t)tr * 4;
         topk_push(k, sc);
     }
-    uint16_t zid = topk_sample(64);
+    uint16_t zid = topk_sample(36);
 
     /* 4. Assemble Opener + Core (with optional {TOPIC}) + Closer */
     char p0[96], p1[240], p2[96];
