@@ -1,0 +1,57 @@
+{
+ "ALGEBRA": [
+  ["what is a function", "Which mapping gives each input exactly one output?"],
+  ["what is slope intercept form", "equation of a straight line using slope and y intercept"],
+  [null, "Who developed modern algebra?"]
+ ],
+ "BIOLOGY": [
+  ["what is photosynthesis", "what lets a plant make sugar from light"],
+  ["what is cellular respiration", "how do cells obtain ATP by breaking down glucose"],
+  [null, "Which plants should I keep indoors?"]
+ ],
+ "CALC": [
+  ["what is a derivative", "what measures slope at a single point on a curve"],
+  ["what is the chain rule", "which rule differentiates a composite function"],
+  [null, "who invented calculus"]
+ ],
+ "CHEM": [
+  ["why does ice float", "why is frozen water less dense"],
+  ["what is the ideal gas law", "equation relating pressure volume temperature and moles"],
+  [null, "where can I buy a chemistry textbook"]
+ ],
+ "CLANG": [
+  ["what is a pointer in c", "what type stores the address of another variable"],
+  ["how big is int on ez80 ce", "size of an int in bytes on the CE"],
+  [null, "when will the next C standard come out"]
+ ],
+ "CYBER": [
+  ["What is a firewall?", "what screens inbound and outbound traffic"],
+  ["What is a password manager?", "program to save credentials for several accounts"],
+  [null, "is my home network fast enough for streaming"]
+ ],
+ "EZ80": [
+  ["what does djnz do", "which instruction decrements B and jumps on nonzero"],
+  ["where is vram on ti84 plus ce", "what address starts video memory on the CE"],
+  [null, "when was the first processor produced"]
+ ],
+ "GEOM": [
+  ["what is the pythagorean theorem", "formula connecting the hypotenuse to the other two sides"],
+  ["what is the sum of angles in a triangle", "how many degrees are the three interior angles of a triangle together"],
+  [null, "what is the price of a geometry set"]
+ ],
+ "PHYSICS": [
+  ["what is newtons second law", "which law links acceleration to mass and net force"],
+  ["what is ohms law", "relation between voltage current and resistance"],
+  [null, "what was Newton's birthday"]
+ ],
+ "STATS": [
+  ["what is bayes theorem", "how to revise a prior probability after seeing evidence"],
+  ["what is the central limit theorem", "why does the distribution of sample means tend toward normality"],
+  [null, "what is the average age of my classmates"]
+ ],
+ "TRIG": [
+  ["what is soh cah toa", "trick to remember opposite adjacent and hypotenuse ratios"],
+  ["how do you convert degrees to radians", "how can I express a degree angle in radians"],
+  [null, "how much does a scientific calculator cost"]
+ ]
+}

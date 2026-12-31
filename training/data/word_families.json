@@ -1,0 +1,94 @@
+{
+  "common": [
+    "increase increases increasing grow grows rise rises",
+    "decrease decreases decreasing reduce reduces drop drops",
+    "calculating calculate compute determine",
+    "store stores storing save saves",
+    "compared compare difference differences versus",
+    "equal equals equivalent same",
+    "combine combines join joins",
+    "separate separates split splits",
+    "needed required necessary",
+    "prevent prevents stop stops",
+    "steps process procedure",
+    "switch convert conversion",
+    "symbol notation represents",
+    "program application app",
+    "constant unchanged fixed",
+    "create creates build produce produces",
+    "fast speed"
+  ],
+  "ALGEBRA": [
+    "power exponent raised raise",
+    "roots solutions zeros",
+    "logarithm logarithmic log",
+    "variable unknown"
+  ],
+  "BIOLOGY": [
+    "diffusion diffuse moves movement passing passes",
+    "semipermeable permeable",
+    "assembles assemble builds makes synthesizes",
+    "organelles organelle structures",
+    "genetic inherited hereditary"
+  ],
+  "CALC": [
+    "differentiate derivative differentiation",
+    "integral integration integrate",
+    "instantaneous instant",
+    "exponent power nth",
+    "slope gradient"
+  ],
+  "CHEM": [
+    "electrons electron",
+    "sharing share shared",
+    "donate transfer give giving",
+    "reaction react reacts",
+    "ionic ions",
+    "atomic atom"
+  ],
+  "CLANG": [
+    "memory address location",
+    "open opening",
+    "read reading",
+    "integer int",
+    "pointer ptr"
+  ],
+  "CYBER": [
+    "filter filters filtering",
+    "remember memorize",
+    "login logins credentials",
+    "password passwords"
+  ],
+  "EZ80": [
+    "opcode instruction mnemonic",
+    "decrement decrements reduce reduces",
+    "jump jumps branch branches",
+    "counted counter count",
+    "address location",
+    "screen display lcd"
+  ],
+  "GEOM": [
+    "congruence congruent",
+    "prove proves proof tests",
+    "hypotenuse longest"
+  ],
+  "PHYSICS": [
+    "collision collisions collide",
+    "conserved conservation constant",
+    "velocity speed",
+    "motion moving movement"
+  ],
+  "STATS": [
+    "chance likelihood probability",
+    "average mean",
+    "occur happens happened"
+  ],
+  "TRIG": [
+    "sin sine",
+    "cos cosine",
+    "tan tangent",
+    "squared square squares",
+    "adjacent neighboring",
+    "opposite across"
+  ]
+}

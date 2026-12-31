@@ -1,0 +1,14 @@
+{
+  "EZ80": {
+    "Where is the TI-84+ CE's VRAM located?": "LCD VRAM starts at 0xD40000 and holds 153,600 bytes.",
+    "What is the starting address of the VRAM in the TI-84+ CE?": "The TI-84 Plus CE LCD framebuffer starts at 0xD40000.",
+    "How much VRAM does the TI-84+ CE have?": "The CE LCD framebuffer holds 153,600 bytes (150 KiB).",
+    "What is the address range for VRAM in the TI-84+ CE?": "The CE LCD framebuffer spans 0xD40000 through 0xD657FF inclusive.",
+    "What is the significance of the VRAM address 0x17FFF?": "0x17FFF lies outside CE LCD VRAM. Its last byte is at 0xD657FF."
+  },
+  "CLANG": {
+    "What is the size of VRAM on the CE?": "CEdev defines gfx_vram as 153,600 bytes (150 KiB).",
+    "What is the main limitation of VRAM on the CE?": "The 153,600-byte LCD buffer holds one 320x240 frame at 16 bits per pixel.",
+    "What is the memory address range of VRAM on the CE?": "CEdev maps gfx_vram to 0xD40000 through 0xD657FF inclusive."
+  }
+}

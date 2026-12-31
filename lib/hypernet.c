@@ -731,9 +731,11 @@ static void apply_feedback_step(const char *prompt, uint8_t h_dim) {
 }
 
 static uint8_t qa_intent, qa_detail;
+static bool qa_asks_when;
 static uint8_t extract_prompt_kws(const char *prompt, bool *is_greet_out) {
     *is_greet_out = false;
     qa_intent = qa_detail = 0;
+    qa_asks_when = false;
     bool compact = pack_version >= LAIP_VER_5;
     uint8_t n_kw = 0;
     uint8_t nw = 0;
@@ -766,7 +768,12 @@ static uint8_t extract_prompt_kws(const char *prompt, bool *is_greet_out) {
             if (!qa_intent) {
                 if (str_eq(w,"how")) qa_intent = 1;
                 else if (str_eq(w,"why")) qa_intent = 2;
-                else if (str_eq(w,"when")) qa_intent = 3;
+                else if (str_eq(w,"when")) {
+                    qa_intent = 3;
+                    /* "What happens when ..." asks for an explanation.
+                       Preserve the encoded intent for exact indexed matches. */
+                    qa_asks_when = n_kw == 0;
+                }
                 else if (str_eq(w,"where")) qa_intent = 4;
             }
             if (pack_version == LAIP_VER_6) {

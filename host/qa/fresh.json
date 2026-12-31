@@ -1,0 +1,49 @@
+{
+ "ALGEBRA": [
+  ["what is the quadratic formula", "how do I get both roots from the coefficients of a quadratic"],
+  ["what is a logarithm", "what tells me which exponent to raise the base to"]
+ ],
+ "BIOLOGY": [
+  ["what do ribosomes do", "what part of the cell reads mRNA to build proteins"],
+  ["what is osmosis", "water passing through a selectively permeable membrane"]
+ ],
+ "CALC": [
+  ["what is the power rule", "shortcut for the derivative of x to the nth power"],
+  ["what is a derivative", "how fast is a function changing at one instant"]
+ ],
+ "CHEM": [
+  ["what is covalent vs ionic bonding", "compare sharing electrons to giving electrons away"],
+  ["what is ph scale", "what scale measures how acidic a solution is"]
+ ],
+ "CLANG": [
+  ["how do i read an appvar in cedev", "opening and reading a calculator AppVar using C"],
+  ["what is a pointer in c", "which C variable can point to a memory location"]
+ ],
+ "CYBER": [
+  ["What is a firewall?", "what decides whether a packet gets through to my network"],
+  ["What is a password manager?", "where can I put my website logins so I don't have to memorize them"],
+  ["What is a security patch?", "name for a software fix for a newly discovered vulnerability"],
+  [null, "can you recommend the fastest firewall brand"],
+  [null, "did someone log into my email today"]
+ ],
+ "EZ80": [
+  ["what is adl mode on ez80", "what mode lets me use 24 bit addresses on ez80"],
+  ["what does djnz do", "which opcode reduces the loop counter in B"]
+ ],
+ "GEOM": [
+  ["what is the pythagorean theorem", "how can I find the longest side in a right triangle given its legs"],
+  ["what are triangle congruence rules", "which tests prove triangles congruent"]
+ ],
+ "PHYSICS": [
+  ["what is conservation of momentum", "what stays constant when objects collide in an isolated system"],
+  ["why is the sky blue", "why does the daytime sky look blue"]
+ ],
+ "STATS": [
+  ["what is conditional probability", "chance that one event occurs given another already happened"],
+  ["what is standard deviation vs variance", "what is the connection between variance and standard deviation"]
+ ],
+ "TRIG": [
+  ["what is the pythagorean trig identity", "sum of squared sine and squared cosine"],
+  ["what is the law of cosines", "which formula uses cosine of the angle between two sides to get the third"]
+ ]
+}

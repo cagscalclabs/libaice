@@ -1,0 +1,9 @@
+{
+  "EZ80": {
+    "where is vram on ti84 plus ce": ["VRAM", "where is VRAM", "VRAM address", "address of VRAM"]
+  },
+  "CLANG": {
+    "What is the memory address range of VRAM on the CE?": ["VRAM address", "where is VRAM"],
+    "how big is int on ez80 ce": ["size of int", "sizeof(int)", "int size", "how big is int"]
+  }
+}

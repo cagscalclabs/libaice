@@ -1,0 +1,183 @@
+{
+  "CYBER": {
+    "What is a firewall?": [
+      "perimeter protection for inbound and outbound network connections",
+      "allow or deny connections according to packet filtering rules",
+      "restrict computer communications using traffic filters",
+      "network device that blocks connections and packets"
+    ],
+    "What is a password manager?": [
+      "keep track of account logins in one encrypted vault",
+      "password storage and automatic sign in",
+      "remember passwords across multiple sites"
+    ],
+    "What is a security patch?": [
+      "update to repair vulnerabilities in installed programs",
+      "security fixes released for a flaw",
+      "software fixes for known defects",
+      "a release that fixes a vulnerability"
+    ],
+    "What is a certificate authority (CA)?": [
+      "trusted issuer of public certificates",
+      "validates domain identity and signs certificates"
+    ],
+    "What is the purpose of input validation?": [
+      "reject input outside permitted ranges",
+      "checks that data is formatted correctly",
+      "rejects bad input and unexpected data types"
+    ],
+    "What is a sandboxing technique?": [
+      "isolates untrusted applications",
+      "isolate programs within a sandbox",
+      "run programs with restricted privileges"
+    ],
+    "What is the purpose of a web application firewall (WAF)?": [
+      "inspect HTTP requests to protect web servers",
+      "service filtering malicious web requests",
+      "web security layer that blocks harmful HTTP traffic",
+      "HTTP traffic filtering service",
+      "filter for web applications",
+      "blocking malicious requests at the application layer"
+    ],
+    "What is a web application firewall (WAF) rule?": [
+      "WAF filter condition for matching requests",
+      "criteria defining when a WAF should block a request",
+      "individual condition in a firewall policy",
+      "define matching criteria for a WAF rule"
+    ]
+  },
+  "ALGEBRA": {
+    "what is a function": [
+      "rule mapping an input to a single value",
+      "association from domain to range with unique outputs"
+    ],
+    "what is the quadratic formula": [
+      "general solution for a second degree polynomial",
+      "roots using the discriminant"
+    ],
+    "what is slope intercept form": [
+      "line written with its intercept and gradient",
+      "linear equation y equals mx plus b",
+      "slope and intercept",
+      "intercept and gradient of a line"
+    ]
+  },
+  "BIOLOGY": {
+    "what is photosynthesis": [
+      "making sugars with sunlight and carbon dioxide",
+      "light energy converted to glucose by plants"
+    ],
+    "what is cellular respiration": [
+      "energy released from food as ATP",
+      "cells metabolize sugar using oxygen",
+      "ATP from glucose",
+      "glucose as fuel for cells"
+    ],
+    "what is natural selection": [
+      "survival and reproduction of organisms with inherited advantages"
+    ]
+  },
+  "CALC": {
+    "what is a derivative": [
+      "local rate at which a function changes",
+      "instantaneous tangent slope"
+    ],
+    "what is the chain rule": [
+      "taking derivatives of nested functions",
+      "outer derivative times derivative of inner function"
+    ],
+    "what is the power rule": [
+      "differentiate a variable raised to an exponent"
+    ]
+  },
+  "CHEM": {
+    "why does ice float": [
+      "density of ice versus liquid water",
+      "water expanding as it freezes"
+    ],
+    "what is the ideal gas law": [
+      "how a gas relates volume to temperature and amount",
+      "relationship of pressure and the quantity of gas"
+    ],
+    "what is ph scale": [
+      "acidity measurement based on hydrogen ions"
+    ]
+  },
+  "CLANG": {
+    "what is a pointer in c": [
+      "variable containing a memory location",
+      "holding another object's address in C",
+      "what data type can reference an object by address"
+    ],
+    "how big is int on ez80 ce": [
+      "byte count for a C integer on ez80",
+      "width of an int in CEdev ADL mode",
+      "sizeof int in bytes",
+      "int size for calculator programs"
+    ]
+  },
+  "EZ80": {
+    "what does djnz do": [
+      "loop by decreasing register b until zero",
+      "branch after decrementing B"
+    ],
+    "where is vram on ti84 plus ce": [
+      "base address of the screen buffer",
+      "start of display memory on ti84",
+      "video display memory",
+      "address of the LCD pixel buffer",
+      "video RAM address"
+    ],
+    "what is adl mode on ez80": [
+      "mode for long addresses and 24 bit registers"
+    ]
+  },
+  "GEOM": {
+    "what is the pythagorean theorem": [
+      "finding the hypotenuse from right triangle legs",
+      "square of one side equals sum of two squares"
+    ],
+    "what is the sum of angles in a triangle": [
+      "total angle measure for triangles",
+      "combined interior angles of any triangle"
+    ]
+  },
+  "PHYSICS": {
+    "what is newtons second law": [
+      "calculating net force given mass",
+      "force produces acceleration inversely proportional to mass"
+    ],
+    "what is ohms law": [
+      "voltage drop as a product of current and resistance",
+      "electrical law relating current to potential difference",
+      "current resistance voltage",
+      "voltage resistance relationship"
+    ],
+    "what is conservation of momentum": [
+      "total momentum before and after collisions"
+    ]
+  },
+  "STATS": {
+    "what is bayes theorem": [
+      "updating prior beliefs given a likelihood",
+      "posterior probability from evidence"
+    ],
+    "what is the central limit theorem": [
+      "sample averages approach a normal distribution",
+      "limiting behavior of means for large samples"
+    ]
+  },
+  "TRIG": {
+    "what is soh cah toa": [
+      "memory aid for the three trigonometric ratios",
+      "opposite over hypotenuse and adjacent over hypotenuse"
+    ],
+    "how do you convert degrees to radians": [
+      "angle conversion using pi over 180",
+      "from degrees into radian measure"
+    ],
+    "what is the law of cosines": [
+      "finding the third side from two sides and included angle"
+    ]
+  }
+}

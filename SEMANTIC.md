@@ -15,6 +15,64 @@ A subsequent example refers to that concept. The context is local to the
 current conversation and resets on a new chat or load. Old v4 and v5 packs
 continue using their original models. The active pack determines the vocabulary.
 
+## Full training on Google Colab
+
+Open [Colab](https://colab.research.google.com/) and upload
+`training/colab/libaice-v6-full-colab.ipynb`. Select an L4 or A100, run all cells
+and authorize Drive. The notebook includes all 11 datasets and the
+current calculator binaries. The teacher runs once for the whole corpus
+on Colab. It keeps 18 reviewed entries and generates annotations for
+the other 2,726 unique answers. It also fits the sparse weights in Colab.
+
+Drive stores a versioned folder under `MyDrive/libaice-v6-full` containing
+batch checkpoints, draft annotations, missing rows, a test report and
+`libaice-v6-full.zip`. Reopen the same notebook to resume. Edit the draft
+JSONL files and rerun just the build and download cells to incorporate
+corrections. Running distillation again regenerates drafts from checkpoints.
+Generated details still need factual review.
+
+To refresh the standalone notebook after changing code, source data or CE
+binaries, run `python3 training/colab/package_full.py` from the repository
+root with the current library and client built. Packaging uses the Python
+standard library and never starts the teacher.
+
+## Local ranking calibration after Colab
+
+Place the full Colab ZIP at `training/out/full/libaice-v6-full.zip`.
+From the repository root run `make calibrate`. This uses the CPU, NumPy,
+PyTorch (imported by the converter), CEdev and a host C compiler. The
+teacher stays offline. The source ZIP and pilot builds are preserved.
+The bundled client comes from `chat/bin/AICHAT.8xp`.
+
+The trainer reads the actual compressed text and sparse weights from the
+archive. Four deterministic passes compare each target against the highest
+scoring alternative and adjust relevant feature weights within bounded
+limits. Reviewed questions receive stronger updates than generated fields.
+The trainer merges fallback evidence for reviewed equivalent answers,
+keeps the per-row limit of 40 features and quantizes the weights to bytes.
+The files under `training/data/rank_*.json` provide the reviewed examples,
+equivalent answers, short aliases and content corrections. The VRAM
+corrections use CEdev's `gfx_vram` and `lcd_Ram` definitions. Superscripts
+in source answers are converted to caret notation before ASCII conversion.
+
+The calibrated ZIP at `bin/libaice-v6-calibrated.zip` contains the updated
+library, chat client, eleven packs and JSON reports. Install both AppVars in
+each of the CYBER and CHEM folders when using those packs. Raw outputs live
+in `training/out/calibrated/`. The host replay in `host/qa/calibration.py`
+compares both sets of weights with the same runtime. It reports exact
+answer matches, different answers and declines. Alternate wording can
+count as a mismatch. Development, heldout and transfer cases informed
+calibration. The fresh cases were checked after freezing the weights.
+None of the replay tests establish factual correctness of every card.
+
+For a calculator smoke test run `make verify-calibrated` after calibration
+with `CLIBS` pointing to the CE libraries group and `AUTOTESTER_ROM` to
+a local TI-84 Plus CE ROM. The CEmu harness tests both CYBER shards.
+The runtime requires a quarter-score lead for two-hit semantic matches
+in addition to its ordinary absolute thresholds. It compares entire word
+suffixes during single-edit correction and keeps source explanations
+for causal questions.
+
 ## Local workflow
 
 From the repository root with NumPy, PyTorch, a host C compiler and CEdev

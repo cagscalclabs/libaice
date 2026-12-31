@@ -4,6 +4,14 @@ Offline knowledge packs and a conversational HyperNet for the TI-84 Plus CE.
 
 ## LAIP v6 semantic packs
 
+After a full Colab run, use [local calibration](SEMANTIC.md#local-ranking-calibration-after-colab)
+to train the on-device ranking weights and produce `bin/libaice-v6-calibrated.zip`.
+
+For the full cloud run, upload `training/colab/libaice-v6-full-colab.ipynb` to
+[Google Colab](https://colab.research.google.com/), choose L4 or A100
+and run all cells. [Full training instructions](SEMANTIC.md#full-training-on-google-colab)
+cover notebook packaging, checkpoint recovery and output files.
+
 Run `make bundle-v6` to build and test the semantic packs, package the
 calculator files in `bin/libaice-v6.zip` and create `bin/v6-training.zip`
 for [the Colab notebook](training/colab/semantic_v6.ipynb). The v6 runtime

@@ -40,7 +40,9 @@ static bool qa_near(const char *a, int m, const uint8_t *b, int n) {
     if (i == m || i == n) return true;
     if (m == n && i+1 < m && a[i] == b[i+1] && a[i+1] == b[i])
         return !memcmp(a+i+2, b+i+2, m-i-2);
-    return !memcmp(a+i+(m>=n), b+i+(n>=m), (m<n ? m : n)-i-1);
+    /* An insertion consumes a byte only in the longer word. Compare
+       the entire remaining suffix of the shorter one, including its tail. */
+    return !memcmp(a+i+(m>=n), b+i+(n>=m), (m<n ? m : n)-i-(m==n));
 }
 
 static bool qa_expand(uint24_t pos, size_t len) {
@@ -76,7 +78,10 @@ static bool knowledge_reply(const char *prompt) {
     strcpy(g_reply_scratch, greet ? "Ready! Ask me a question." : "No matching entry in this pack.");
     bool semantic = pack_version == LAIP_VER_6;
     requested_field = qa_detail;
-    if (semantic && !requested_field && qa_intent == 2) requested_field = 1;
+    /* A general why question may ask about a cause, not an object's purpose.
+       Keep the source explanation unless the user asks why to use it. */
+    if (semantic && !requested_field && qa_intent == 2 &&
+        (!count || str_eq(prompt_kw[0], "use"))) requested_field = 1;
     bool follow = semantic && requested_field && previous_fact != NO_FACT &&
         (!count || (count == 1 && qa_detail));
     if (!count && !follow) return true;

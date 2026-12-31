@@ -19,7 +19,7 @@ static bool concept_reply(uint32_t pool, uint32_t selected, uint8_t count) {
     if (pos > g_total_bytes-4) return false;
     /* A concept definition cannot answer a request for a date or quantity.
        Explicitly indexed questions have already had first refusal. */
-    if (selected == NO_FACT && count && qa_intent != 3 &&
+    if (selected == NO_FACT && count && !qa_asks_when &&
         !(qa_intent == 1 && (str_eq(prompt_kw[0], "many") ||
                              str_eq(prompt_kw[0], "much") ||
                              str_eq(prompt_kw[0], "long") ||
@@ -32,6 +32,7 @@ static bool concept_reply(uint32_t pool, uint32_t selected, uint8_t count) {
             hashes[k] = (uint16_t)djb2_str(w, n);
         }
         uint16_t best = 0, second = 0;
+        uint8_t best_hits = 0;
         for (uint16_t j = 0; j < g_hdr.n_core; ++j) {
             const uint8_t *p = chain_ptr(pos, 4, row_scratch);
             if (!p || p[3] > 40) return false;
@@ -56,11 +57,15 @@ static bool concept_reply(uint32_t pool, uint32_t selected, uint8_t count) {
             if (score > best) {
                 second = best;
                 best = score;
+                best_hits = hits;
                 selected = hits >= 2 && hits*3 >= count ? offset : NO_FACT;
             } else if (score > second) second = score;
         }
         if (pos != g_total_bytes-4) return false;
-        if (best < 155 || best-second < 50) selected = NO_FACT;
+        /* Two shared terms can score highly in unrelated contexts.
+           Require a proportional lead as well as the absolute margin. */
+        if (best < 155 || best-second < 50 ||
+            (best_hits == 2 && best-second < (best >> 2))) selected = NO_FACT;
     }
     if (selected == NO_FACT) {
         previous_fact = NO_FACT;

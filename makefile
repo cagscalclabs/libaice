@@ -3,7 +3,7 @@ CE_LIBIFY ?= $(CEDEV_TOOLCHAIN)/bin/ce-libify
 FASMG ?= $(CEDEV_TOOLCHAIN)/bin/fasmg
 PYTHON ?= $(shell test -x /opt/homebrew/bin/python3.11 && echo /opt/homebrew/bin/python3.11 || echo python3)
 
-.PHONY: all lib clean install chat packs release test subjects test-qa semantic test-semantic bundle-v6
+.PHONY: all lib clean install chat packs release test subjects test-qa semantic test-semantic bundle-v6 calibrate verify-calibrated
 
 # Default build:
 #   bin/LIBAICE.8xv - LibLoad LAIP v4 HyperNet engine (~28 KiB, uses FILEIOC)
@@ -32,6 +32,22 @@ chat: install
 	$(MAKE) -C chat
 	mkdir -p bin
 	cp chat/bin/AICHAT.8xp bin/AICHAT.8xp
+
+calibrate: lib
+	$(PYTHON) training/calibrate.py
+	$(PYTHON) host/qa/calibration.py
+	$(PYTHON) training/calibrate.py --bundle
+
+verify-calibrated:
+	test -f "$(CLIBS)" && test -f "$(AUTOTESTER_ROM)"
+	mkdir -p obj/cal-smoke/src obj/cal-smoke/bin
+	cp host/qa/ce_verify.c obj/cal-smoke/src/main.c
+	cp host/qa/ce_verify.mk obj/cal-smoke/makefile
+	cp host/qa/ce_verify.json obj/cal-smoke/bin/autotest.json
+	$(PYTHON) host/subgroup.py "$(CLIBS)" obj/cal-smoke/bin/clibs.8xg LibLoad FILEIOC
+	cp bin/LIBAICE.8xv training/out/calibrated/shards/CYBER/*.8xv obj/cal-smoke/bin/
+	$(MAKE) -C obj/cal-smoke
+	AUTOTESTER_ROM="$(AUTOTESTER_ROM)" cemu-autotester obj/cal-smoke/bin/autotest.json
 
 bundle-v6: lib test-semantic
 	$(PYTHON) training/bundle_v6.py

@@ -1,0 +1,57 @@
+{
+ "ALGEBRA":[
+  ["What is an eigenvector?", "which vector keeps its direction up to scaling under a matrix transformation"],
+  ["What is the column space of a matrix?", "name of the subspace spanned by matrix columns"],
+  [null, "who first used the word matrix"]
+ ],
+ "BIOLOGY":[
+  ["What is a recessive allele?", "which allele is masked when a dominant one is present"],
+  ["What is a cladogram?", "what diagram shows how groups are related by shared ancestry"],
+  [null, "how old is the oldest animal alive"]
+ ],
+ "CALC":[
+  ["What is the general solution of a differential equation?", "what do you call the family of solutions that includes arbitrary constants"],
+  ["What is the Taylor series for ln(1+x) centered at 0?", "expand ln(1+x) about zero using a Taylor series"],
+  [null, "what time is the calculus exam"]
+ ],
+ "CHEM":[
+  ["What is the oxidation number of a free element?", "oxidation state of an element on its own"],
+  ["What is the oxidation number of O in H2O2?", "what charge is assigned to oxygen in hydrogen peroxide"],
+  [null, "what is the current market value of oxygen"]
+ ],
+ "CLANG":[
+  ["What does ce-libify require for input?", "what files do I feed to ce-libify"],
+  ["What is the primary purpose of ce-libify?", "what does the ce-libify tool actually accomplish"],
+  [null, "who maintains ce-libify"]
+ ],
+ "CYBER":[
+  ["What is a secure cookie attribute?", "which cookie flag restricts it to HTTPS connections"],
+  ["What is a secure API design principle?", "what principle should guide designing a secure API"],
+  [null, "what is my current browser version"]
+ ],
+ "EZ80":[
+  ["What is the function of the TI-84+ CE's screen controller?", "what does the screen controller handle on a CE"],
+  ["What is the function of the TI-84+ CE's screen data latch?", "what job does a screen data latch perform"],
+  [null, "who designed the TI-84 CE display"]
+ ],
+ "GEOM":[
+  ["How do you find the midpoint of a line segment?", "calculate the middle point between two endpoints on a line segment"],
+  ["How do you prove a quadrilateral is a parallelogram using coordinates?", "use coordinates to show that a quadrilateral is a parallelogram"],
+  [null, "which city has the most triangular buildings"]
+ ],
+ "PHYSICS":[
+  ["What is a standing wave?", "name for a wave pattern with fixed nodes and antinodes"],
+  ["What is the relationship between frequency and wavelength?", "how are wavelength and frequency connected at constant speed"],
+  [null, "which radio frequency is most popular in my town"]
+ ],
+ "STATS":[
+  ["What are the two types of hypotheses in a test?", "name the two competing hypotheses in a statistical test"],
+  ["What is the z-test used for?", "what can I use a z test to compare"],
+  [null, "what is the average test score for my class"]
+ ],
+ "TRIG":[
+  ["How do you find the inverse of a trig function on a calculator?", "which calculator buttons give inverse trig functions"],
+  ["What is the inverse of cot(x)?", "what function reverses cotangent"],
+  [null, "how many buttons does my calculator have"]
+ ]
+}
