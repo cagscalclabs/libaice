@@ -126,11 +126,13 @@ static bool valid_link(const uint8_t *raw, uint16_t fsz, uint8_t expected_kind, 
     const laip_link_hdr_t *lh = (const laip_link_hdr_t *)raw;
     if (lh->magic[0] != LAIP_MAGIC_0 || lh->magic[1] != LAIP_MAGIC_1 ||
         lh->magic[2] != LAIP_MAGIC_2 || lh->magic[3] != LAIP_MAGIC_3) return false;
-    if (lh->version != LAIP_VER_4 && lh->version != LAIP_VER_5 && lh->version != LAIP_VER_6) return false;
+    if (lh->version != LAIP_VER_4 && lh->version != LAIP_VER_5 && lh->version != LAIP_VER_6 && lh->version != LAIP_VER_7) return false;
     if (lh->kind != expected_kind || lh->seq_idx != expected_seq) return false;
     if ((uint32_t)sizeof(laip_link_hdr_t) + (uint32_t)lh->part_bytes > (uint32_t)fsz) return false;
     return true;
 }
+
+static bool lang_open(void);
 
 static bool resolve_chain(const char *head_name) {
     char cur[9];
@@ -180,7 +182,7 @@ static bool resolve_chain(const char *head_name) {
         memcpy(cur, nxt, 9);
     }
     if (cur[0] != '\0') return false; /* chain exceeded LAIP_MAX_CHAIN */
-    return g_n_segs > 0;
+    return g_n_segs > 0 && (pack_version != LAIP_VER_7 || lang_open());
 }
 
 static bool chain_read(uint32_t off, void *dst, uint16_t len) {
@@ -776,7 +778,7 @@ static uint8_t extract_prompt_kws(const char *prompt, bool *is_greet_out) {
                 }
                 else if (str_eq(w,"where")) qa_intent = 4;
             }
-            if (pack_version == LAIP_VER_6) {
+            if (pack_version >= LAIP_VER_6) {
                 if (str_eq(w,"example") || str_eq(w,"examples")) qa_detail = 3;
                 if (str_eq(w,"summary")) qa_detail = 5;
                 if (str_eq(w,"related")) qa_detail = 4;

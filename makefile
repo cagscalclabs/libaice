@@ -13,7 +13,7 @@ all: lib chat
 
 lib: bin/LIBAICE.8xv bin/LIBAICE.lib
 
-bin/LIBAICE.8xv bin/LIBAICE.lib: src/libaice.h lib/aice_pack.h lib/knowledge.h lib/semantic.h lib/hypernet.c lib/snark_math.c lib/exports.txt host/fix_libify_asm.py
+bin/LIBAICE.8xv bin/LIBAICE.lib: src/libaice.h lib/aice_pack.h lib/knowledge.h lib/semantic.h lib/language.h lib/hypernet.c lib/snark_math.c lib/exports.txt host/fix_libify_asm.py
 	mkdir -p bin obj/lib
 	"$(CE_LIBIFY)" build --name LIBAICE --lib-version 1 --src lib --headers src --exports lib/exports.txt --depend fileioc --bin bin --obj obj/lib
 	$(PYTHON) host/fix_libify_asm.py obj/lib/LIBAICE.asm
@@ -38,15 +38,29 @@ calibrate: lib
 	$(PYTHON) host/qa/calibration.py
 	$(PYTHON) training/calibrate.py --bundle
 
-verify-calibrated:
+bin/libaice-v6-calibrated.zip:
+	$(MAKE) calibrate
+
+.PHONY: v7 notebook-v7 verify-v7
+v7: lib bin/libaice-v6-calibrated.zip
+	$(PYTHON) training/language.py build
+	$(PYTHON) host/qa/calibration.py --v7 training/out/v7
+	$(PYTHON) training/language.py bundle
+
+notebook-v7: lib bin/libaice-v6-calibrated.zip
+	$(PYTHON) training/colab/package_full.py --v7
+
+verify-calibrated verify-v7:
 	test -f "$(CLIBS)" && test -f "$(AUTOTESTER_ROM)"
 	mkdir -p obj/cal-smoke/src obj/cal-smoke/bin
 	cp host/qa/ce_verify.c obj/cal-smoke/src/main.c
 	cp host/qa/ce_verify.mk obj/cal-smoke/makefile
 	cp host/qa/ce_verify.json obj/cal-smoke/bin/autotest.json
 	$(PYTHON) host/subgroup.py "$(CLIBS)" obj/cal-smoke/bin/clibs.8xg LibLoad FILEIOC
-	cp bin/LIBAICE.8xv training/out/calibrated/shards/CYBER/*.8xv obj/cal-smoke/bin/
-	$(MAKE) -C obj/cal-smoke
+	cp bin/LIBAICE.8xv training/out/$(if $(filter verify-v7,$@),v7,calibrated)/shards/CYBER/*.8xv obj/cal-smoke/bin/
+	if test "$@" = verify-v7; then cp training/out/v7/LANG.8xv training/out/v7/REASON.8xv obj/cal-smoke/bin/; fi
+	if test "$@" = verify-v7; then sed 's/"CYBER.8xv"/"LANG.8xv", "REASON.8xv", "CYBER.8xv"/' host/qa/ce_verify.json > obj/cal-smoke/bin/autotest.json; fi
+	$(MAKE) -B -C obj/cal-smoke VERIFY_LANG=$(if $(filter verify-v7,$@),1,0)
 	AUTOTESTER_ROM="$(AUTOTESTER_ROM)" cemu-autotester obj/cal-smoke/bin/autotest.json
 
 bundle-v6: lib test-semantic

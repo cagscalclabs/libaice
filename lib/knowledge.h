@@ -72,11 +72,11 @@ static bool qa_decode(uint24_t pos) {
 
 #include "semantic.h"
 
-static bool knowledge_reply(const char *prompt) {
+static bool knowledge_plan(const char *prompt, uint8_t plan) {
     bool greet;
     uint8_t count = extract_prompt_kws(prompt, &greet);
     strcpy(g_reply_scratch, greet ? "Ready! Ask me a question." : "No matching entry in this pack.");
-    bool semantic = pack_version == LAIP_VER_6;
+    bool semantic = pack_version >= LAIP_VER_6;
     requested_field = qa_detail;
     /* A general why question may ask about a cause, not an object's purpose.
        Keep the source explanation unless the user asks why to use it. */
@@ -84,7 +84,7 @@ static bool knowledge_reply(const char *prompt) {
         (!count || str_eq(prompt_kw[0], "use"))) requested_field = 1;
     bool follow = semantic && requested_field && previous_fact != NO_FACT &&
         (!count || (count == 1 && qa_detail));
-    if (!count && !follow) return true;
+    if (!count && !follow && pack_version != LAIP_VER_7) return true;
 
     uint8_t hdr[4];
     if (!chain_read(64, hdr, 4)) return false;
@@ -165,6 +165,26 @@ static bool knowledge_reply(const char *prompt) {
             tie = false;
         } else if (score == best && selected != offset) tie = true;
     }
+    if (pack_version == LAIP_VER_7 && !plan && best < 1024) {
+        uint8_t action = lang_parse(prompt);
+        /* A pack has no live local data or historical attribution unless
+           the author provided an explicit indexed answer. */
+        if (action == 11 || (!action && reason && best < 0 &&
+            strstr(lang_topic,"most popular ") && strstr(lang_topic," my "))) {
+            previous_fact = NO_FACT;
+            return true;
+        }
+        if (action) {
+            if (str_eq(lang_topic, "it") || str_eq(lang_topic, "that")) {
+                if (previous_fact == NO_FACT) return true;
+                requested_field = action;
+                return concept_reply(g_segs[c.segment-1].stream_start +
+                    g_segs[c.segment-1].part_bytes - c.left, previous_fact, 0);
+            }
+            return knowledge_plan(lang_topic, action);
+        }
+    }
+    if (!count && !follow) return true;
     if (tie) previous_fact = NO_FACT;
     if (tie) strcpy(g_reply_scratch, "Several entries match. Can you be more specific?");
     if (tie || (best < 0 && !semantic)) return true;
@@ -172,7 +192,8 @@ static bool knowledge_reply(const char *prompt) {
                     g_segs[c.segment-1].part_bytes - c.left;
     if (semantic) {
         if (best >= 1024) requested_field = 0;
-        if (follow) return concept_reply(pool, previous_fact, 0);
+        if (plan) requested_field = plan;
+        if (!plan && follow) return concept_reply(pool, previous_fact, 0);
         return concept_reply(pool, best < 0 ? NO_FACT : selected, count);
     }
     return selected < g_total_bytes - pool && qa_decode(pool + selected);
@@ -200,4 +221,8 @@ static bool qa_calculation(const char *s) {
         ++s;
     }
     return digit;
+}
+
+static bool knowledge_reply(const char *prompt) {
+    return knowledge_plan(prompt, 0);
 }

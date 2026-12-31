@@ -159,3 +159,60 @@ FILEIOC shim. It checks indexed recall, deletion errors, CYBER paraphrases,
 unrelated questions, graph navigation, and multi-shard reads. Both CYBER
 sets have informed tuning and serve as regression fixtures. Use fresh
 questions for an independent evaluation.
+
+## LAIP 7 preview
+
+Run `make v7` with the calibrated v6 ZIP in bin. This builds
+`training/out/v7/libaice-v7.zip` locally from the existing calibrated facts
+and reviewed vocabulary. It runs no teacher. Use `make verify-v7` with the
+same ROM and CLIBS settings as above for the CEmu test.
+
+Install the updated library, chat client, **LANG.8xv** and all shards for
+each chosen subject. **REASON.8xv** is optional. Keep AppVars archived.
+Choose the subject in MODE. LANG and REASON are shared resources and do
+not appear as subjects. A missing or incompatible LANG prevents loading
+v7 subjects. A missing REASON or a REASON built for another LANG leaves
+basic inference available. Older subject formats remain standalone.
+
+Try this conversation in CYBER with just LANG.
+
+    What is a firewll?
+    What does it monitor?
+    Why do I need it?
+    How does it work?
+
+With REASON installed, also try these.
+
+    Explain a firewall with an example
+    Why use it and give an example
+    How does the concept related to it work?
+
+LANG supplies basic question patterns. A pattern selects a response plan
+and leaves a topic for the subject index. Indexed exact matches have priority.
+REASON adds more patterns, stricter evidence checks for weak matches,
+multi-field replies and a one-link lookup that combines a related concept
+with its mechanism. Relations must already exist in the subject graph.
+The planner cannot extrapolate new factual claims or verify source accuracy.
+
+The v7 stream inserts a sorted table before the final v6 model pointer.
+Each six-byte row holds a 24-bit source offset and three byte positions in
+the decoded answer (verb start, object start, clause end). A four-byte
+LANG identifier and 16-bit row count follow the table. LANG and REASON
+contain a magic tag, the LANG identifier and variable-length records
+(plan, left length, right length, left and right ASCII context).
+
+### Colab training
+
+Upload `training/colab/libaice-v7-colab.ipynb` to Colab and run all cells
+on an L4 or A100. The embedded archive supplies all eleven subjects.
+Qwen proposes extractive triples and generic question patterns.
+Only contiguous source spans are eligible. Repeated patterns with at
+least three votes and 90% agreement augment REASON. LANG uses fixed
+rules. Review the cards in Drive, including rejected outputs, and rerun
+the build cell after edits. Delete a rejected card to retry its extraction.
+Run `make notebook-v7` to refresh the embedded binaries and inputs.
+
+The ZIP contains report.json and validation.json. The latter compares
+v6, LANG alone and LANG with REASON using the same host C runtime.
+The question suites are regression fixtures used during development.
+Exact answer comparisons can penalize valid alternate explanations.

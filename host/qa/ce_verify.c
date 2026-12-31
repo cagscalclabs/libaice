@@ -18,6 +18,12 @@ int main(void) {
         else if (!check("what prevents unauthorized network connections","A firewall monitors")) status = 26;
         else if (!check("what is a firewalx","A firewall monitors")) status = 27;
         else if (!check("what is a firewlx","No matching")) status = 28;
+#ifdef VERIFY_LANG
+        else if (!check("explain a firewall simply","A firewall monitors incoming and outgoing network traffic.")) status = 29;
+        else if (!check("what does it monitor","Incoming and outgoing network traffic.")) status = 30;
+        else if (!check("what does it store","That detail")) status = 31;
+        else if (!check("explain a firewall with an example","A firewall monitors incoming and outgoing network traffic. For example,")) status = 32;
+#endif
         ai_Close();
     }
     if (!status) memcpy(marker,"AISMOKE PASS",13);

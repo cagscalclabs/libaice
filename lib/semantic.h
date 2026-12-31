@@ -8,6 +8,8 @@ static uint32_t fact_offset(const uint8_t *p) {
     return qa_word(p) | ((uint32_t)p[2] << 16);
 }
 
+#include "language.h"
+
 static bool concept_reply(uint32_t pool, uint32_t selected, uint8_t count) {
     uint32_t model = chain_u32(g_total_bytes-4);
     if (model <= pool || model > g_total_bytes-6) return false;
@@ -61,10 +63,11 @@ static bool concept_reply(uint32_t pool, uint32_t selected, uint8_t count) {
                 selected = hits >= 2 && hits*3 >= count ? offset : NO_FACT;
             } else if (score > second) second = score;
         }
-        if (pos != g_total_bytes-4) return false;
+        if (pos != (pack_version == LAIP_VER_7 ? lang_start : g_total_bytes-4)) return false;
         /* Two shared terms can score highly in unrelated contexts.
            Require a proportional lead as well as the absolute margin. */
-        if (best < 155 || best-second < 50 ||
+        if ((pack_version == LAIP_VER_7 && reason && best_hits == 2 && count > 4) ||
+            best < 155 || best-second < 50 ||
             (best_hits == 2 && best-second < (best >> 2))) selected = NO_FACT;
     }
     if (selected == NO_FACT) {
@@ -72,24 +75,51 @@ static bool concept_reply(uint32_t pool, uint32_t selected, uint8_t count) {
         return true;
     }
     uint32_t reply = selected, extra = NO_FACT;
+    if (requested_field == 6 || requested_field == 7) {
+        if (selected >= model-pool || !qa_decode(pool+selected)) return false;
+        previous_fact = selected;
+        return lang_render(selected, requested_field);
+    }
+    /* Follow a single explicit link before retrieving the mechanism. */
+    if (requested_field == 10) {
+        reply = NO_FACT;
+        for (uint16_t i = 0; i < links; ++i) {
+            const uint8_t *p = chain_ptr(graph+15UL*i,15,row_scratch);
+            if (!p) return false;
+            if (fact_offset(p) == selected) { reply = fact_offset(p+12); break; }
+        }
+        if (reply == NO_FACT) {
+            strcpy(g_reply_scratch,"That detail isn't in this pack.");
+            return true;
+        }
+        selected = reply;
+    }
     if (requested_field) {
         for (uint16_t i = 0; i < links; ++i, graph += 15) {
             const uint8_t *p = chain_ptr(graph, 15, row_scratch);
             if (!p) return false;
             if (fact_offset(p) == selected) {
-                if (requested_field == 5) {
+                if (requested_field == 10) extra = fact_offset(p+6);
+                else if (requested_field == 9) {
+                    reply = fact_offset(p+3);
+                    extra = fact_offset(p+9);
+                }
+                else if (requested_field == 8) extra = fact_offset(p+9);
+                else if (requested_field == 5) {
                     reply = fact_offset(p+3);
                     extra = fact_offset(p+6);
                 } else reply = fact_offset(p + requested_field*3);
                 break;
             }
         }
-        if (reply == NO_FACT || (reply == selected && !count)) {
+        if (reply == NO_FACT || (reply == selected && !count && requested_field < 8) ||
+            (requested_field >= 8 && extra == NO_FACT)) {
             strcpy(g_reply_scratch, "That detail isn't in this pack.");
             return true;
         }
     }
     if (reply >= model-pool || !qa_decode(pool+reply)) return false;
+    if (requested_field == 8 && !lang_render(selected,6)) return false;
     if (extra != NO_FACT) {
         size_t len = strlen(g_reply_scratch);
         if (extra >= model-pool || len+2 >= sizeof g_reply_scratch) return false;

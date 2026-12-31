@@ -71,6 +71,7 @@ def learn(model, subject):
         reviewed.setdefault(record["prompt"], []).extend(record["paraphrases"])
     examples = {conv.qa_key(q)[1]:values for q,values in reviewed.items()}
     trusted = set()
+    calibrated = set()
     for pos in model.query_positions:
         size = model.stream[pos-1] & 15
         cid = offsets[int.from_bytes(model.stream[pos:pos+3],"little")]
@@ -78,6 +79,8 @@ def learn(model, subject):
                       struct.iter_unpack('<H',model.stream[pos+3:pos+3+2*size]))
         if terms in curated or terms in examples:
             trusted.add(cid)
+        if terms in examples:
+            calibrated.add(cid)
         questions[cid].append(" ".join(terms))
         questions[cid].extend(examples.get(terms,()))
 
@@ -98,11 +101,13 @@ def learn(model, subject):
         freq.update(set(map(key,evidence)))
         docs.append(evidence)
 
+    shared = Counter(h for i in calibrated for h in model.weights[i])
     for i,(row,doc) in enumerate(zip(model.weights,docs)):
         if not row:
             continue
         primary = i in trusted
         candidate = {}
+        focus = {key(w) for q in questions[i] for w in words(q)}
         for w,n in doc.items():
             k = key(w)
             rarity = math.log2((1+len(docs))/(1+freq[k]))
@@ -111,6 +116,8 @@ def learn(model, subject):
                 val *= 1.55
             else:
                 val *= 0.87
+            if k in focus and not primary:
+                val *= 1.44
             candidate[k] = max(candidate.get(k,0),val)
             for term in family(w):
                 h = key(term)
@@ -121,7 +128,9 @@ def learn(model, subject):
                 candidate[h] = max(candidate.get(h,0),0.83*val)
         for h in row:
             if h in candidate:
-                row[h] = max(row[h],candidate[h])
+                # Retain the margins learned from reviewed paraphrases.
+                ceiling = 1.22 * row[h] if i in calibrated and (shared[h] > 1 or freq[h] > 15) else 255
+                row[h] = max(row[h], min(ceiling, candidate[h]))
         budget = min(40-len(row), 14 if primary else 5)
         for k,v in sorted(candidate.items(),key=lambda x:(-x[1],x[0])):
             if budget <= 0 or v < 59:
@@ -129,6 +138,9 @@ def learn(model, subject):
             if k not in row:
                 row[k] = v
                 budget -= 1
+        for w in ("first", "word", "some", "take", "object", "used", "using", "most", "often", "other", "people"):
+            if key(w) in row and key(w) not in focus:
+                row[key(w)] *= 0.35
     return len(trusted)
 
 
