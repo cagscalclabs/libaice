@@ -222,13 +222,13 @@ def do_vars(s, expr):
             vars_list.append(c)
     nv = len(vars_list)
     if nv == 0:
-        out = f"0 variables in {expr} (constants only)."
+        out = f"0 variables in {expr}. Not a single letter. Brilliant."
     elif nv == 1:
         out = f"1 variable ({vars_list[0]}) in {expr}."
     else:
         out = f"{nv} variables ({', '.join(vars_list)}) in {expr}."
     if "=" not in expr and "equation" in s:
-        out += " Note: without '=', it is an expression."
+        out += " Also that's an expression, not an equation. You're welcome."
     return out
 
 
@@ -242,7 +242,7 @@ def do_degree(expr):
     kind = {1: "monomial", 2: "binomial", 3: "trinomial"}.get(nterms, "polynomial")
     tword = "term" if nterms == 1 else "terms"
     vword = "variable" if nv == 1 else "variables"
-    return f"{part} has degree {max_deg}, {nterms} {tword} ({kind}), {nv} {vword}."
+    return f"{part} has degree {max_deg}, {nterms} {tword} ({kind}), {nv} {vword}. Fancy."
 
 
 def fmt_poly_terms(terms, var):
@@ -280,7 +280,7 @@ def do_deriv(expr):
         return None
     v = vars_list[0] if vars_list else "x"
     terms = [(c[k] * k, 1, k - 1) for k in range(4, 0, -1)]
-    return f"d/d{v}({expr}) = {fmt_poly_terms(terms, v)}."
+    return f"d/d{v}({expr}) = {fmt_poly_terms(terms, v)}. Calculus on 48 MHz. Geronimo."
 
 
 def do_integ(expr):
@@ -296,8 +296,8 @@ def do_integ(expr):
     terms = [(c[k], k + 1, k + 1) for k in range(4, -1, -1)]
     body = fmt_poly_terms(terms, v)
     if body == "0":
-        return f"Integral of {expr} d{v} = C."
-    return f"Integral of {expr} d{v} = {body}+C."
+        return f"Integral of {expr} d{v} = C. Riveting stuff."
+    return f"Integral of {expr} d{v} = {body}+C. Don't forget the +C."
 
 
 def fmt_lin_factor(v, root_num):
@@ -349,14 +349,14 @@ def do_solve(expr, is_factor=False):
         B = -D[0]
         if A == 0:
             if B == 0:
-                return f"{expr}: infinite solutions (identity)."
-            return f"{expr}: no solution."
+                return f"{expr}: infinite solutions. Timey-wimey."
+            return f"{expr}: no solution. Even I can't fix that."
         if A < 0:
             A, B = -A, -B
         ans = fmt_frac(B, A)
         if A == 1:
-            return f"{expr} -> {v}={ans}."
-        return f"{expr} -> {A}{v}={B} -> {v}={ans}."
+            return f"{expr} -> {v}={ans}. You're literally holding a graphing calculator."
+        return f"{expr} -> {A}{v}={B} -> {v}={ans}. You're literally holding a graphing calculator."
 
     # Quadratic: a*v^2 + b*v + c = 0
     a, b, c = D[2], D[1], D[0]
@@ -366,7 +366,7 @@ def do_solve(expr, is_factor=False):
         return None
     disc = b * b - 4 * a * c
     if disc < 0:
-        return f"{expr}: D={disc} < 0, no real roots."
+        return f"{expr}: D={disc} < 0, no real roots. Imaginary, like your study habits."
     s = isqrt(disc)
     if s * s == disc:
         den = 2 * a
@@ -375,13 +375,13 @@ def do_solve(expr, is_factor=False):
         r1 = fmt_frac(n1, den)
         r2 = fmt_frac(n2, den)
         if disc == 0:
-            return f"{expr}: D=0, double root {v}={r1}."
+            return f"{expr}: D=0, double root {v}={r1}. Twice the fun."
         if is_factor and a == 1 and n1 % den == 0 and n2 % den == 0:
             f1 = fmt_lin_factor(v, n1 // den)
             f2 = fmt_lin_factor(v, n2 // den)
-            return f"{expr} = {f1}{f2}, roots {v}={r1}, {r2}."
-        return f"{expr}: D={disc}, roots {v}={r1} and {v}={r2}."
-    return f"{expr}: D={disc}, {v}=({-b}+/-sqrt({disc}))/{2*a}."
+            return f"{expr} = {f1}{f2}, roots {v}={r1}, {r2}. Easy."
+        return f"{expr}: D={disc}, roots {v}={r1} and {v}={r2}. Easy."
+    return f"{expr}: D={disc}, {v}=({-b}+/-sqrt({disc}))/{2*a}. Not pretty, still right."
 
 
 def _norm_rat(num, den):
@@ -530,7 +530,7 @@ def do_eval(expr):
     v = p.parse_expr()
     if v is None or p.i != p.n:
         return None
-    return f"{expr} = {fmt_frac(v[0], v[1])}."
+    return f"{expr} = {fmt_frac(v[0], v[1])}. Glad we spun up a neural network for that."
 
 
 def match_math(text):

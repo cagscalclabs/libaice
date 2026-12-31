@@ -19,6 +19,10 @@
 /gentest/obj/
 /gentest/lib/
 /chat/obj/
+/toaster/obj/
+/toaster/bin/
+/build/
+*.png
 
 # Calculator files built or copied in: ROMs, library bundles, CEmu dumps
 *.rom

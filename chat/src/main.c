@@ -1,10 +1,11 @@
-/* AICHAT: Interactive offline AI chat client for the TI-84 Plus CE using libAICE v8.
+/* AICHAT: Standalone offline sarcastic AI chat for the TI-84 Plus CE
+ * (Snark edition — Matt Smith Doctor vibes, single compressed .8xp).
  *
  * Uses 8bpp LCD mode (320x240 @ 0xD40000 = 76,800 B), giving the spare second
- * half of zero-wait-state VRAM (0xD52C00..0xD657FF, 76,800 B) directly to libAICE
- * for the 2-bit Lloyd-Max LUTs, 5-layer KV cache, logits, and activations!
+ * half of zero-wait-state VRAM (0xD52C00..0xD657FF) to the 27 KB model context.
  *
- * Dependencies: LibLoad, FILEIOC, LIBAICE stub + libAICE Flash App only.
+ * Dependencies: NONE (standalone compressed, archived .8xp — zero AppVars,
+ *               zero LibLoad, zero clibs).
  *
  * Controls:
  *   Typing      : Defaults to lowercase alpha (abc). Press ALPHA or TRACE to
@@ -12,10 +13,7 @@
  *   ENTER       : Send prompt
  *   DEL         : Backspace
  *   UP / DOWN   : Scroll chat history
- *   Y= or MODE  : Open Subject Focus menu (biases Weighted Knowledge Bank)
- *   WINDOW      : Load saved chat (AICHATSV)
- *   ZOOM        : Save current chat (AICHATSV)
- *   GRAPH       : New chat (ai_Forget)
+ *   GRAPH       : New chat
  *   CLEAR       : Cancel streaming reply / clear input / exit when input empty
  */
 #include <libaice.h>
@@ -77,23 +75,6 @@ static const uint16_t PALETTE_14[14] = {
 #define INPUT_Y     192
 #define INPUT_H      26
 #define FTR_Y       220
-#define SAVE_NAME   "AICHATSV"
-
-typedef struct {
-    const char *pack;
-    const char *label;
-    const char *desc;
-} subj_entry_t;
-
-static const subj_entry_t SUBJS[] = {
-    { NULL,     "General", "All subjects balanced (default)" },
-    { "AIMATH", "Math",    "Algebra, Calculus, Linear Algebra" },
-    { "AISCI",  "Science", "Physics, Chemistry, Biology, Space" },
-    { "AIEZ80", "eZ80",    "TI-84+ CE & eZ80 Assembly" },
-    { "AIBLUE", "SecBlue", "CE Defensive Security" },
-    { "AIRED",  "SecRed",  "CE Red Team & Fuzzing" },
-};
-#define NUM_SUBJS ((uint8_t)(sizeof(SUBJS) / sizeof(SUBJS[0])))
 
 enum { ROLE_SYS = 0, ROLE_USER = 1, ROLE_AI = 2, ROLE_ERR = 3 };
 enum { MODE_LOWER = 0, MODE_UPPER = 1, MODE_NUM = 2 };
@@ -108,8 +89,8 @@ static char chat_lines[MAX_LINES][MAX_CHARS + 1];
 static uint8_t chat_roles[MAX_LINES];
 static uint8_t line_count = 0;
 static uint8_t scroll_top = 0;
+static uint8_t saved_cursor_ram[1024];
 
-static uint8_t active_subj = 0;
 static bool session_ready = false;
 static char status_msg[52] = "";
 
@@ -133,13 +114,6 @@ static void fill_rect(uint16_t x, uint8_t y, uint16_t w, uint8_t h, uint8_t col)
         memset(p, col, w);
         p += LCD_WIDTH;
     }
-}
-
-static void draw_rect_border(uint16_t x, uint8_t y, uint16_t w, uint8_t h, uint8_t col) {
-    fill_rect(x, y, w, 1, col);
-    fill_rect(x, (uint8_t)(y + h - 1), w, 1, col);
-    fill_rect(x, y, 1, h, col);
-    fill_rect((uint16_t)(x + w - 1), y, 1, h, col);
 }
 
 static void draw_char(char ch, uint16_t x, uint8_t y, uint8_t fg, uint8_t bg) {
@@ -330,12 +304,7 @@ static void stream_append_text(const char *chunk, uint8_t len) {
 
 static void draw_header(void) {
     fill_rect(0, 0, LCD_WIDTH, HDR_H, COL_HDR_BG);
-    draw_text("libAICE v8 Chat", 6, 5, COL_HDR_FG, COL_HDR_BG);
-
-    char badge[24];
-    snprintf(badge, sizeof badge, "[%s]", SUBJS[active_subj].label);
-    uint16_t bw = (uint16_t)(strlen(badge) * CHAR_W);
-    draw_text(badge, (uint16_t)(LCD_WIDTH - bw - 6), 5, COL_HDR_FG, COL_HDR_BG);
+    draw_text("Geronimo v1.0", 6, 5, COL_HDR_FG, COL_HDR_BG);
 }
 
 static void draw_chat_area(void) {
@@ -393,39 +362,73 @@ static void draw_main(void) {
     draw_header();
     draw_chat_area();
     draw_input_bar();
-    draw_footer("Y=:Focus  WIN:Load  ZM:Save  TR:Key  GR:New");
+    draw_footer("TR:Key  UP/DN:Scroll  GR:New  CLR:Exit");
 }
 
 /* ------------------------------------------------------------------------- */
-/* libAICE integration                                                       */
+/* Embedded standalone Snark engine (relocated in place at startup)          */
 /* ------------------------------------------------------------------------- */
+
+extern uint8_t snark_engine_blob[];
+static bool snark_relocated = false;
+
+typedef uint8_t (*snark_init_fn)(const ai_options_t *);
+typedef uint8_t (*snark_req_fn)(const char *, char *, size_t, ai_callback_t, void *);
+typedef uint8_t (*snark_void_fn)(void);
+
+static void snark_relocate(void) {
+    if (snark_relocated) return;
+    const uint24_t base = (uint24_t)(uintptr_t)snark_engine_blob;
+    const uint24_t reloc_off = *(const uint24_t *)(snark_engine_blob + 0);
+    const uint16_t reloc_cnt = *(const uint16_t *)(snark_engine_blob + 3);
+    const uint16_t *relocs = (const uint16_t *)(snark_engine_blob + reloc_off);
+    for (uint16_t i = 0; i < reloc_cnt; ++i) {
+        uint24_t *slot = (uint24_t *)(snark_engine_blob + relocs[i]);
+        *slot += base;
+    }
+    snark_relocated = true;
+}
+
+static uint8_t snark_Init(const ai_options_t *opt) {
+    return ((snark_init_fn)(snark_engine_blob + 5))(opt);
+}
+
+static uint8_t snark_Request(const char *in, char *out, size_t cap, ai_callback_t cb, void *u) {
+    return ((snark_req_fn)(snark_engine_blob + 9))(in, out, cap, cb, u);
+}
+
+static uint8_t snark_Forget(void) {
+    return ((snark_void_fn)(snark_engine_blob + 13))();
+}
+
+static uint8_t snark_Close(void) {
+    return ((snark_void_fn)(snark_engine_blob + 17))();
+}
 
 static const char *err_name(uint8_t code) {
     switch (code) {
         case AI_ERR_ARGUMENT:    return "Bad argument";
         case AI_ERR_CAPACITY:    return "Buffer too small";
-        case AI_ERR_MODEL:       return "Bad libAICE app";
-        case AI_ERR_STORAGE:     return "Save missing/bad";
-        case AI_ERR_NO_LANGUAGE: return "Install libAICE app!";
+        case AI_ERR_MODEL:       return "Bad embedded model";
         case AI_ERR_MODE:        return "Mode unsupported";
         case AI_ERR_CANCELLED:   return "Cancelled";
         default:                 return "Error";
     }
 }
 
-static bool init_session(uint8_t subj_idx) {
+static bool init_session(void) {
+    snark_relocate();
     ai_options_t opt;
     opt.size = sizeof opt;
     opt.mode = AI_MODE_CHAT;
-    opt.context = AI_VRAM_CONTEXT; /* Second half of 8bpp VRAM: 0xD52C00 (76,800 B) */
+    opt.context = AI_VRAM_CONTEXT; /* Second half of 8bpp VRAM: 0xD52C00 */
     opt.context_size = AI_GEN_CONTEXT;
-    opt.pack = SUBJS[subj_idx].pack;
+    opt.pack = NULL;
     opt.reasoning = AI_REASONING_NORMAL;
     opt.seed = 0;
 
-    uint8_t rc = ai_Init(&opt);
+    uint8_t rc = snark_Init(&opt);
     if (rc == AI_OK) {
-        active_subj = subj_idx;
         session_ready = true;
         return true;
     }
@@ -468,61 +471,6 @@ static uint8_t on_progress(const ai_progress_t *p, void *user) {
     return 0;
 }
 
-/* ------------------------------------------------------------------------- */
-/* Subject Focus Menu (biases Weighted Knowledge Bank inside libAICE app)    */
-/* ------------------------------------------------------------------------- */
-
-static void draw_subj_menu(uint8_t cursor) {
-    fill_rect(0, 0, LCD_WIDTH, LCD_HEIGHT, COL_BG);
-    fill_rect(0, 0, LCD_WIDTH, HDR_H, COL_HDR_BG);
-    draw_text("Knowledge Bank Focus", 6, 5, COL_HDR_FG, COL_HDR_BG);
-    draw_text("Select subject bias (all built into libAICE):", 8, 22, COL_SYS, COL_BG);
-
-    for (uint8_t i = 0; i < NUM_SUBJS; ++i) {
-        uint8_t y = (uint8_t)(36 + i * 29);
-        bool sel = (i == cursor);
-        bool on = (session_ready && active_subj == i);
-        uint8_t bg = sel ? COL_SEL_BG : COL_INPUT;
-        uint8_t fg = sel ? COL_SEL_FG : COL_AI;
-
-        fill_rect(8, y, LCD_WIDTH - 16, 26, bg);
-        draw_rect_border(8, y, LCD_WIDTH - 16, 26, COL_BORDER);
-
-        draw_text(SUBJS[i].label, 14, (uint8_t)(y + 4), fg, bg);
-        const char *st = on ? "ACTIVE" : "READY";
-        uint8_t stcol = sel ? COL_SEL_FG : (on ? COL_OK : COL_SYS);
-        draw_text(st, (uint16_t)(LCD_WIDTH - (uint16_t)strlen(st) * CHAR_W - 14),
-                  (uint8_t)(y + 4), stcol, bg);
-        draw_text(SUBJS[i].desc, 14, (uint8_t)(y + 15), sel ? COL_SEL_FG : COL_SYS, bg);
-    }
-    draw_footer("UP/DN:Move   ENTER:Select   CLEAR:Back");
-}
-
-static void run_subj_menu(void) {
-    uint8_t cursor = active_subj;
-    draw_subj_menu(cursor);
-
-    for (;;) {
-        uint8_t k = os_GetCSC();
-        if (!k) continue;
-        if (k == sk_Up) {
-            cursor = (cursor == 0) ? (uint8_t)(NUM_SUBJS - 1) : (uint8_t)(cursor - 1);
-            draw_subj_menu(cursor);
-        } else if (k == sk_Down) {
-            cursor = (uint8_t)((cursor + 1) % NUM_SUBJS);
-            draw_subj_menu(cursor);
-        } else if (k == sk_Clear || k == sk_Yequ || k == sk_Mode) {
-            return;
-        } else if (k == sk_Enter) {
-            if (init_session(cursor)) {
-                char msg[52];
-                snprintf(msg, sizeof msg, "Focus set to %s.", SUBJS[cursor].label);
-                append_wrapped(ROLE_SYS, "", msg);
-            }
-            return;
-        }
-    }
-}
 
 /* ------------------------------------------------------------------------- */
 /* Keyboard decoder                                                          */
@@ -653,7 +601,7 @@ static void send_prompt(void) {
     draw_input_bar();
 
     os_DisableAPD();
-    uint8_t rc = ai_Request(prompt_copy, reply_buf, sizeof reply_buf, on_progress, NULL);
+    uint8_t rc = snark_Request(prompt_copy, reply_buf, sizeof reply_buf, on_progress, NULL);
     os_EnableAPD();
     status_msg[0] = '\0';
 
@@ -678,6 +626,10 @@ static void send_prompt(void) {
 }
 
 int main(void) {
+    /* Preserve PL111 cursor RAM (0xE30800..0xE30BFF): shells like Cesium
+     * store their exit return trampoline here, while the engine uses it as
+     * zero-wait-state hot code RAM during inference. */
+    memcpy(saved_cursor_ram, (const void *)0xE30800u, sizeof saved_cursor_ram);
     os_DisableCursor();
 
     /* Switch PL111 LCD to 8bpp palettized mode (0xD40000..0xD52BFF = 76,800 B),
@@ -687,13 +639,13 @@ int main(void) {
     memcpy(lcd_Palette, PALETTE_14, sizeof PALETTE_14);
     lcd_Control = (saved_ctrl & ~(uint24_t)0x0Eu) | 0x06u;
 
-    strcpy(status_msg, "Initializing libAICE...");
+    strcpy(status_msg, "Initializing Geronimo...");
     draw_main();
     status_msg[0] = '\0';
 
-    if (init_session(0)) {
-        append_wrapped(ROLE_SYS, "", "Ready! Offline 1.48M Transformer + Math + KB.");
-        append_wrapped(ROLE_SYS, "", "Type a question and press ENTER (Y=:Focus).");
+    if (init_session()) {
+        append_wrapped(ROLE_SYS, "", "Oh, brilliant, you're awake. I'm Geronimo.");
+        append_wrapped(ROLE_SYS, "", "Type something and press ENTER.");
     }
     draw_main();
 
@@ -724,36 +676,12 @@ int main(void) {
             second_shift = false;
             key_mode = (uint8_t)((key_mode + 1) % 3);
             draw_input_bar();
-        } else if (k == sk_Yequ || k == sk_Mode) {
-            second_shift = false;
-            run_subj_menu();
-            draw_main();
         } else if (k == sk_Graph) {
-            ai_Forget();
+            snark_Forget();
             line_count = 0;
             scroll_top = 0;
             append_wrapped(ROLE_SYS, "", "Started a new chat.");
             draw_main();
-        } else if (k == sk_Zoom) {
-            uint8_t rc = ai_SaveContext(SAVE_NAME);
-            if (rc == AI_OK) {
-                append_wrapped(ROLE_SYS, "", "Saved chat to " SAVE_NAME ".");
-            } else {
-                char msg[48];
-                snprintf(msg, sizeof msg, "Save failed: %s", err_name(rc));
-                append_wrapped(ROLE_ERR, "", msg);
-            }
-            draw_chat_area();
-        } else if (k == sk_Window) {
-            uint8_t rc = ai_LoadContext(SAVE_NAME);
-            if (rc == AI_OK) {
-                append_wrapped(ROLE_SYS, "", "Loaded saved chat (" SAVE_NAME ").");
-            } else {
-                char msg[48];
-                snprintf(msg, sizeof msg, "Load failed: %s", err_name(rc));
-                append_wrapped(ROLE_ERR, "", msg);
-            }
-            draw_chat_area();
         } else if (k == sk_Up) {
             if (scroll_top > 0) { --scroll_top; draw_chat_area(); }
         } else if (k == sk_Down) {
@@ -770,7 +698,9 @@ int main(void) {
         }
     }
 
-    ai_Close();
+    snark_Close();
+    /* Restore PL111 cursor RAM (0xE30800..0xE30BFF) before returning to OS/shell */
+    memcpy((void *)0xE30800u, saved_cursor_ram, sizeof saved_cursor_ram);
     /* Clear full 16bpp VRAM to white before restoring TI-OS 16bpp LCD mode */
     memset(lcd_Ram, 0xFF, LCD_SIZE);
     lcd_Control = saved_ctrl;

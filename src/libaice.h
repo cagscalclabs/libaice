@@ -26,10 +26,10 @@ extern "C" {
 #define AI_CONTEXT_MAX 32768u
 #define AI_INPUT_MAX 160
 #define AI_OUTPUT_CAPACITY 1024
-/* Caller RAM for libAICE v8 (ARCH_XFORMER = 8): 76,800 bytes — fits cleanly
- * inside the spare second half of 8bpp VRAM at (void*)0xD52C00 (0xD52C00..0xD657FF),
- * holding the 10 KiB 2-bit Lloyd-Max LUT, 40 KiB 5-layer KV cache, logits, and scratch. */
-#define AI_GEN_CONTEXT  76800u
+/* Caller RAM for libAICE snark (ARCH_WORD1 = 7): 27,136 bytes (26.5 KiB) —
+ * fits cleanly inside the spare second half of 8bpp VRAM at (void*)0xD52C00
+ * (0xD52C00..0xD657FF), with zero heap usage. */
+#define AI_GEN_CONTEXT  27136u
 #define AI_VRAM_CONTEXT ((void *)0xD52C00u)
 
 #define AI_MODE_CHAT 0

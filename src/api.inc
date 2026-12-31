@@ -117,6 +117,10 @@ ai_Init:
     ld c,1
     jr .started
 .minimal:
+if defined SNARK_STANDALONE
+    ld a,AI_ERR_MODE
+    jp .failed
+else
     ld hl,(api_opt+OPT_CTX)
     call nonzero
     jr nz,.ext
@@ -131,6 +135,7 @@ ai_Init:
     pop hl
 .ran:
     ld c,0
+end if
 .started:
     or a,a
     jr nz,.failed
@@ -148,7 +153,9 @@ ai_Init:
     jr .done
 
 api_shut:
+if ~ defined SNARK_STANDALONE
     call old_End
+end if
     xor a,a
     ld (gen_ready),a
     ld (api_dirs),a
@@ -166,7 +173,9 @@ api_shut:
 ; uint8_t ai_Close(void)
 ai_Close:
     api_guard
+if ~ defined SNARK_STANDALONE
     call old_Close
+end if
     call api_shut
     ld hl,0
     ld (gen_vat),hl
@@ -184,9 +193,11 @@ ai_Forget:
     inc a
     ld a,3
     ret z
+if ~ defined SNARK_STANDALONE
     ld a,(api_level)
     or a,a
     jp z,old_Forget
+end if
     call gen_forget
     ld a,(api_dirs)             ; the directions again, before the next request
     ld (api_dpend),a
@@ -271,6 +282,7 @@ ai_Request:
     djnz .clear
     xor a,a
     ld (api_res),a
+if ~ defined SNARK_STANDALONE
     ld a,(api_level)
     or a,a
     jr nz,.gen
@@ -327,6 +339,7 @@ ai_Request:
     ld a,AI_ERR_CANCELLED
     ld (api_res),a
     jr .finish
+end if
 .gen:
     ; Directions not yet fed: <user> directions <bot> <end> first.
     ld a,(api_dpend)
@@ -547,6 +560,7 @@ api_prog: rb PG_SIZE
 ; is left in RAM: archiving can start a garbage-collect prompt, so that is
 ; the caller's choice (ti_SetArchiveStatus).
 
+if ~ defined SNARK_STANDALONE
 ; uint8_t ai_SaveContext(const char *name)
 ai_SaveContext:
     api_guard
@@ -1169,4 +1183,5 @@ api_lp: dl 0
 api_ls: dl 0
 api_lq: dl 0
 api_dlen: dl 0
+end if
 api_buf := CURSOR_RAM+HOT_LIMIT    ; 9 bytes of per-call scratch

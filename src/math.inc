@@ -1796,8 +1796,8 @@ mt_do_deriv:
     ld hl,mt_s_rpeq
     call mt_put_str
     call mt_fmt_poly
-    ld a,'.'
-    call mt_put_ch
+    ld hl,mt_s_drvq
+    call mt_put_str
     xor a,a
     ret
 .fail:
@@ -2218,8 +2218,8 @@ mt_do_solve:
     ld hl,(mt_lb)
     ld de,(mt_la)
     call mt_put_frac
-    ld a,'.'
-    call mt_put_ch
+    ld hl,mt_s_slvq
+    call mt_put_str
     xor a,a
     ret
 
@@ -2330,8 +2330,8 @@ mt_do_solve:
     ld hl,(mt_qn1)
     ld de,(mt_qden)
     call mt_put_frac
-    ld a,'.'
-    call mt_put_ch
+    ld hl,mt_s_dblq
+    call mt_put_str
     xor a,a
     ret
 
@@ -2398,8 +2398,8 @@ mt_do_solve:
     call mt_put_ch
     ld hl,(mt_qr2)
     call mt_put_s24
-    ld a,'.'
-    call mt_put_ch
+    ld hl,mt_s_easyq
+    call mt_put_str
     xor a,a
     ret
 .q_f_pop:
@@ -2432,8 +2432,8 @@ mt_do_solve:
     ld hl,(mt_qn2)
     ld de,(mt_qden)
     call mt_put_frac
-    ld a,'.'
-    call mt_put_ch
+    ld hl,mt_s_easyq
+    call mt_put_str
     xor a,a
     ret
 
@@ -2469,8 +2469,8 @@ mt_do_solve:
     ld hl,(mt_qa)
     add hl,hl
     call mt_put_s24
-    ld a,'.'
-    call mt_put_ch
+    ld hl,mt_s_irrq
+    call mt_put_str
     xor a,a
     ret
 .sfail:
@@ -2564,8 +2564,8 @@ mt_do_eval:
     pop de
     pop hl
     call mt_put_frac
-    ld a,'.'
-    call mt_put_ch
+    ld hl,mt_s_evq
+    call mt_put_str
     xor a,a
     ret
 .efail:
@@ -3034,34 +3034,40 @@ mt_s_eqch:     db "=",0
 mt_s_equat:    db "equation",0
 
 mt_s_0vars:    db "0 variables in ",0
-mt_s_const:    db " (constants only).",0
+mt_s_const:    db ". Not a single letter. Brilliant.",0
 mt_s_1var:     db "1 variable (",0
 mt_s_nvars:    db " variables (",0
 mt_s_in:       db ") in ",0
-mt_s_noeq:     db " Note: without '=', it is an expression.",0
+mt_s_noeq:     db " Also that's an expression, not an equation. You're welcome.",0
 mt_s_hasdeg:   db " has degree ",0
 mt_s_term_sp:  db " term (",0
 mt_s_terms_sp: db " terms (",0
 mt_s_rpcm:     db "), ",0
-mt_s_var_dot:  db " variable.",0
-mt_s_vars_dot: db " variables.",0
+mt_s_var_dot:  db " variable. Fancy.",0
+mt_s_vars_dot: db " variables. Fancy.",0
 mt_s_dd:       db "d/d",0
 mt_s_rpeq:     db ") = ",0
 mt_s_intof:    db "Integral of ",0
 mt_s_spd:      db " d",0
 mt_s_eqsp:     db " = ",0
-mt_s_cdot:     db "C.",0
-mt_s_plusc:    db "+C.",0
-mt_s_inf:      db ": infinite solutions (identity).",0
-mt_s_nosol:    db ": no solution.",0
+mt_s_cdot:     db "C. Riveting stuff.",0
+mt_s_plusc:    db "+C. Don't forget the +C.",0
+mt_s_inf:      db ": infinite solutions. Timey-wimey.",0
+mt_s_nosol:    db ": no solution. Even I can't fix that.",0
 mt_s_arrow:    db " -> ",0
 mt_s_deq:      db ": D=",0
-mt_s_noreal:   db " < 0, no real roots.",0
+mt_s_noreal:   db " < 0, no real roots. Imaginary, like your study habits.",0
 mt_s_dbl:      db ": D=0, double root ",0
 mt_s_cmroots:  db ", roots ",0
 mt_s_and:      db " and ",0
 mt_s_pmsq:     db "+/-sqrt(",0
 mt_s_rprpsl:   db "))/",0
+mt_s_drvq:     db ". Calculus on 48 MHz. Geronimo.",0
+mt_s_slvq:     db ". You're literally holding a graphing calculator.",0
+mt_s_dblq:     db ". Twice the fun.",0
+mt_s_easyq:    db ". Easy.",0
+mt_s_irrq:     db ". Not pretty, still right.",0
+mt_s_evq:      db ". Glad we spun up a neural network for that.",0
 
 mt_txt:    dl 0
 mt_ndl:    dl 0

@@ -1,5 +1,7 @@
-NAME = AICHAT
-DESCRIPTION = "libaice offline AI chat"
+NAME = GERONIMO
+DESCRIPTION = "Geronimo offline sarcastic AI"
 COMPRESSED = YES
-CFLAGS = -Wall -Wextra -Oz
+COMPRESSED_MODE = zx0
+ARCHIVED = YES
+CFLAGS = -Wall -Wextra -Oz -I../src
 include $(shell cedev-config --makefile)

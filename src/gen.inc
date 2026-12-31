@@ -8,7 +8,21 @@
 ;   uint8_t ai_GenReply(const char *input, char *output, size_t capacity, uint8_t raw_numbers)
 ;   const int8_t *ai_GenState(void)      hidden state, 192 bytes, for tests
 
+if defined SNARK_H128
+GEN_H      := 128
+GEN_H3     := 384
+GEN_HG     := 26
+GEN_HS0    := 13
+GEN_HS1    := 13
+GEN_HOFF1  := 65
+else
 GEN_H      := 192
+GEN_H3     := 576
+GEN_HG     := 39
+GEN_HS0    := 20
+GEN_HS1    := 19
+GEN_HOFF1  := 100
+end if
 GEN_EMB    := 64
 GEN_VMAX   := 1024
 GEN_H6     := 220
@@ -67,13 +81,13 @@ GEN_MEM  := 128             ; tokens remembered
 GEN_KEY  := 32
 GEN_ENT  := 2+GEN_KEY       ; token, then key + 128 per dimension
 A_KEY    := 0
-A_KEYP   := A_KEY+GEN_KEY*39
+A_KEYP   := A_KEY+GEN_KEY*GEN_HG
 A_Q      := A_KEYP+GEN_KEY*4
-A_QP     := A_Q+GEN_KEY*39
+A_QP     := A_Q+GEN_KEY*GEN_HG
 A_CTX    := A_QP+GEN_KEY*4
 A_CTXP   := A_CTX+GEN_EMB*13
 A_COPY   := A_CTXP+GEN_EMB*4
-A_COPYP  := A_COPY+39
+A_COPYP  := A_COPY+GEN_HG
 A_SIZE   := A_COPYP+4
 ; Arch 6 attention section: KEY, QUERY (32 x 220, 44 groups), CTX (128 x 128, 26 groups), no COPY.
 A6_KEY   := 0
@@ -583,9 +597,11 @@ ai_GenReply:
     cp a,(hl)
     jp nc,.ended
     call gen_logits
+if ~ defined SNARK_STANDALONE
     ld hl,(gen_ngcnt)
     call nonzero
     call nz,gen_ngram
+end if
     prof_in
     call gen_sample
     prof_out 5
@@ -789,6 +805,7 @@ gen_reply_arg:
     ld a,2
     jr gen_reply_done
 
+if ~ defined SNARK_STANDALONE
 ; Identity of the open packs for saves: AILANG's body CRC, XOR the subject
 ; pack's if one is open, into api_buf. Z if the packs opened.
 gen_packcrc:
@@ -818,6 +835,7 @@ gen_packcrc:
     djnz .x
 .done:
     jp gen_close
+end if
 
 ; New conversation on the same pack: zero state and attention memory.
 gen_forget:
@@ -1358,9 +1376,11 @@ gen_encode6:
 ; One token through the GRU. HL = token id. When gen_logits already computed
 ; gh from the current state (gen_ghok), the recurrent half is skipped.
 gen_step:
+if ~ defined SNARK_STANDALONE
     ld a,(gen_arch)
     cp a,6
     jp z,gen_step6
+end if
     push hl
     ld a,(gen_pend)
     or a,a
@@ -1369,12 +1389,12 @@ gen_step:
     or a,a
     jp nz,.cached
 .tables:
-    ; Stripe 0: groups 0..19 (h[0..99])
+    ; Stripe 0
     ld hl,(gen_base)
     ld de,T_H
     add hl,de
     ld de,(gen_tab)
-    ld b,20
+    ld b,GEN_HS0
     prof_in
     call gen_build
     prof_out 0
@@ -1382,12 +1402,12 @@ gen_step:
     or a,a
     call nz,gen_key0
     call gen_hh0
-    ; Stripe 1: groups 20..38 (h[100..194])
+    ; Stripe 1
     ld hl,(gen_base)
-    ld de,T_H+100
+    ld de,T_H+GEN_HOFF1
     add hl,de
     ld de,(gen_tab)
-    ld b,19
+    ld b,GEN_HS1
     prof_in
     call gen_build
     prof_out 0
@@ -1474,7 +1494,7 @@ gen_step:
     prof_in
     call gen_build
     prof_out 0
-    ld hl,576
+    ld hl,GEN_H3
     ld de,(gen_sec+3*SEC_IX)
     ld bc,T_GI
     prof_in
@@ -1482,7 +1502,7 @@ gen_step:
     prof_out 1
     ld bc,T_GI
     ld de,(gen_sec+3*SEC_IXP)
-    ld hl,576
+    ld hl,GEN_H3
     prof_in
     call gen_params
     prof_out 2
@@ -1493,9 +1513,9 @@ gen_step:
     prof_out 3
     ret
 
-; gh = HH * h in two stripes (20 + 19 groups).
+; gh = HH * h in two stripes.
 gen_hh0:
-    ld hl,576
+    ld hl,GEN_H3
     ld de,(gen_sec+3*SEC_HH)
     ld bc,T_GH
     prof_in
@@ -1503,7 +1523,7 @@ gen_hh0:
     prof_out 1
     ret
 gen_hh1:
-    ld hl,576
+    ld hl,GEN_H3
     ld de,(gen_sec+3*SEC_HH)
     ld bc,T_GH
     prof_in
@@ -1511,12 +1531,13 @@ gen_hh1:
     prof_out 1
     ld bc,T_GH
     ld de,(gen_sec+3*SEC_HHP)
-    ld hl,576
+    ld hl,GEN_H3
     prof_in
     call gen_params
     prof_out 2
     ret
 
+if ~ defined SNARK_STANDALONE
 ; Arch 6 (WordGRU): 2-layer residual GRU (H=220, E=128) + pending key commit.
 gen_step6:
     push hl
@@ -1794,6 +1815,7 @@ gen_hs_sync:
     djnz .hs
     pop ix
     ret
+end if
 
 ; Gates, as intref.step. Rows are interleaved per unit (r, z, n), so unit j
 ; reads gi and gh at 6j. Updates state vector (HL, A units) in place.
@@ -1874,15 +1896,17 @@ gen_gates_ex:
 
 ; Logits for the current state into T_L. Also leaves gh for the next step (arch 1..5).
 gen_logits:
+if ~ defined SNARK_STANDALONE
     ld a,(gen_arch)
     cp a,6
     jp z,gen_logits6
-    ; Stripe 0: groups 0..19 (h[0..99])
+end if
+    ; Stripe 0
     ld hl,(gen_base)
     ld de,T_H
     add hl,de
     ld de,(gen_tab)
-    ld b,20
+    ld b,GEN_HS0
     prof_in
     call gen_build
     prof_out 0
@@ -1892,9 +1916,11 @@ gen_logits:
     prof_in
     call gen_rows20
     prof_out 1
+if ~ defined SNARK_STANDALONE
     ld a,(api_pack)
     or a,a
     call nz,gen_xw0
+end if
     ld a,(gen_pend)
     or a,a
     call nz,gen_key0
@@ -1903,12 +1929,12 @@ gen_logits:
     or a,(hl)
     call nz,gen_query0
     call gen_hh0
-    ; Stripe 1: groups 20..38 (h[100..194])
+    ; Stripe 1
     ld hl,(gen_base)
-    ld de,T_H+100
+    ld de,T_H+GEN_HOFF1
     add hl,de
     ld de,(gen_tab)
-    ld b,19
+    ld b,GEN_HS1
     prof_in
     call gen_build
     prof_out 0
@@ -1924,9 +1950,11 @@ gen_logits:
     prof_in
     call gen_params
     prof_out 2
+if ~ defined SNARK_STANDALONE
     ld a,(api_pack)
     or a,a
     call nz,gen_xw1
+end if
     ld a,(gen_pend)
     or a,a
     call nz,gen_key1
@@ -1943,9 +1971,11 @@ gen_logits:
     call gen_attend
     prof_out 4
 .plain:
+if ~ defined SNARK_STANDALONE
     ld a,(api_pack)
     or a,a
     call nz,gen_xp
+end if
     ; e = TANH(pre) into T_VEC (arch 5: post-tanh sum of OUT, CTX, XP clamped
     ; once to [-127, 127]), T_VEC[64] = 0.
     push ix
@@ -2108,6 +2138,7 @@ gen_logits:
     prof_out 4
     ret
 
+if ~ defined SNARK_STANDALONE
 ; Arch 6 logits from T_HS (2 stripes of 22): OUT, XW, QUERY, KEY, then attend,
 ; commit pending key (strict causal tril(-1)), XP, post-tanh combine, EMBED dot.
 gen_logits6:
@@ -2396,6 +2427,8 @@ gen_logits6:
     prof_out 4
     ret
 
+end if
+
 ; The open packs' directions (subject pack first, else AILANG's) become the
 ; session's, fed before the next request. Text is checked when stored.
 gen_dirs:
@@ -2431,6 +2464,7 @@ T_XW := T_L+1536                ; U int16
 T_XU := T_L+1920                ; U int8, then zeros to a whole group
 T_XP := T_L+2176                ; 64 int16
 
+if ~ defined SNARK_STANDALONE
 ; XW h from the h tables in two stripes.
 gen_xw0:
     ld hl,(gen_xu)
@@ -2630,6 +2664,8 @@ gen_xoff6:
 ; query from the state, integer softmax weights, an int8 context into the
 ; output layer, and a copy gate for gen_sample.
 
+end if
+
 ; Clamp B int16 values at HL to int8 and store A-biased bytes at DE.
 ; C = 0 stores int8, C = 128 stores k + 128.
 gen_act8:
@@ -2811,6 +2847,7 @@ gen_key1:
     ld (gen_pend),a
     ret
 
+if ~ defined SNARK_STANDALONE
 ; Arch 6: flush pending key from T_HS (2 stripes of 22) -> T_GI+576, then commit.
 gen_key6_flush:
     ld hl,(gen_base)
@@ -2924,6 +2961,7 @@ gen_key6_commit:
     xor a,a
     ld (gen_pend),a
     ret
+end if
 
 ; Query into T_Q (biased +128) and copy gate into gen_gate, from h tables (2 stripes).
 gen_query0:
@@ -3343,6 +3381,7 @@ gen_attend:
     pop ix
     ret
 
+if ~ defined SNARK_STANDALONE
 ; Arch 6 attention: E=128 (26 code bytes/row), CTX (128 x 26) -> T_GI+256.
 gen_attend6:
     push ix
@@ -3668,6 +3707,8 @@ gen_attend6:
     pop ix
     ret
 
+end if
+
 ; HL = total (1..2^23) -> HL = r, uniform in [0, total), by redrawing
 ; (rand & mask) with mask the smallest 2^k - 1 >= total.
 gen_rdraw:
@@ -3966,6 +4007,7 @@ gen_effg:
 
 ; ------------------------------------------------------------ SEC_NGRAM (15) & SEC_FACTS (16)
 
+if ~ defined SNARK_STANDALONE
 ; Apply pruned trigram/bigram boost table (SEC_NGRAM) in place to T_L.
 ; Arch 1..5: 10-bit tokens, key = (prev2<<10)|prev1, slot = (boost6<<10)|tok10.
 ; Arch 6:    11-bit tokens, key = (prev2<<11)|prev1, slot = (boost5<<11)|tok11.
@@ -4151,6 +4193,8 @@ gen_ngram:
     ret
 
 ; Optional SEC_FACTS (section 16): match normalized prompt in T_TXT against
+end if
+
 ; Flash fact cards using DJB2-16 word hashes (stored in dead T_GI, 64 B).
 ; Checks subject pack's SEC_FACTS first (if open), then falls back to AILANG's SEC_FACTS.
 ; Sets gf_best, gf_bptr, gf_blen without modifying T_TXT, T_H, or T_MEM.
@@ -5149,6 +5193,10 @@ gen_rows13:
     pop hl
     ld a,13
     jr gen_rows
+if defined SNARK_H128
+gen_rows20 := gen_rows13a
+gen_rows19 := gen_rows13b
+else
 gen_rows20:
     ld a,0
     ld (gen_racc),a
@@ -5169,6 +5217,7 @@ gen_rows19:
     pop hl
     ld a,19
     jr gen_rows
+end if
 gen_rows13a:
     ld a,0
     ld (gen_racc),a
@@ -5189,6 +5238,7 @@ gen_rows13b:
     pop hl
     ld a,13
     jr gen_rows
+if ~ defined SNARK_STANDALONE
 gen_rows22a:
     ld a,0
     ld (gen_racc),a
@@ -5208,6 +5258,7 @@ gen_rows22b:
     ex de,hl
     pop hl
     ld a,22
+end if
 gen_rows:
     ld (hot_cnt),hl
     ld (gen_gcnt),a
@@ -6048,6 +6099,7 @@ gen_open:
     ld d,(hl)
     ld (gen_lfcnt),de
 .no_lf:
+if ~ defined SNARK_STANDALONE
     ld a,(api_pack)
     or a,a
     jr z,gen_opt_counts
@@ -6058,6 +6110,7 @@ gen_open:
     or a,a
     ret nz
     call gen_xset
+end if
 gen_opt_counts:
     ld hl,0
     ld (gen_ngcnt),hl
@@ -6082,6 +6135,24 @@ gen_opt_counts:
 .ok:
     xor a,a
     ret
+if defined EMBED_MODEL
+gen_open1:
+    ld (gen_pname),hl
+    ld hl,snark_model_bin
+    ld (gen_data),hl
+    ld hl,snark_model_size
+    ld (gen_size),hl
+    call gen_parse
+    or a,a
+    ret z
+    ld a,6
+    ret
+
+; Close both packs. A = 0.
+gen_close:
+    xor a,a
+    ret
+else
 gen_open1:
     ld (gen_pname),hl
     ld de,read_mode
@@ -6148,6 +6219,7 @@ gen_close:
     pop hl
     xor a,a
     ret
+end if
 
 ; Check the format 3 language pack header and section table. A = 0 if good.
 gen_parse:
@@ -6606,8 +6678,12 @@ gen_parse:
     ld b,NEED_COUNT
     jr .need
 .need6:
+if defined SNARK_STANDALONE
+    jp gen_bad
+else
     ld hl,gen_need6
     ld b,NEED6_COUNT
+end if
 .need:
     push bc
     ld a,(hl)
@@ -6793,12 +6869,14 @@ gen_parse:
 .xverify:
     call gen_bcrc
     jp nz,gen_bad
+if ~ defined SNARK_STANDALONE
     ld a,(gen_xseen)
     bit 1,a
     jr z,.xchkf
     call gen_ngcheck
     or a,a
     jp nz,gen_bad
+end if
 .xchkf:
     ld a,(gen_xseen)
     bit 2,a
@@ -6834,6 +6912,11 @@ gen_bad:
 ; expected whole-file CRC-32 in gen_pcrc). Closes handle immediately to stay
 ; well within fileioc's 5-slot limit; caches CRC per (data_ptr, size).
 ; Returns A = 0 on success, 8 if missing, 6 if damaged/mismatched.
+if defined EMBED_MODEL
+gen_open_part:
+    ld a,6
+    ret
+else
 gen_open_part:
     ld de,read_mode
     ld hl,gen_pbuf
@@ -6993,6 +7076,8 @@ gen_open_part:
 
 
 ; DE = D:E as clean 24-bit.
+end if
+
 gen_u16_de:
     ld (gen_tmp),de
     xor a,a
@@ -7052,9 +7137,11 @@ gen_verify:
     call nonzero
     pop hl
     jr nz,.bias
+if ~ defined SNARK_STANDALONE
     call gen_ngcheck
     or a,a
     jr nz,gen_vbad
+end if
     xor a,a
     ret
 gen_vbad:
@@ -7063,6 +7150,7 @@ gen_vbad:
     ret
 gen_tcrc: dd GEN_TCRC
 
+if ~ defined SNARK_STANDALONE
 ; Validate SEC_NGRAM (section 15) if present: header, exact length 4+12*count,
 ; strictly ascending keys <= $0FFFFF, valid slots (boost6 1..63, tok < vocab), pad 0.
 gen_ngcheck:
@@ -7203,6 +7291,8 @@ gen_ngcheck:
 .bad:
     ld a,6
     ret
+
+end if
 
 ; Validate SEC_FACTS (section 16): header, directory bounds, n_kw 1..32,
 ; text_len 1..120, flags 0, weights 1..3, lowercase printable ASCII text.
@@ -7643,21 +7733,22 @@ gen_need:
     db SEC_EMBED, $FF, 13
     db SEC_EMAG, $FF, 1
     db SEC_IX
-    dw 576*13
+    dw GEN_H3*13
     db SEC_IXP
-    dw 576*4
+    dw GEN_H3*4
     db SEC_HH
-    dw 576*39
+    dw GEN_H3*GEN_HG
     db SEC_HHP
-    dw 576*4
+    dw GEN_H3*4
     db SEC_OUT
-    dw 64*39
+    dw 64*GEN_HG
     db SEC_OUTP
     dw 64*4
     db SEC_LBIAS, $FF, 2
     db SEC_TABLES
     dw 813
 
+if ~ defined SNARK_STANDALONE
 ; Arch 6 (WordGRU, H=220, E=128, L=2, V<=2048) required sections (17 total).
 gen_need6:
     db SEC_VOCAB, $FE, 0
@@ -7690,6 +7781,7 @@ gen_need6:
     dw 660*44
     db SEC_HH2P
     dw 660*4
+end if
 
 gen_magic: db 'LAIP',3
 gen_name: db 'AILANG',0,0
