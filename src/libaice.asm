@@ -18,9 +18,6 @@ include_library 'fileioc.lib'
 ; Test builds only (gentest): the generative engine's hidden state.
 if defined GEN_TEST
     export ai_GenState
-    export ai_Shake
-    export ai_MlDsaVerify
-    export ai_TestKey
 end if
 if defined GEN_PROFILE
     export ai_GenProfile
@@ -30,8 +27,7 @@ include 'api.inc'
 include 'session.inc'
 include 'pack.inc'
 include 'gen.inc'
-include 'sha3.inc'
-include 'mldsa.inc'
+include 'math.inc'
 
 ; IX-80..-57 hidden units, -13 token count, -26 built-in feature count, -14 word count, -15 past
 ; operation, -16 question, -17..-32 scoring scratch, -48..-33 feature IDs.
@@ -712,7 +708,7 @@ add_row:
     end repeat
     ret
 
-include '../bin/network.inc'
+include '../obj/network.inc'
 
 ; Instrumented test build only. No additional exports or exposed scores.
 if defined VERIFY_KERNEL
@@ -770,5 +766,5 @@ verified:
     xor a,a
     jp finish
 golden:
-    include '../bin/golden.inc'
+    include '../obj/golden.inc'
 end if

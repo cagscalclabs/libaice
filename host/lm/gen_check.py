@@ -9,9 +9,9 @@ if not d.endswith(b"AIGEN DONE\0"):
     raise SystemExit("gentest did not finish")
 status, cycles, steps, logits = struct.unpack("<4I", d[:16])
 start, case, code = d[16], d[17], d[18]
-reply = d[20:148].split(b"\0")[0].decode("ascii", "replace")
-state = list(struct.unpack("<192b", d[148:340]))
-prof = struct.unpack("<8I", d[340:372])
+reply = d[20:532].split(b"\0")[0].decode("ascii", "replace")
+state = list(struct.unpack("<440b", d[532:972]))
+prof = struct.unpack("<8I", d[972:1004])
 if any(prof):
     names = ["tables", "rows", "row scaling", "gates", "logit assembly", "sampling", "tokenizer", "piece lookup"]
     total = sum(prof)

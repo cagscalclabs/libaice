@@ -6,9 +6,11 @@ Stages, each resumable and stored as JSONL in host/distill/out/:
   dialogues  reply, student follow-up, reply
 
 Usage: .venv/bin/python -I host/distill/run.py MODEL_DIR [--pilot]
-       [--batch N] [--pause SECONDS] [--memory-gb GB]
+       [--out DIR] [--subjects LIST] [--batch N] [--pause SECONDS] [--memory-gb GB]
 
 --batch, --pause and --memory-gb trade speed for a cooler, more usable Mac.
+--out overrides the default host/distill/out/{full,pilot} directory.
+--subjects restricts distillation to a comma-separated subset (e.g. math or core,science,ez80,blue,red).
 """
 import json
 from pathlib import Path
@@ -22,18 +24,19 @@ from mlx_lm import batch_generate, load
 from mlx_lm.sample_utils import make_sampler
 
 sys.path.insert(0, str(Path(__file__).parent))
-from seeds import STYLES, SUBJECTS, mask, system  # noqa: E402
+from seeds import STYLES, SUBJECTS, system  # noqa: E402
 
-OUT = Path(__file__).parent / "out" / ("pilot" if "--pilot" in sys.argv else "full")
-SEED = 84
 def option(name, default, kind):
     return kind(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
 
 
+PILOT = "--pilot" in sys.argv
+OUT = Path(option("--out", str(Path(__file__).parent / "out" / ("pilot" if PILOT else "full")), str))
+SUBJECT_FILTER = set(option("--subjects", "", str).split(",")) - {""}
+SEED = 84
 BATCH = option("--batch", 32, int)
 PAUSE = option("--pause", 0.0, float)      # Idle seconds after each batch.
 MEMORY_GB = option("--memory-gb", 0.0, float)
-PILOT = "--pilot" in sys.argv
 SUBTOPICS = 2 if PILOT else 8
 PER_STYLE = 2 if PILOT else 3
 
@@ -55,6 +58,7 @@ class Teacher:
                                        sampler=sampler).texts
             except Exception as error:      # Out of GPU memory and similar. Skip the batch.
                 print(f"  batch failed: {error!r}", flush=True)
+                mx.clear_cache()
                 texts = [""] * len(prompts)
             self.tokens += sum(len(self.tok.encode(t)) for t in texts)
             out += [t.strip() for t in texts]
@@ -107,7 +111,12 @@ def main():
     rng = random.Random(SEED)
     teacher = Teacher(sys.argv[1])
 
+    if SUBJECT_FILTER:
+        unknown = SUBJECT_FILTER - set(SUBJECTS)
+        if unknown:
+            raise SystemExit(f"Unknown --subjects: {sorted(unknown)}")
     jobs = {f"{s}|{t}": (s, t) for s, info in SUBJECTS.items()
+            if not SUBJECT_FILTER or s in SUBJECT_FILTER
             for t in info["topics"][:1 if PILOT else None]}
     def ask_subtopics(batch):
         return teacher.chat([[{"role": "user", "content":
@@ -119,6 +128,8 @@ def main():
     jobs = {}
     for key, text in subtopics.items():
         s, t = key.split("|")
+        if SUBJECT_FILTER and s not in SUBJECT_FILTER:
+            continue
         for sub in lines(text)[:SUBTOPICS]:
             kind = "chat" if t.startswith("chat:") else SUBJECTS[s]["kind"]
             for k, style in enumerate(STYLES[kind]):
@@ -134,25 +145,29 @@ def main():
 
     openers = []
     for key, text in messages.items():
-        s = key.split("|")[0]
-        openers += [(f"{key}|{i}", s, m) for i, m in enumerate(lines(text)[:PER_STYLE])]
+        s, t, sub, _ = key.split("|", 3)
+        if SUBJECT_FILTER and s not in SUBJECT_FILTER:
+            continue
+        openers += [(f"{key}|{i}", s, t, sub, m) for i, m in enumerate(lines(text)[:PER_STYLE])]
     rng.shuffle(openers)
-    jobs = {k: (s, mask(s, m)) for k, s, m in openers}
+    jobs = {k: (s, t, sub, m) for k, s, t, sub, m in openers}
 
     def ask_dialogues(batch):
-        first = teacher.chat([[{"role": "system", "content": system(s, m)}, {"role": "user", "content": m}]
-                              for s, m in batch], 0.6, 80)
+        first = teacher.chat([[{"role": "system", "content": system(s, m, topic=t, subtopic=sub)},
+                               {"role": "user", "content": m}]
+                              for s, t, sub, m in batch], 0.6, 80)
         follow = teacher.chat([[{"role": "user", "content":
-            "Here is a chat between a user and a calculator assistant.\n"
+            f"Here is a chat between a user and a calculator assistant about {sub} ({t.removeprefix('chat:')}).\n"
             f"User: {m}\nAssistant: {r}\n"
             "Write only the user's next message: 2 to 15 words, casual, mostly lowercase. It may be a "
             "follow-up question, confusion, thanks, a new related question, or pushing for more."}]
-            for (s, m), r in zip(batch, first)], 0.9, 40)
-        follow = [mask(s, lines(f)[0]) if lines(f) else "ok thanks" for (s, _), f in zip(batch, follow)]
-        second = teacher.chat([[{"role": "system", "content": system(s, m + " " + f)}, {"role": "user", "content": m},
+            for (s, t, sub, m), r in zip(batch, first)], 0.9, 40)
+        follow = [lines(f)[0] if lines(f) else "ok thanks" for f in follow]
+        second = teacher.chat([[{"role": "system", "content": system(s, m + " " + f, topic=t, subtopic=sub)},
+                                {"role": "user", "content": m},
                                 {"role": "assistant", "content": r}, {"role": "user", "content": f}]
-                               for (s, m), r, f in zip(batch, first, follow)], 0.6, 80)
-        return [[m, r, f, r2] for (s, m), r, f, r2 in zip(batch, first, follow, second)]
+                               for (s, t, sub, m), r, f in zip(batch, first, follow)], 0.6, 80)
+        return [[m, r, f, r2] for (s, t, sub, m), r, f, r2 in zip(batch, first, follow, second)]
     dialogues = stage("dialogues", jobs, ask_dialogues)
     print(f"{len(dialogues)} dialogues, {teacher.tokens} generated tokens this run")
 

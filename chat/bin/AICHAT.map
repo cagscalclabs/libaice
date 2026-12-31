@@ -1,0 +1,519 @@
+
+Discarded input sections
+
+ .comment       0x00000000       0xe0 obj/AICHAT.o
+ .init.weak_crt
+                0x00000000       0x10 obj/AICHAT.o
+ .text          0x00000000        0x0 obj/crt0.o
+ .data          0x00000000        0x0 obj/crt0.o
+ .bss           0x00000000        0x0 obj/crt0.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+prgm             0x00d1a87f         0x00400000
+bss              0x00d052c6         0x0000ed12
+cursor           0x00e30800         0x00000400
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x00d1a87f                        LOAD_ADDR = 0xd1a87f
+                0x00d052c6                        BSSHEAP_LOW = 0xd052c6
+                0x00d13fd8                        BSSHEAP_HIGH = 0xd13fd8
+                0x00d1a87e                        STACK_HIGH = 0xd1a87e
+                0x00000001                        __TICE__ = 0x1
+                0x00d1a87f                        . = LOAD_ADDR
+
+.header         0x00d1a87f       0x20
+ *(.header)
+ .header        0x00d1a87f        0x3 obj/crt0.o
+ *(.header.icon)
+ .header.icon   0x00d1a882       0x1d obj/AICHAT.o
+                0x00d1a887                ___description
+
+.init           0x00d1a89f      0x10d
+ *(.init)
+ .init          0x00d1a89f      0x10d obj/crt0.o
+                0x00d1a89f                __start
+                0x00d1a8fc                __libload_library_FILEIOC
+                0x00d1a906                _ti_Open
+                0x00d1a90a                _ti_Close
+                0x00d1a90e                __libload_library_LIBAICE
+                0x00d1a918                _ai_Init
+                0x00d1a91c                _ai_Request
+                0x00d1a920                _ai_Forget
+                0x00d1a924                _ai_Close
+                0x00d1a928                _ai_SaveContext
+                0x00d1a92c                _ai_LoadContext
+                0x00d1a969                ___exithl
+                0x00d1a96a                _exit.sp
+
+.text           0x00d1a9ac     0x3448
+ *(.text.unlikely .text.*_unlikely .text.unlikely.*)
+ *(.text.exit .text.exit.*)
+ *(.text.startup .text.startup.*)
+ *(.text.hot .text.hot.*)
+ *(SORT_BY_NAME(.text.sorted.*))
+ *(.text .stub .text.* .gnu.linkonce.t.*)
+ .text          0x00d1a9ac      0x474 obj/AICHAT.o
+                0x00d1a9ac                __bremu
+                0x00d1a9b7                __dcmp
+                0x00d1aa15                __frameset
+                0x00d1aa23                __frameset0
+                0x00d1aa2e                __ftod
+                0x00d1aa76                __imulu
+                0x00d1aa76                __imuls
+                0x00d1aaa6                __ineg
+                0x00d1aaa6                __sneg
+                0x00d1aaaf                __sshl
+                0x00d1aaaf                __ishl
+                0x00d1aad5                __lladd
+                0x00d1aaf9                __lland
+                0x00d1ab35                __llcmps
+                0x00d1ab62                __llcmpu
+                0x00d1ab8c                __llequzero
+                0x00d1ab8c                __llcmpzero
+                0x00d1aba1                __lldivu
+                0x00d1abb5                __lldvrmu
+                0x00d1abbc                __lldvrmu.hijack
+                0x00d1ac13                __llmulu
+                0x00d1ac59                __llneg
+                0x00d1ac5a                __llneg.hijack_nc
+                0x00d1ac72                __llshl
+                0x00d1ac8c                __llshru
+                0x00d1acbc                __llshrs
+                0x00d1acf8                __sand
+                0x00d1ad01                __sdivu
+                0x00d1ad09                __sdvrmu
+                0x00d1ad19                __setflag
+                0x00d1ad23                __smuls
+                0x00d1ad23                __smulu
+                0x00d1ad36                __sor
+                0x00d1ad3f                __sremu
+                0x00d1ad46                __bdvrmu
+                0x00d1ad47                __bdvrmu.hijack_l_dividend
+                0x00d1ad55                __idvrmu
+                0x00d1ad59                __idvrmu.hijack_a_iters_ude_dividend
+                0x00d1ad6f                __ishru
+                0x00d1ad74                __ishrs
+                0x00d1adb0                _memcpy
+                0x00d1add1                _memmove
+                0x00d1ae01                _memset
+ .text._main    0x00d1ae20      0x96c obj/AICHAT.o
+                0x00d1ae20                _main
+ .text._refresh_installed
+                0x00d1b78c       0x66 obj/AICHAT.o
+ .text._draw_main
+                0x00d1b7f2       0xe3 obj/AICHAT.o
+ .text._init_session
+                0x00d1b8d5      0x11a obj/AICHAT.o
+ .text._append_wrapped
+                0x00d1b9ef      0x2c2 obj/AICHAT.o
+ .text._draw_input_bar
+                0x00d1bcb1      0x169 obj/AICHAT.o
+ .text._draw_chat_area
+                0x00d1be1a       0xf1 obj/AICHAT.o
+ .text._on_progress
+                0x00d1bf0b      0x359 obj/AICHAT.o
+ .text._fill_rect
+                0x00d1c264      0x128 obj/AICHAT.o
+ .text._draw_text
+                0x00d1c38c       0x5d obj/AICHAT.o
+ .text._draw_footer
+                0x00d1c3e9       0x46 obj/AICHAT.o
+ .text._draw_status_only
+                0x00d1c42f       0x45 obj/AICHAT.o
+ .text._push_raw_line
+                0x00d1c474       0xa4 obj/AICHAT.o
+ .text._draw_new_bottom_line
+                0x00d1c518      0x100 obj/AICHAT.o
+ .text._draw_scrollbar
+                0x00d1c618       0x7e obj/AICHAT.o
+ .text._OUTLINED_FUNCTION_0
+                0x00d1c696       0x27 obj/AICHAT.o
+ .text._npf_vpprintf
+                0x00d1c6bd     0x14e3 obj/AICHAT.o
+                0x00d1c6bd                _npf_vpprintf
+ .text._NPF_PUTC_IMPL
+                0x00d1dba0       0x2c obj/AICHAT.o
+ .text._npf_utoa_rev
+                0x00d1dbcc       0xe1 obj/AICHAT.o
+ .text._vsnprintf
+                0x00d1dcad       0x7e obj/AICHAT.o
+                0x00d1dcad                _vsnprintf
+ .text._npf_bufputc
+                0x00d1dd2b       0x25 obj/AICHAT.o
+ .text._npf_bufputc_nop
+                0x00d1dd50        0x7 obj/AICHAT.o
+ .text._snprintf
+                0x00d1dd57       0x27 obj/AICHAT.o
+                0x00d1dd57                _snprintf
+ .text._OUTLINED_FUNCTION_1
+                0x00d1dd7e       0x13 obj/AICHAT.o
+ .text.__bctlz  0x00d1dd91       0x22 obj/AICHAT.o
+                0x00d1dd91                __bctlz
+ .text.__sctlz  0x00d1ddb3        0xc obj/AICHAT.o
+                0x00d1ddb3                __sctlz
+ .text.__ictlz  0x00d1ddbf       0x12 obj/AICHAT.o
+                0x00d1ddbf                __ictlz
+ .text.__llctlz
+                0x00d1ddd1        0xe obj/AICHAT.o
+                0x00d1ddd1                __llctlz
+ .text.__i48ctlz
+                0x00d1dddf       0x15 obj/AICHAT.o
+                0x00d1dddf                __i48ctlz
+ *(.gnu.warning)
+
+.rodata         0x00d1ddf4      0x6f9
+ *(.rodata .rodata.* .gnu.linkonce.r.*)
+ .rodata._main  0x00d1ddf4       0x90 obj/AICHAT.o
+ .rodata._on_progress
+                0x00d1de84        0xc obj/AICHAT.o
+ .rodata._.str  0x00d1de90       0x17 obj/AICHAT.o
+ .rodata._.str.1
+                0x00d1dea7        0x5 obj/AICHAT.o
+ .rodata._.str.2
+                0x00d1deac       0x2b obj/AICHAT.o
+ .rodata._.str.3
+                0x00d1ded7       0x2b obj/AICHAT.o
+ .rodata._.str.4
+                0x00d1df02       0x14 obj/AICHAT.o
+ .rodata._.str.5
+                0x00d1df16        0x9 obj/AICHAT.o
+ .rodata._.str.6
+                0x00d1df1f       0x18 obj/AICHAT.o
+ .rodata._.str.7
+                0x00d1df37       0x10 obj/AICHAT.o
+ .rodata._.str.8
+                0x00d1df47       0x1e obj/AICHAT.o
+ .rodata._.str.9
+                0x00d1df65       0x10 obj/AICHAT.o
+ .rodata._PACKS
+                0x00d1df75       0x36 obj/AICHAT.o
+ .rodata._.str.10
+                0x00d1dfab        0x2 obj/AICHAT.o
+ .rodata._.str.11
+                0x00d1dfad        0x8 obj/AICHAT.o
+ .rodata._.str.12
+                0x00d1dfb5       0x1e obj/AICHAT.o
+ .rodata._.str.13
+                0x00d1dfd3        0x7 obj/AICHAT.o
+ .rodata._.str.14
+                0x00d1dfda        0x5 obj/AICHAT.o
+ .rodata._.str.15
+                0x00d1dfdf       0x1c obj/AICHAT.o
+ .rodata._.str.16
+                0x00d1dffb        0x6 obj/AICHAT.o
+ .rodata._.str.17
+                0x00d1e001        0x8 obj/AICHAT.o
+ .rodata._.str.18
+                0x00d1e009       0x1c obj/AICHAT.o
+ .rodata._.str.19
+                0x00d1e025        0x7 obj/AICHAT.o
+ .rodata._.str.20
+                0x00d1e02c        0x5 obj/AICHAT.o
+ .rodata._.str.21
+                0x00d1e031       0x1a obj/AICHAT.o
+ .rodata._.str.22
+                0x00d1e04b        0x7 obj/AICHAT.o
+ .rodata._.str.23
+                0x00d1e052        0x8 obj/AICHAT.o
+ .rodata._.str.24
+                0x00d1e05a       0x16 obj/AICHAT.o
+ .rodata._.str.25
+                0x00d1e070        0x6 obj/AICHAT.o
+ .rodata._.str.26
+                0x00d1e076        0x7 obj/AICHAT.o
+ .rodata._.str.27
+                0x00d1e07d       0x16 obj/AICHAT.o
+ .rodata._.str.28
+                0x00d1e093       0x2c obj/AICHAT.o
+ .rodata._.str.29
+                0x00d1e0bf        0xd obj/AICHAT.o
+ .rodata._.str.30
+                0x00d1e0cc        0xa obj/AICHAT.o
+ .rodata._.str.31
+                0x00d1e0d6        0x5 obj/AICHAT.o
+ .rodata._.str.32
+                0x00d1e0db        0xa obj/AICHAT.o
+ .rodata._.str.33
+                0x00d1e0e5       0x1f obj/AICHAT.o
+ .rodata._.str.34
+                0x00d1e104       0x29 obj/AICHAT.o
+ .rodata._.str.35
+                0x00d1e12d       0x1e obj/AICHAT.o
+ .rodata._.str.36
+                0x00d1e14b        0x4 obj/AICHAT.o
+ .rodata._.str.37
+                0x00d1e14f        0x4 obj/AICHAT.o
+ .rodata._.str.38
+                0x00d1e153        0x4 obj/AICHAT.o
+ .rodata._.str.39
+                0x00d1e157        0x4 obj/AICHAT.o
+ .rodata._.str.40
+                0x00d1e15b        0x4 obj/AICHAT.o
+ .rodata._.str.42
+                0x00d1e15f        0x6 obj/AICHAT.o
+ .rodata._.str.43
+                0x00d1e165        0xc obj/AICHAT.o
+ .rodata._.str.44
+                0x00d1e171        0x5 obj/AICHAT.o
+ .rodata._.str.45
+                0x00d1e176        0xa obj/AICHAT.o
+ .rodata._.str.46
+                0x00d1e180       0x13 obj/AICHAT.o
+ .rodata._.str.47
+                0x00d1e193       0x23 obj/AICHAT.o
+ .rodata._.str.48
+                0x00d1e1b6       0x1e obj/AICHAT.o
+ .rodata._.str.49
+                0x00d1e1d4       0x19 obj/AICHAT.o
+ .rodata._.str.50
+                0x00d1e1ed        0xe obj/AICHAT.o
+ .rodata._.str.51
+                0x00d1e1fb       0x23 obj/AICHAT.o
+ .rodata._.str.52
+                0x00d1e21e       0x22 obj/AICHAT.o
+ .rodata._.str.53
+                0x00d1e240       0x21 obj/AICHAT.o
+ .rodata._.str.54
+                0x00d1e261       0x2c obj/AICHAT.o
+ .rodata._.str.55
+                0x00d1e28d        0x8 obj/AICHAT.o
+ .rodata._.str.56
+                0x00d1e295        0xf obj/AICHAT.o
+ .rodata._.str.57
+                0x00d1e2a4        0x3 obj/AICHAT.o
+ .rodata._.str.58
+                0x00d1e2a7        0x4 obj/AICHAT.o
+ .rodata._.str.59
+                0x00d1e2ab        0x8 obj/AICHAT.o
+ .rodata._.str.60
+                0x00d1e2b3       0x27 obj/AICHAT.o
+ .rodata._.str.61
+                0x00d1e2da        0xd obj/AICHAT.o
+ .rodata._.str.62
+                0x00d1e2e7       0x11 obj/AICHAT.o
+ .rodata._.str.63
+                0x00d1e2f8       0x16 obj/AICHAT.o
+ .rodata._.str.64
+                0x00d1e30e       0x16 obj/AICHAT.o
+ .rodata._.str.65
+                0x00d1e324       0x14 obj/AICHAT.o
+ .rodata._.str.66
+                0x00d1e338       0x11 obj/AICHAT.o
+ .rodata._.str.67
+                0x00d1e349        0xa obj/AICHAT.o
+ .rodata._.str.68
+                0x00d1e353        0x6 obj/AICHAT.o
+ .rodata._switch.table.main
+                0x00d1e359       0x26 obj/AICHAT.o
+ .rodata._switch.table.main.69
+                0x00d1e37f       0x26 obj/AICHAT.o
+ .rodata._switch.table.err_name
+                0x00d1e3a5       0x1e obj/AICHAT.o
+ .rodata._switch.table.draw_new_bottom_line
+                0x00d1e3c3        0x6 obj/AICHAT.o
+ .rodata._npf_vpprintf
+                0x00d1e3c9      0x102 obj/AICHAT.o
+ .rodata.libload
+                0x00d1e4cb       0x22 obj/crt0.o
+
+.init_array     0x00d1e4ed        0x0
+                [!provide]                        PROVIDE (__init_array_start = .)
+ *(.preinit_array)
+ *(SORT_BY_INIT_PRIORITY(.init_array.*))
+ *(.init_array)
+                [!provide]                        PROVIDE (__init_array_end = .)
+
+.fini_array     0x00d1e4ed        0x0
+                [!provide]                        PROVIDE (__fini_array_start = .)
+ *(SORT_BY_INIT_PRIORITY(.fini_array.*))
+ *(.fini_array)
+                [!provide]                        PROVIDE (__fini_array_end = .)
+                0x00d1e4ed                        ___data_low = .
+
+.data           0x00d1e4ee        0x3
+ *(.data .data.* .gnu.linkonce.d.*)
+ .data._stream_x
+                0x00d1e4ee        0x2 obj/AICHAT.o
+ .data._last_status_kind
+                0x00d1e4f0        0x1 obj/AICHAT.o
+ *(.data1)
+                0x00d1e4f1                        ___data_high = .
+                0x00000004                        ___data_len = (___data_high - ___data_low)
+
+.runprgm        0x00e30800        0x0 load address 0x00d1e4f1
+ *(.runprgm.reloc)
+                [!provide]                        PROVIDE (___runprgm_reloc_start = LOADADDR (.runprgm))
+                [!provide]                        PROVIDE (___runprgm_reloc_len = SIZEOF (.runprgm))
+                0x00d052c6                        . = BSSHEAP_LOW
+                0x00d052c6                        ___bss_low = .
+
+.bss            0x00d052c6     0x833f
+ *(.dynbss)
+ *(.bss .bss.* .gnu.linkonce.b.*)
+ .bss._status_msg
+                0x00d052c6       0x30 obj/AICHAT.o
+ .bss._input_len
+                0x00d052f6        0x1 obj/AICHAT.o
+ .bss._input_buf
+                0x00d052f7       0xa1 obj/AICHAT.o
+ .bss._second_shift
+                0x00d05398        0x1 obj/AICHAT.o
+ .bss._key_mode
+                0x00d05399        0x1 obj/AICHAT.o
+ .bss._line_count
+                0x00d0539a        0x1 obj/AICHAT.o
+ .bss._scroll_top
+                0x00d0539b        0x1 obj/AICHAT.o
+ .bss._pack_installed
+                0x00d0539c        0x6 obj/AICHAT.o
+ .bss._using_minimal
+                0x00d053a2        0x1 obj/AICHAT.o
+ .bss._active_pack
+                0x00d053a3        0x1 obj/AICHAT.o
+ .bss._ai_ram   0x00d053a4     0x69ff obj/AICHAT.o
+ .bss._chat_lines
+                0x00d0bda3     0x1404 obj/AICHAT.o
+ .bss._chat_roles
+                0x00d0d1a7       0x54 obj/AICHAT.o
+ .bss._stream_started
+                0x00d0d1fb        0x1 obj/AICHAT.o
+ .bss._reply_buf
+                0x00d0d1fc      0x400 obj/AICHAT.o
+ .bss._pc_cnt.0
+                0x00d0d5fc        0x3 obj/AICHAT.o
+ .bss._pc_cnt.1
+                0x00d0d5ff        0x3 obj/AICHAT.o
+ .bss._pc_cnt.2
+                0x00d0d602        0x3 obj/AICHAT.o
+ *(COMMON)
+                0x00d0d605                        ___bss_high = .
+                0x0000833f                        ___bss_len = (___bss_high - ___bss_low)
+                0x00000001                        ASSERT ((. <= BSSHEAP_HIGH), Error: BSS exceed BSSHEAP_HIGH limit)
+                0x00d0d605                        ___heap_low = .
+                0x00d13fd8                        . = BSSHEAP_HIGH
+                0x00d13fd8                        ___heap_high = .
+
+.debug_info
+ *(.debug_info .debug_info.*)
+
+.debug_abbrev
+ *(.debug_abbrev .debug_abbrev.*)
+
+.debug_line
+ *(.debug_line .debug_line.*)
+
+.debug_line_str
+ *(.debug_line_str .debug_line_str.*)
+
+.debug_str
+ *(.debug_str .debug_str.*)
+
+.debug_str_offsets
+ *(.debug_str_offsets .debug_str_offsets.*)
+
+.debug_addr
+ *(.debug_addr .debug_addr.*)
+
+.debug_aranges
+ *(.debug_aranges .debug_aranges.*)
+
+.debug_ranges
+ *(.debug_ranges .debug_ranges.*)
+
+.debug_rnglists
+ *(.debug_rnglists .debug_rnglists.*)
+
+.debug_loc
+ *(.debug_loc .debug_loc.*)
+
+.debug_loclists
+ *(.debug_loclists .debug_loclists.*)
+
+.debug_frame
+ *(.debug_frame .debug_frame.*)
+
+.debug_macro
+ *(.debug_macro .debug_macro.*)
+
+.debug_macinfo
+ *(.debug_macinfo .debug_macinfo.*)
+
+.debug_names
+ *(.debug_names .debug_names.*)
+
+.debug_pubnames
+ *(.debug_pubnames .debug_pubnames.*)
+
+.debug_pubtypes
+ *(.debug_pubtypes .debug_pubtypes.*)
+
+.debug_types
+ *(.debug_types .debug_types.*)
+
+.debug_sup
+ *(.debug_sup .debug_sup.*)
+
+.debug_cu_index
+ *(.debug_cu_index .debug_cu_index.*)
+
+.debug_tu_index
+ *(.debug_tu_index .debug_tu_index.*)
+
+.gdb_index
+ *(.gdb_index)
+
+.debug_gdb_scripts
+ *(.debug_gdb_scripts)
+
+.debug_abbrev.dwo
+ *(.debug_abbrev.dwo .debug_abbrev.dwo.*)
+
+.debug_info.dwo
+ *(.debug_info.dwo .debug_info.dwo.*)
+
+.debug_line.dwo
+ *(.debug_line.dwo .debug_line.dwo.*)
+
+.debug_loclists.dwo
+ *(.debug_loclists.dwo .debug_loclists.dwo.*)
+
+.debug_macro.dwo
+ *(.debug_macro.dwo .debug_macro.dwo.*)
+
+.debug_rnglists.dwo
+ *(.debug_rnglists.dwo .debug_rnglists.dwo.*)
+
+.debug_str.dwo
+ *(.debug_str.dwo .debug_str.dwo.*)
+
+.debug_str_offsets.dwo
+ *(.debug_str_offsets.dwo .debug_str_offsets.dwo.*)
+
+.eh_frame
+ *(.eh_frame)
+
+.eh_frame_hdr
+ *(.eh_frame_hdr)
+
+/DISCARD/
+ *(.comment)
+LOAD obj/AICHAT.o
+LOAD obj/crt0.o
+START GROUP
+LOAD /Users/acagliano/CEdev/lib/libc/allocator_standard.a
+LOAD /Users/acagliano/CEdev/lib/crt/libcrt.a
+LOAD /Users/acagliano/CEdev/lib/ce/libce.a
+LOAD /Users/acagliano/CEdev/lib/softfloat/libsoftfloat.a
+LOAD /Users/acagliano/CEdev/lib/libc/libc_os.a
+LOAD /Users/acagliano/CEdev/lib/libcxx/libcxx.a
+END GROUP
+OUTPUT(bin/AICHAT.obj elf32-z80)
+
+.note.GNU-stack
+                0x00000000        0x0
+ .note.GNU-stack
+                0x00000000        0x0 obj/AICHAT.o

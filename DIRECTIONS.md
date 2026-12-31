@@ -5,18 +5,15 @@
 **2026-12-29, user decision.** libaice is a thin generative inference engine,
 not a catalog selector. Replies are decoded token by token from a small
 on-device language model distilled from open weights. Packs carry their own
-weights. Dev packs are signed with ML-DSA-44 and their capability flags,
-covered by the signature, relax individual constraints. See PACKFORMAT.md.
-Where this conflicts with the catalog-only rules below, this paragraph wins.
-Unsigned packs keep structural masks: no digits or operators in output, and
-operands replaced before inference.
+weights. See PACKFORMAT.md. Where this conflicts with the catalog-only rules
+below, this paragraph wins.
 
 **2026-12-29, user decision on educational behavior.** Educational packs
 explain facts, definitions and concepts directly. When the user is asking for
 the answer to a specific problem or question (homework, exercises, tests,
 checking or confirming a result, picking a choice), the model declines and
 insists they reason it through, pointing at what to think about first. This
-is learned from training data, backed by the structural masks above.
+is learned from training data only (see the next paragraph).
 
 **2026-12-29, user decision on layering and API.** Generation always uses a
 required language pack (`AILANG`) holding general English and conversation.
@@ -27,9 +24,7 @@ pack), `ai_SetDirections(text)` for a standing pre-prompt, applied
 automatically from the pack header at init, and `ai_Request(input, output,
 output_size)`. Calling `ai_Init` again starts a fresh session.
 `ai_SaveContext`/`ai_LoadContext` keep a conversation in an AppVar.
-Directions are model input and never change capability restrictions. Only
-a signed pack's capability flags do. With only the language pack open and
-the input not flagged as a problem, output may contain digits. See API.md.
+Directions are model input only. See API.md.
 This supersedes "Keep ai_Prompt for the core" below.
 
 **2026-12-29, user decision on pack size.** A pack may span up to 4 AppVars
@@ -41,13 +36,16 @@ PACKFORMAT.md. A reasoning level in `ai_Init` options selects MINIMAL (the
 built-in engine, no language pack), NORMAL (one layer) or HIGH (a second
 layer trained on top of the frozen first). See API.md.
 
-The original hint-only rules apply to the core and all educational packs.
-Community authors may create educational packs. Only developer packs signed
-by a trusted publisher may give direct developer answers. The permission
-belongs to the selected pack for one request. It cannot be granted by a
-prompt, filename, caller flag, cached privilege or saved state. Validate
-output and never execute pack bytes. The signed host Q/A fixture is a policy
-experiment. Decide the production developer catalog format before training.
+**2026-12-29, user decision: no capability restrictions, no signing.** Exam
+mode already disables programs, and users prefer an unrestricted assistant.
+The library does not mask digits or operators, replace input numbers or
+intercept answer requests, and packs are not signed (the ML-DSA-44 dev pack
+type is gone). Every subject pack is treated alike. Training still teaches
+the experts to encourage the student to work a problem through themselves.
+This supersedes the hint-only enforcement, dev pack and capability flag rules
+in this file and the original brief below. Still in force: validate pack
+data and output, and never execute pack bytes. Community authors may create
+subject packs.
 
 Keep ai_Prompt for the core. Propose appending
 `ai_PromptEx(input, output, capacity, pack_name)` instead of ai_Extend.

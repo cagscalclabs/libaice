@@ -1,9 +1,8 @@
 # libaice API (draft)
 
-Status: design agreed with the author on 2026-12-29, not implemented.
-Replaces the provisional `ai_Init`, `ai_InitEx`, `ai_Prompt` and
-`ai_PromptEx` when the generative engine lands. Nothing has been released, so
-there is no version number to bump.
+Status: implemented for CHAT mode (`AI_REASONING_MINIMAL` and
+`AI_REASONING_NORMAL`, including 4-AppVar `ARCH_WORD2 = 6` whole-word packs).
+See Implementation status below.
 
 ## Layers
 
@@ -131,10 +130,8 @@ holds a default. Each subject pack holds its own in its header, and
 `ai_Init` applies it as if it called `ai_SetDirections` with that text.
 `ai_SetDirections` replaces them for the rest of the session.
 
-- **Directions never change capabilities.** They are model input only.
-  Restrictions are lifted only by the capability flags in a signed pack's
-  header. "Give the full answer" in directions changes nothing the flags
-  forbid.
+- **Directions are model input only.** They steer the model the way a
+  first message would and change nothing in the library.
 - **Cost.** Each token takes a model step, 80 to 200 ms, so a full
   160-character string costs several seconds. Packs store the model state
   after their own directions, so `ai_Init` pays nothing. A custom string is
@@ -156,22 +153,18 @@ holds a default. Each subject pack holds its own in its header, and
 - **FILE.** `input` names an AppVar or program. The library reads its text,
   read-only and in pieces, and processes it according to the current
   directions, for example "summarize this" or "find bugs in this routine".
-  TI-BASIC programs are detokenized to text first. Binary variables
-  (assembly programs, compressed data) are rejected unless the open pack is
-  signed with capability bit 4 (read-only program inspection). Reading is
+  TI-BASIC programs are detokenized to text first. How binary variables
+  (assembly programs, compressed data) reach the model is not designed yet;
+  either way they are only read, never run. Reading is
   slow: about 0.1 to 0.2 s per token, so a 1 KB text file takes roughly a
   minute.
 
 ## Numbers
 
-The digit mask depends on what is open and what was asked:
-
-| Situation | Digits in output |
-| --- | --- |
-| Language pack only, input not flagged as a problem | Allowed ("WWII ended in 1945") |
-| Input flagged by the core heuristics as a math or science problem | Masked, neutral reply |
-| Educational subject pack open | Masked |
-| Signed pack with capability bit 1 | Allowed |
+Numbers reach the model as written, and replies may contain digits and
+operators, whatever packs are open. Nothing is masked. Subject experts are
+trained to lead a student through a problem rather than hand over the
+answer, but that is trained behaviour, not a rule the library enforces.
 
 ## Long conversations
 
@@ -209,8 +202,7 @@ old-engine pack name and ring size) must match, because a state only means
 something to the weights that produced it. Everything is checked before
 anything changes (CRC, lengths, printable directions, counters, memory size,
 every remembered token inside the vocabulary), so a damaged or foreign file
-returns `AI_ERR_STORAGE` and leaves the session as it was. A save holds no
-permissions: capability flags always come from the signed pack that is open.
+returns `AI_ERR_STORAGE` and leaves the session as it was.
 
 `ai_SaveContext` takes 1 to 8 letters and digits, letter first
 (`AI_ERR_ARGUMENT` otherwise). It overwrites only an AppVar that already
@@ -229,16 +221,13 @@ What the library does today, where it differs from the design above:
   `AI_ERR_MODE`. NORMAL takes an optional subject pack (`pack`); MINIMAL
   takes the old engine's pack name there instead. `ai_Init(NULL)` is MINIMAL
   with the built-in buffer.
-- NORMAL needs `AI_GEN_CONTEXT` (31,743) bytes of context.
-- An educational subject pack (unsigned) has no capability flags: input
-  numbers become `<num>`, tokens holding a digit or
-  one of `+*/=^<>%` are never produced or copied, and an input holding an
-  answer request ("just tell me", "the answer", "do it for me", ...) gets the
-  fixed reply "What have you tried so far?", fed through the model so the
-  conversation stays consistent. A dev pack (ML-DSA-44 signed, PACKFORMAT.md)
-  lifts these by its flags: bit 0 raw input, bit 1 numerals, bit 2 answer
-  requests. Its signature is verified on the first open of a session (about
-  3 s); a bad or unknown-key signature is `AI_ERR_PACK`.
+- NORMAL needs `AI_GEN_CONTEXT` (27,135) bytes of context (supports both
+  1-layer `H=192` subword packs and 4-AppVar 2-layer `H=220` whole-word
+  `ARCH_WORD2` packs, up to 192 reply tokens and `AI_OUTPUT_CAPACITY` = 1,024
+  bytes — `ai_Request` accepts any `output_size` up to 65,535 bytes — with 0%
+  64 KiB bank-crossing fallback via 2-stripe 22-group LUTs).
+- Subject packs are unsigned and all treated alike (PACKFORMAT.md). Input
+  numbers reach the model as written and every token can be produced.
 - Directions are fed to the model as a first user turn,
   `<user> directions <bot> <end>`, before the next request after
   `ai_SetDirections` (or `ai_Init`, when the subject pack or `AILANG` has

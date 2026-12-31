@@ -11,10 +11,17 @@
 GEN_H      := 192
 GEN_EMB    := 64
 GEN_VMAX   := 1024
+GEN_H6     := 220
+GEN_EMB6   := 128
+GEN_VMAX6  := 2048
 GEN_TOPK   := 20
 GEN_RECENT := 24
 GEN_PEN    := 24194
-GEN_TEMPQ  := 93
+GEN_PEN6   := 19355         ; arch 6: 1.2 nats repetition penalty
+GEN_TEMPQ  := 93            ; arch 1..5: temperature 0.7
+GEN_TEMPQ6 := 186           ; arch 6: temperature 0.35
+GEN_MINPGAP := 40736        ; arch 5: min-p 0.08
+GEN_MINPGAP6 := 30599       ; arch 6: min-p 0.15
 GEN_LBMAX  := 8000
 GEN_CHARS  := 69            ; printable ASCII without uppercase
 
@@ -22,7 +29,7 @@ TOK_PAD  := 0
 TOK_USER := 1
 TOK_BOT  := 2
 TOK_END  := 3
-TOK_NUM  := 4
+TOK_NUM  := 4               ; <num> in arch 1..5, <unk> in arch 6
 
 SEC_VOCAB := 1
 SEC_FIRST := 2
@@ -38,13 +45,25 @@ SEC_LBIAS := 11
 SEC_ATTN  := 12
 SEC_XPERT := 13             ; subject packs only
 SEC_TABLES := 14
-SEC_COUNT := 14
-NEED_COUNT := 12            ; sections every language pack has
+SEC_NGRAM := 15             ; optional pruned 2/3-gram boost table (AISUBJ or AILANG)
+SEC_FACTS := 16             ; optional verified Tiny RAG fact/hint cards (AISUBJ)
+SEC_IX2   := 17             ; arch 6 layer 2 IX codes
+SEC_IX2P  := 18             ; arch 6 layer 2 IX params
+SEC_HH2   := 19             ; arch 6 layer 2 HH codes
+SEC_HH2P  := 20             ; arch 6 layer 2 HH params
+SEC_COUNT := 20
+NEED_COUNT := 12            ; sections arch 1/2/5 language pack has
+NEED6_COUNT := 17           ; sections arch 6 language pack has
 GEN_TCRC  := $AB6E1065      ; CRC-32 of the TABLES section (intref.tables)
+NGRAM_MAX := 4096
+FACTS_MAX := 512
+FACTS_MAXKW := 32
+FACTS_MAXTXT := 120
+FACTS_MINSCORE := 2
 
 ; Attention section: codes then params of KEY, QUERY (32 x 192, int8 units),
 ; CTX (64 x 64) and COPY (1 x 192).
-GEN_MEM  := 128             ; user tokens remembered
+GEN_MEM  := 128             ; tokens remembered
 GEN_KEY  := 32
 GEN_ENT  := 2+GEN_KEY       ; token, then key + 128 per dimension
 A_KEY    := 0
@@ -56,33 +75,45 @@ A_CTXP   := A_CTX+GEN_EMB*13
 A_COPY   := A_CTXP+GEN_EMB*4
 A_COPYP  := A_COPY+39
 A_SIZE   := A_COPYP+4
-; Subject expert, U = 64 or 192: XW codes (U rows of 39 groups) and params
-; (int8 units), then XP codes (64 rows of U/5 groups, rounded up) and params.
+; Arch 6 attention section: KEY, QUERY (32 x 220, 44 groups), CTX (128 x 128, 26 groups), no COPY.
+A6_KEY   := 0
+A6_KEYP  := A6_KEY+GEN_KEY*44
+A6_Q     := A6_KEYP+GEN_KEY*4
+A6_QP    := A6_Q+GEN_KEY*44
+A6_CTX   := A6_QP+GEN_KEY*4
+A6_CTXP  := A6_CTX+GEN_EMB6*26
+A6_SIZE  := A6_CTXP+GEN_EMB6*4
+; Subject expert, U = 64 or 192: XW codes and params (int8 units), then XP codes and params.
 X_SIZE0  := 64*39+64*4+64*13+64*4
 X_SIZE1  := 192*39+192*4+64*39+64*4
+X6_SIZE0 := 64*44+64*4+128*13+128*4
 
 ; Work area in caller RAM, from a 512-aligned base. Each 512-byte table is
 ; one group of five inputs: 243 int16 sums, low bytes then high bytes.
-T_TAB   := $0000            ; 39 tables
-T_GI    := $4E00            ; 576 int16; with T_GH also 1024 int16 for logits
-T_GH    := $5280            ; 576 int16
-T_L     := $5700            ; 1024 int24 logits
-T_H     := $6300            ; 192 int8 hidden state, then 3 zero bytes
-T_VEC   := $63C8            ; 65 int8 table inputs
-T_TXT   := $6410            ; 162 normalized input bytes
-T_TOK   := $64B4            ; 161 int16 prompt tokens
-T_OUT   := $65F6            ; 64 int16 reply tokens
-T_TOPID := $6676            ; 20 int16
-T_TOPL  := $669E            ; 20 int24
-T_TOPW  := $66DA            ; 20 int16
-T_MEM   := $6704            ; 128 attention entries
-T_AW    := $7804            ; 128 uint8 attention weights
-T_Q     := $7884            ; 32 int8 query
-T_ACC   := $78A4            ; 65 int24 context sums
-T_BAN   := $7968            ; 1024 bits: tokens a subject pack may not use
-T_TABB  := 11264            ; layout B: tables after the other areas (T_GI on)
-GEN_SIZE := T_TABB+T_GI      ; $7A00; covers both layouts
-assert $79E8-T_GI <= T_TABB
+; 2-stripe LUTs hold 22 groups (11,264 B) at a time; since T_TABB > T_GI,
+; at least one of layout A or B never crosses a 64 KiB bank.
+T_TAB   := $0000            ; 22 tables (11,264 bytes)
+T_GI    := $2C00            ; 660 int16 (1,320 bytes)
+T_GH    := $3128            ; 660 int16 (1,320 bytes)
+T_L     := $3650            ; 2048 int24 logits (6,144 bytes; aliases T_TXT, T_TOK, T_ACC, T_XW/XU/XP)
+T_TXT   := T_L              ; 162 normalized input bytes (normalize/encode only)
+T_TOK   := T_L+$A4          ; 161 int16 prompt tokens (encode/feed only)
+T_ACC   := T_L+$200         ; 130 int24 context sums (gen_attend after weights)
+T_H     := $4E50            ; 220 int8 h1 (arch 1..5 uses first 192 + 3 zero bytes)
+T_H2    := $4F2C            ; 220 int8 h2 (arch 6; contiguous with T_H = 440 B state)
+T_HS    := $5008            ; 220 int8 sat8(h1 + h2) (arch 6)
+T_VEC   := $50E4            ; 130 int8 table inputs
+T_OUT   := $5166            ; 192 int16 reply tokens (384 bytes)
+T_TOPID := $52E6            ; 20 int16
+T_TOPL  := $530E            ; 20 int24
+T_TOPW  := $534A            ; 20 int16
+T_MEM   := $5372            ; 128 attention entries (34 bytes each)
+T_AW    := $6472            ; 128 uint8 attention weights
+T_Q     := $64F2            ; 32 uint8 query + 128
+T_KSUM  := $6512            ; 128 int24 (128 * sum(k_u))
+T_TABB  := $3C00            ; layout B: tables after the other areas (15,360 bytes)
+GEN_SIZE := T_TABB+T_GI     ; $6800 (26,624 bytes); covers both layouts
+assert $6692-T_GI <= T_TABB & T_TABB > T_GI
 
 
 ; Profiling (build with -i 'GEN_PROFILE := 1'): CPU cycles per kernel from
@@ -159,9 +190,9 @@ ai_GenStart:
     inc de
     ld bc,GEN_SIZE-1
     ldir
-    ; The 39 tables (20 KB) must not cross a 64 KiB bank for the fast row
+    ; The 20 tables (10 KB) must not cross a 64 KiB bank for the fast row
     ; kernels. Layout A: tables first. Layout B: the other areas first, the
-    ; tables at +11264. If both cross, layout A with the checked kernel.
+    ; tables at +11264. Since 11264 > 10240, at least one layout always fits.
     ld hl,(gen_tab)
     call gen_cross
     if ~ defined GEN_LAYOUTB        ; test builds can force layout B
@@ -190,10 +221,12 @@ ai_GenStart:
     ld (gen_rng),hl
     ld hl,0
     ld (gen_dsrc),hl
-    ld (gen_xvat),hl            ; signatures and CRCs are checked once per session
+    ld (gen_vat),hl
+    ld (gen_xvat),hl            ; CRCs are checked once per session
+    ld (gen_pvat),hl
+    ld (gen_pvat+3),hl
+    ld (gen_pvat+6),hl
     call gen_open
-    or a,a
-    call z,gen_bans
     or a,a
     call z,gen_dirs
     push af
@@ -283,9 +316,61 @@ ai_GenReply:
     jp c,gen_reply_arg
     call gen_normalize
     jp nz,gen_reply_arg
+    ; Deterministic symbolic math router (<2 ms, exact 24-bit arithmetic).
+    ld a,(gen_fonly)
+    or a,a
+    jr nz,.skip_math
+    call gen_math_solve
+    jr nz,.skip_math
+    ; HL = length in MT_OUT (>0). Clamp to capacity - 1, copy to output, return.
+    ex de,hl                    ; DE = len
+    ld hl,(ix+12)
+    dec hl                      ; HL = capacity - 1
+    or a,a
+    sbc hl,de
+    jr c,.mcap
+    ex de,hl                    ; HL = len <= cap-1
+    jr .mlen
+.mcap:
+    add hl,de                   ; HL = cap-1
+.mlen:
+    ld (gen_tlen),hl
+    call nonzero
+    jr z,.mterm
+    push hl
+    pop bc
+    ld hl,(gen_base)
+    ld de,MT_OUT
+    add hl,de
+    ld de,(ix+9)
+    ldir
+.mterm:
+    ld hl,(ix+9)
+    ld de,(gen_tlen)
+    add hl,de
+    ld (hl),0
+    ld hl,0
+    ld (api_prog+PG_INTOT),hl
+    ld (api_rep),hl
+    ld iy,(ix-3)
+    call api_last
+    xor a,a
+    jp gen_reply_done
+.skip_math:
     call gen_open
     or a,a
     jp nz,gen_reply_done
+    ; Optional SEC_FACTS (section 16): match normalized prompt against verified
+    ; cards (read-only on T_TXT; emits verbatim after <bot> if score >= 2).
+    xor a,a
+    ld (gf_best),a
+    ld a,(gen_fonly)
+    or a,a
+    jr nz,.no_fact
+    ld hl,(gen_sec+3*SEC_FACTS)
+    call nonzero
+    call nz,gen_fact_match
+.no_fact:
     prof_in
     call gen_encode
     prof_out 6
@@ -293,11 +378,9 @@ ai_GenReply:
     ld (api_prog+PG_INTOT),hl
     ld hl,0
     ld (api_rep),hl
-    call gen_guard
-    sbc a,a
-    ld (gen_forced),a
-    ; Prompt: <user> tokens <bot>.
+    ; Prompt: <user> tokens <bot>. Track last prompt token for SEC_NGRAM.
     ld hl,TOK_USER
+    ld (gen_prev2),hl
     call gen_step
     ld hl,(gen_base)
     ld de,T_TOK
@@ -318,11 +401,34 @@ ai_GenReply:
     ex de,hl
     call gen_u16
     ld (gen_ftok),hl
+    ld (gen_prev2),hl
     call gen_step
     ld a,(gen_arch)
     cp a,2
-    jr nz,.read
+    jr z,.pend_u
+    cp a,5
+    jr z,.pend5
+    cp a,6
+    jr c,.read
+    ; arch 6/7: remember only content words (token >= 5, excluding specials/UNK)
     ld hl,(gen_ftok)
+    ld a,h
+    or a,a
+    jr nz,.pend_s
+    ld a,l
+    cp a,TOK_NUM+1
+    jr c,.read
+    jr .pend_s
+.pend5:
+    ld hl,(gen_ftok)
+    ld a,(gen_fonly)
+    or a,a
+    jr nz,.pend_s               ; arch 5 directions turn: bit 15 = 0 (not copyable)
+    set 7,h                     ; arch 5 user prompt: bit 15 = 1 (COPY_FLAG)
+    jr .pend_s
+.pend_u:
+    ld hl,(gen_ftok)
+.pend_s:
     ld (gen_ptok),hl
     ld a,1
     ld (gen_pend),a
@@ -335,28 +441,8 @@ ai_GenReply:
     jp .cancel
 .fed:
     ld hl,TOK_BOT
+    ld (gen_prev1),hl
     call gen_step
-    ; An answer request under a subject pack: the reply is the fixed hint,
-    ; fed through the model like sampled tokens (intref.GUARD).
-    ld a,(gen_forced)
-    or a,a
-    jr z,.free
-    ld hl,gen_hint
-    ld de,(gen_base)
-    push de
-    ld de,T_TXT
-    ex (sp),hl
-    add hl,de
-    ex de,hl
-    pop hl
-    ld bc,gen_hint_len
-    ldir
-    call gen_encode
-    ld hl,(gen_base)
-    ld de,T_TOK
-    add hl,de
-    ld (gen_feed),hl
-.free:
     xor a,a
     ld (gen_nout),a
     ld hl,0
@@ -364,14 +450,58 @@ ai_GenReply:
     ld a,(gen_fonly)            ; directions: no reply, just <end>
     or a,a
     jp nz,.ended
-.gen:
-    ld a,(gen_nout)
-    ld hl,gen_maxrep
-    cp a,(hl)
-    jp nc,.ended
-    ld a,(gen_forced)
+    ; SEC_FACTS match: emit verified card verbatim and sync GRU/attention state.
+    ld a,(gf_best)
+    cp a,FACTS_MINSCORE
+    jp c,.gen
+    ld hl,(ix+12)
+    dec hl                      ; HL = capacity - 1
+    ld de,0
+    ld a,(gf_blen)
+    ld e,a                      ; DE = card text_len (1..120)
     or a,a
-    jr z,.sample
+    sbc hl,de
+    jr c,.fcap
+    ex de,hl
+    jr .flen
+.fcap:
+    add hl,de
+.flen:
+    ld (gen_tlen),hl
+    call nonzero
+    jp z,.ended
+    push hl
+    pop bc
+    ld de,(ix+9)
+    ld hl,(gf_bptr)
+    ldir
+    ld hl,(gen_base)
+    ld de,T_TXT
+    add hl,de
+    ex de,hl
+    ld hl,(gf_bptr)
+    ld bc,(gen_tlen)
+    ldir
+    dec de
+    ld a,(de)
+    cp a,' '
+    jr z,.fstrip
+    inc de
+.fstrip:
+    xor a,a
+    ld (de),a
+    ld a,(gen_raw)
+    push af
+    ld a,1
+    ld (gen_raw),a
+    call gen_encode
+    pop af
+    ld (gen_raw),a
+    ld hl,(gen_base)
+    ld de,T_TOK
+    add hl,de
+    ld (gen_feed),hl
+.ffeed:
     ld hl,(gen_ntok)
     call nonzero
     jp z,.ended
@@ -385,13 +515,43 @@ ai_GenReply:
     ld (gen_feed),hl
     ex de,hl
     call gen_u16
-    jr .chosen
-.sample:
+    ld (gen_ftok),hl
+    call gen_step
+    ld a,(gen_arch)
+    cp a,5
+    jr z,.ffpend
+    cp a,6
+    jr c,.ffeed
+    ld hl,(gen_ftok)
+    ld a,h
+    or a,a
+    jr nz,.ffpend6
+    ld a,l
+    cp a,TOK_NUM+1
+    jr c,.ffeed
+.ffpend6:
+    ld (gen_ptok),hl
+    ld a,1
+    ld (gen_pend),a
+    jr .ffeed
+.ffpend:
+    ld hl,(gen_ftok)            ; arch 5 bot reply token: bit 15 = 0 (not copyable)
+    ld (gen_ptok),hl
+    ld a,1
+    ld (gen_pend),a
+    jr .ffeed
+.gen:
+    ld a,(gen_nout)
+    ld hl,gen_maxrep
+    cp a,(hl)
+    jp nc,.ended
     call gen_logits
+    ld hl,(gen_ngcnt)
+    call nonzero
+    call nz,gen_ngram
     prof_in
     call gen_sample
     prof_out 5
-.chosen:
     ld de,TOK_END
     or a,a
     sbc hl,de
@@ -403,7 +563,12 @@ ai_GenReply:
     prof_out 7
     ld b,(hl)
     inc hl
-    ; The reply's first piece loses its leading space.
+    xor a,a
+    ld (gen_wsp),a
+    ld a,(gen_arch)
+    cp a,6
+    jr nc,.wspace
+    ; Subword arch 1..5: the reply's first piece loses its leading space.
     push hl
     ld hl,(gen_tlen)
     call nonzero
@@ -414,14 +579,69 @@ ai_GenReply:
     jr nz,.fit
     inc hl
     dec b
+    jr .fit
+.wspace:
+    ; Whole-word arch 6: prepend ' ' unless first token, closing/attach punct,
+    ; after (-/, or -// after [a-z0-9_)].
+    push hl
+    ld hl,(gen_tlen)
+    call nonzero
+    jr z,.wsp_no
+    ; prev = output[tlen - 1]
+    dec hl
+    ld de,(ix+9)
+    add hl,de
+    ld c,(hl)                   ; C = prev char
+    pop hl
+    push hl
+    ld a,(hl)                   ; A = w[0]
+    cp a,'.'
+    jr z,.wsp_no
+    cp a,','
+    jr z,.wsp_no
+    cp a,'?'
+    jr z,.wsp_no
+    cp a,'!'
+    jr z,.wsp_no
+    cp a,':'
+    jr z,.wsp_no
+    cp a,';'
+    jr z,.wsp_no
+    cp a,')'
+    jr z,.wsp_no
+    ld e,a                      ; E = w[0]
+    ld a,c                      ; A = prev
+    cp a,'('
+    jr z,.wsp_no
+    cp a,'-'
+    jr z,.wsp_no
+    cp a,'/'
+    jr z,.wsp_no
+    ld a,e
+    cp a,'-'
+    jr z,.wsp_hy
+    cp a,'/'
+    jr nz,.wsp_yes
+.wsp_hy:
+    ld a,c
+    cp a,')'
+    jr z,.wsp_no
+    call gen_isword
+    jr nz,.wsp_no
+.wsp_yes:
+    ld a,1
+    ld (gen_wsp),a
+.wsp_no:
+    pop hl
 .fit:
-    ; Stop when tlen + len + 1 > capacity.
+    ; Stop when tlen + gen_wsp + len + 1 > capacity.
     push hl
     ld hl,(gen_tlen)
     ld (api_prev),hl
-    ld hl,(gen_tlen)
     ld de,0
-    ld e,b
+    ld a,(gen_wsp)
+    add a,b
+    ld e,a
     add hl,de
     inc hl
     ex de,hl
@@ -429,7 +649,20 @@ ai_GenReply:
     or a,a
     sbc hl,de
     pop hl
-    jr c,.ended
+    jp c,.ended
+    ld a,(gen_wsp)
+    or a,a
+    jr z,.nocsp
+    push hl
+    ld hl,(ix+9)
+    ld de,(gen_tlen)
+    add hl,de
+    ld (hl),' '
+    ld hl,(gen_tlen)
+    inc hl
+    ld (gen_tlen),hl
+    pop hl
+.nocsp:
     ld a,b
     or a,a
     jr z,.copied
@@ -462,8 +695,32 @@ ai_GenReply:
     ld (hl),d
     ld hl,gen_nout
     inc (hl)
+    ld hl,(gen_prev1)
+    ld (gen_prev2),hl
     ld hl,(gen_tok)
+    ld (gen_prev1),hl
     call gen_step
+    ld a,(gen_arch)
+    cp a,5
+    jr z,.pend_bot
+    cp a,6
+    jr c,.after_step
+.pend_bot:
+    ld hl,(gen_tok)             ; arch 5/6/7 bot reply token: bit 15 = 0
+    ld a,(gen_arch)
+    cp a,6
+    jr c,.pend_b5
+    ld a,h
+    or a,a
+    jr nz,.pend_b5
+    ld a,l
+    cp a,TOK_NUM+1
+    jr c,.after_step
+.pend_b5:
+    ld (gen_ptok),hl
+    ld a,1
+    ld (gen_pend),a
+.after_step:
     call api_piece
     or a,a
     jp z,.gen
@@ -479,11 +736,15 @@ ai_GenReply:
     ld (hl),0
     ld hl,(ix+9)
     call gen_caps
+    ld iy,(ix-3)
     call gen_close
     call api_last
     xor a,a
 gen_reply_done:
-    pop iy
+    push af
+    call gen_unhot
+    pop af
+    ld iy,(ix-3)
     ld sp,ix
     pop ix
     ret
@@ -526,11 +787,12 @@ gen_forget:
     ld hl,(gen_base)
     ld de,T_H
     add hl,de
-    ld b,GEN_H+3
-.zero:
     ld (hl),0
-    inc hl
-    djnz .zero
+    push hl
+    pop de
+    inc de
+    ld bc,3*GEN_H6-1            ; clears T_H, T_H2, and T_HS (660 bytes)
+    ldir
     xor a,a
     ld (gen_mlen),a
     ld (gen_pend),a
@@ -610,8 +872,12 @@ gen_normalize:
     or a,1
     ret
 
-; T_TXT -> T_TOK, count in gen_ntok. Greedy longest match, as intref.encode.
+; T_TXT -> T_TOK, count in gen_ntok. Dispatches to whole-word encoder for arch 6,
+; or greedy longest match for arch 1..5 (bit-exact with intref.encode).
 gen_encode:
+    ld a,(gen_arch)
+    cp a,6
+    jp nc,gen_encode6
     ld hl,0
     ld (gen_ntok),hl
     ld hl,(gen_base)
@@ -729,31 +995,369 @@ gen_encode:
     pop hl
     jp .pos
 
+; Arch 6 whole-word encoder: WORD_TOK_RE = [a-z0-9]+(?:'[a-z]+)?|[.,?!:;()\-+=*/]
+; Looks up exact lowercase word in VOCAB via FIRST; unknown words emit TOK_NUM (4 = UNK).
+gen_encode6:
+    ld hl,0
+    ld (gen_ntok),hl
+    ld hl,(gen_base)
+    ld de,T_TOK
+    add hl,de
+    push hl
+    pop iy
+    ld hl,(gen_base)
+    ld de,T_TXT
+    add hl,de
+.wpos:
+    ld a,(hl)
+    or a,a
+    ret z
+    call .walnum
+    jr c,.word
+    call .wpunct
+    jr c,.punct
+    inc hl
+    jr .wpos
+.punct:
+    ld (gen_cand),hl            ; save word start
+    inc hl
+    push hl
+    ld hl,(gen_cand)
+    ld a,1
+    call .wlookup
+    pop hl
+    jp .wemit
+.word:
+    ld (gen_cand),hl            ; save word start
+.wal:
+    inc hl
+    ld a,(hl)
+    call .walnum
+    jr c,.wal
+    ; Optional apostrophe + [a-z]+ contraction (e.g. don't, i'm, what's)
+    cp a,39                     ; '\''
+    jr nz,.wgot
+    inc hl
+    ld a,(hl)
+    dec hl
+    call .walpha
+    jr nc,.wgot
+    inc hl                      ; consume '\''
+.wcon:
+    inc hl
+    ld a,(hl)
+    call .walpha
+    jr c,.wcon
+.wgot:
+    push hl                     ; save text cursor past word
+    ld (gen_feed),hl            ; word end pointer (gen_feed is dead during encode)
+    ld de,(gen_cand)
+    or a,a
+    sbc hl,de
+    ld de,17
+    or a,a
+    sbc hl,de
+    jr nc,.wsplit_try
+    add hl,de
+    ld a,l
+    ld hl,(gen_cand)
+    call .wlookup
+    jr nz,.wsplit_try
+    pop hl
+    jp .wemit
+.wsplit_try:
+    ; OOV fallback: split into [0-9]+ and [a-z]+ runs if >= 2 runs exist (e.g. 9x -> 9, x).
+    ld hl,(gen_cand)
+    ld de,(gen_feed)
+    ld c,0                      ; run count
+.wcnt:
+    push hl
+    or a,a
+    sbc hl,de
+    pop hl
+    jr nc,.wcnt_done
+    ld a,(hl)
+    call .wdigit
+    jr c,.wc_dig
+    call .walpha
+    jr c,.wc_alp
+    inc hl
+    jr .wcnt
+.wc_dig:
+    inc c
+.wc_d2:
+    inc hl
+    push hl
+    or a,a
+    sbc hl,de
+    pop hl
+    jr nc,.wcnt_done
+    ld a,(hl)
+    call .wdigit
+    jr c,.wc_d2
+    jr .wcnt
+.wc_alp:
+    inc c
+.wc_a2:
+    inc hl
+    push hl
+    or a,a
+    sbc hl,de
+    pop hl
+    jr nc,.wcnt_done
+    ld a,(hl)
+    call .walpha
+    jr c,.wc_a2
+    jr .wcnt
+.wcnt_done:
+    ld a,c
+    cp a,2
+    jr c,.wemit_unk
+    ; Emit each [0-9]+ or [a-z]+ run via .wlookup.
+    ld hl,(gen_cand)
+.ws_lp:
+    ld de,(gen_feed)
+    push hl
+    or a,a
+    sbc hl,de
+    pop hl
+    jr nc,.ws_done
+    ld a,(hl)
+    call .wdigit
+    jr c,.ws_dig
+    call .walpha
+    jr c,.ws_alp
+    inc hl
+    jr .ws_lp
+.ws_dig:
+    push hl                     ; run start
+.ws_d2:
+    inc hl
+    ld de,(gen_feed)
+    push hl
+    or a,a
+    sbc hl,de
+    pop hl
+    jr nc,.ws_emit
+    ld a,(hl)
+    call .wdigit
+    jr c,.ws_d2
+    jr .ws_emit
+.ws_alp:
+    push hl                     ; run start
+.ws_a2:
+    inc hl
+    ld de,(gen_feed)
+    push hl
+    or a,a
+    sbc hl,de
+    pop hl
+    jr nc,.ws_emit
+    ld a,(hl)
+    call .walpha
+    jr c,.ws_a2
+.ws_emit:
+    pop de                      ; DE = run start, HL = run end
+    push hl                     ; save run end
+    or a,a
+    sbc hl,de                   ; HL = run len
+    ld a,l
+    ex de,hl                    ; HL = run start
+    call .wlookup               ; DE = token id (or TOK_NUM)
+    ld (iy+0),e
+    ld (iy+1),d
+    lea iy,iy+2
+    ld hl,(gen_ntok)
+    inc hl
+    ld (gen_ntok),hl
+    pop hl                      ; restore run end
+    jr .ws_lp
+.ws_done:
+    pop hl                      ; restore text cursor past word
+    jp .wpos
+.wemit_unk:
+    pop hl
+    ld de,TOK_NUM
+.wemit:
+    ld (iy+0),e
+    ld (iy+1),d
+    lea iy,iy+2
+    push hl
+    ld hl,(gen_ntok)
+    inc hl
+    ld (gen_ntok),hl
+    pop hl
+    jp .wpos
+
+; Lookup word at HL (length A) in VOCAB via FIRST.
+; Returns DE = token ID and Z if found, DE = TOK_NUM and NZ if miss.
+.wlookup:
+    cp a,17
+    jp nc,.wl_miss
+    or a,a
+    jp z,.wl_miss
+    ld (gen_wlen),a
+    ld (gen_cand2),hl
+    ld a,(hl)
+    ld (gen_wc0),a
+    sub a,32
+    ld bc,0
+    ld c,a
+    ld b,5
+    mlt bc
+    ld hl,(gen_sec+3*SEC_FIRST)
+    add hl,bc
+    ld de,0
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ld a,d
+    or a,e
+    jp z,.wl_miss
+    ld (gen_id),de
+    ld hl,(hl)
+    ld de,(gen_sec+3*SEC_VOCAB)
+    add hl,de                   ; HL = vocab cursor
+.wscan:
+    ld a,(hl)                   ; piece length
+    ld b,a
+    ld a,(gen_wlen)
+    cp a,b
+    jr z,.wcmp
+    jp nc,.wl_miss              ; piece_len < word_len -> miss
+    inc hl
+    ld a,(hl)
+    dec hl
+    ld c,a
+    ld a,(gen_wc0)
+    cp a,c
+    jp nz,.wl_miss
+    jr .wnext
+.wcmp:
+    inc hl
+    ld a,(hl)
+    ld c,a
+    ld a,(gen_wc0)
+    cp a,c
+    jp nz,.wl_miss
+    push hl
+    ld de,(gen_cand2)
+.wchr:
+    ld a,(de)
+    cp a,(hl)
+    jr nz,.wdiff
+    inc hl
+    inc de
+    djnz .wchr
+    pop hl
+    ld de,(gen_id)
+    xor a,a                     ; Z = found
+    ret
+.wdiff:
+    pop hl
+    dec hl
+.wnext:
+    ld de,0
+    ld e,(hl)
+    inc de
+    add hl,de
+    push hl
+    ld hl,(gen_id)
+    inc hl
+    ld (gen_id),hl
+    ld de,(gen_vocab)
+    or a,a
+    sbc hl,de
+    pop hl
+    jr c,.wscan
+.wl_miss:
+    ld de,TOK_NUM
+    or a,1                      ; NZ = miss
+    ret
+.wdigit:
+    cp a,'0'
+    jr c,.wno
+    cp a,'9'+1
+    ret c
+    or a,a
+    ret
+.walnum:
+    cp a,'0'
+    jr c,.wno
+    cp a,'9'+1
+    ret c
+.walpha:
+    cp a,'a'
+    jr c,.wno
+    cp a,'z'+1
+    ret c
+.wno:
+    or a,a
+    ret
+.wpunct:
+    push hl
+    push bc
+    ld hl,.wptab
+    ld b,13
+.wpl:
+    cp a,(hl)
+    jr z,.wpyes
+    inc hl
+    djnz .wpl
+    pop bc
+    pop hl
+    or a,a
+    ret
+.wpyes:
+    pop bc
+    pop hl
+    scf
+    ret
+.wptab: db '.,?!:;()-+=*/'
+
 ; ------------------------------------------------------------ model step
 
 ; One token through the GRU. HL = token id. When gen_logits already computed
 ; gh from the current state (gen_ghok), the recurrent half is skipped.
 gen_step:
+    ld a,(gen_arch)
+    cp a,6
+    jp z,gen_step6
     push hl
     ld a,(gen_pend)
     or a,a
     jr nz,.tables
     ld a,(gen_ghok)
     or a,a
-    jr nz,.cached
+    jp nz,.cached
 .tables:
+    ; Stripe 0: groups 0..19 (h[0..99])
     ld hl,(gen_base)
     ld de,T_H
     add hl,de
     ld de,(gen_tab)
-    ld b,39
+    ld b,20
     prof_in
     call gen_build
     prof_out 0
     ld a,(gen_pend)
     or a,a
-    call nz,gen_key
-    call gen_hh
+    call nz,gen_key0
+    call gen_hh0
+    ; Stripe 1: groups 20..38 (h[100..194])
+    ld hl,(gen_base)
+    ld de,T_H+100
+    add hl,de
+    ld de,(gen_tab)
+    ld b,19
+    prof_in
+    call gen_build
+    prof_out 0
+    ld a,(gen_pend)
+    or a,a
+    call nz,gen_key1
+    call gen_hh1
 .cached:
     pop hl
     ; Embedding row: 13 code bytes at EMBED + 13*t, magnitude EMAG[t].
@@ -782,6 +1386,16 @@ gen_step:
 .byte:
     ld a,(hl)
     inc hl
+    or a,a
+    jr nz,.unpack
+    repeat 5
+        ld (de),a
+        inc de
+    end repeat
+    dec c
+    jr nz,.byte
+    jr .ix
+.unpack:
     push hl
     ld b,5
 .trit:
@@ -813,6 +1427,7 @@ gen_step:
     pop hl
     dec c
     jr nz,.byte
+.ix:
     ; gi = IX * x
     ld hl,(gen_base)
     ld de,T_VEC
@@ -841,13 +1456,21 @@ gen_step:
     prof_out 3
     ret
 
-; gh = HH * h from the tables currently built for h.
-gen_hh:
+; gh = HH * h in two stripes (20 + 19 groups).
+gen_hh0:
     ld hl,576
     ld de,(gen_sec+3*SEC_HH)
     ld bc,T_GH
     prof_in
-    call gen_rows39
+    call gen_rows20
+    prof_out 1
+    ret
+gen_hh1:
+    ld hl,576
+    ld de,(gen_sec+3*SEC_HH)
+    ld bc,T_GH
+    prof_in
+    call gen_rows19
     prof_out 1
     ld bc,T_GH
     ld de,(gen_sec+3*SEC_HHP)
@@ -857,9 +1480,294 @@ gen_hh:
     prof_out 2
     ret
 
+; Arch 6 (WordGRU): 2-layer residual GRU (H=220, E=128) + pending key commit.
+gen_step6:
+    push hl
+    ld a,(gen_pend)
+    or a,a
+    call nz,gen_key6_flush
+    pop hl
+    ; Embedding row: 26 code bytes at EMBED + 26*t, magnitude EMAG[t].
+    push hl
+    ld de,(gen_sec+3*SEC_EMAG)
+    add hl,de
+    ld a,(hl)
+    ld (gen_mag),a
+    pop hl
+    push hl
+    pop de
+    add hl,hl
+    add hl,de                   ; 3t
+    add hl,hl
+    add hl,hl                   ; 12t
+    add hl,de                   ; 13t
+    add hl,hl                   ; 26t
+    ld de,(gen_sec+3*SEC_EMBED)
+    add hl,de
+    push hl
+    ld hl,(gen_base)
+    ld de,T_VEC
+    add hl,de
+    ex de,hl
+    pop hl
+    ld c,26
+.byte6:
+    ld a,(hl)
+    inc hl
+    or a,a
+    jr nz,.unpack6
+    repeat 5
+        ld (de),a
+        inc de
+    end repeat
+    dec c
+    jr nz,.byte6
+    jr .ix1
+.unpack6:
+    push hl
+    ld b,5
+.trit6:
+    ld hl,0
+    ld l,a
+    ld h,171
+    mlt hl
+    srl h
+    ld l,a
+    ld a,h
+    add a,a
+    add a,h
+    neg
+    add a,l
+    jr z,.zero6
+    dec a
+    ld a,(gen_mag)
+    jr z,.put6
+    neg
+    jr .put6
+.zero6:
+    xor a,a
+.put6:
+    ld (de),a
+    inc de
+    ld a,h
+    djnz .trit6
+    pop hl
+    dec c
+    jr nz,.byte6
+.ix1:
+    ; Zero trailing pad positions T_VEC[128..129]
+    ld hl,(gen_base)
+    ld de,T_VEC+128
+    add hl,de
+    ld (hl),0
+    inc hl
+    ld (hl),0
+    ; Layer 1 IX1 (660 x 26 = 13 + 13)
+    ld hl,(gen_base)
+    ld de,T_VEC
+    add hl,de
+    ld de,(gen_tab)
+    ld b,13
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,660
+    ld de,(gen_sec+3*SEC_IX)
+    ld bc,T_GI
+    prof_in
+    call gen_rows13a
+    prof_out 1
+    ld hl,(gen_base)
+    ld de,T_VEC+65
+    add hl,de
+    ld de,(gen_tab)
+    ld b,13
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,660
+    ld de,(gen_sec+3*SEC_IX)
+    ld bc,T_GI
+    prof_in
+    call gen_rows13b
+    prof_out 1
+    ld bc,T_GI
+    ld de,(gen_sec+3*SEC_IXP)
+    ld hl,660
+    prof_in
+    call gen_params
+    prof_out 2
+    ; Layer 1 HH1 (660 x 44 = 22 + 22)
+    ld hl,(gen_base)
+    ld de,T_H
+    add hl,de
+    ld de,(gen_tab)
+    ld b,22
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,660
+    ld de,(gen_sec+3*SEC_HH)
+    ld bc,T_GH
+    prof_in
+    call gen_rows22a
+    prof_out 1
+    ld hl,(gen_base)
+    ld de,T_H+110
+    add hl,de
+    ld de,(gen_tab)
+    ld b,22
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,660
+    ld de,(gen_sec+3*SEC_HH)
+    ld bc,T_GH
+    prof_in
+    call gen_rows22b
+    prof_out 1
+    ld bc,T_GH
+    ld de,(gen_sec+3*SEC_HHP)
+    ld hl,660
+    prof_in
+    call gen_params
+    prof_out 2
+    ; Update T_H (layer 1, 220 units)
+    ld hl,(gen_base)
+    ld de,T_H
+    add hl,de
+    ld a,GEN_H6
+    prof_in
+    call gen_gates_ex
+    prof_out 3
+    ; Layer 2 IX2 (660 x 44 = 22 + 22, reads NEW T_H)
+    ld hl,(gen_base)
+    ld de,T_H
+    add hl,de
+    ld de,(gen_tab)
+    ld b,22
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,660
+    ld de,(gen_sec+3*SEC_IX2)
+    ld bc,T_GI
+    prof_in
+    call gen_rows22a
+    prof_out 1
+    ld hl,(gen_base)
+    ld de,T_H+110
+    add hl,de
+    ld de,(gen_tab)
+    ld b,22
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,660
+    ld de,(gen_sec+3*SEC_IX2)
+    ld bc,T_GI
+    prof_in
+    call gen_rows22b
+    prof_out 1
+    ld bc,T_GI
+    ld de,(gen_sec+3*SEC_IX2P)
+    ld hl,660
+    prof_in
+    call gen_params
+    prof_out 2
+    ; Layer 2 HH2 (660 x 44 = 22 + 22, reads OLD T_H2)
+    ld hl,(gen_base)
+    ld de,T_H2
+    add hl,de
+    ld de,(gen_tab)
+    ld b,22
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,660
+    ld de,(gen_sec+3*SEC_HH2)
+    ld bc,T_GH
+    prof_in
+    call gen_rows22a
+    prof_out 1
+    ld hl,(gen_base)
+    ld de,T_H2+110
+    add hl,de
+    ld de,(gen_tab)
+    ld b,22
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,660
+    ld de,(gen_sec+3*SEC_HH2)
+    ld bc,T_GH
+    prof_in
+    call gen_rows22b
+    prof_out 1
+    ld bc,T_GH
+    ld de,(gen_sec+3*SEC_HH2P)
+    ld hl,660
+    prof_in
+    call gen_params
+    prof_out 2
+    ; Update T_H2 (layer 2, 220 units)
+    ld hl,(gen_base)
+    ld de,T_H2
+    add hl,de
+    ld a,GEN_H6
+    prof_in
+    call gen_gates_ex
+    prof_out 3
+    ; Compute residual T_HS = sat8(T_H + T_H2)
+    jp gen_hs_sync
+
+; T_HS[j] = clamp(T_H[j] + T_H2[j], -127, 127) for j = 0..219.
+gen_hs_sync:
+    push ix
+    ld hl,(gen_base)
+    ld de,T_H
+    add hl,de
+    push hl
+    pop ix                      ; IX = T_H
+    ld de,220
+    add hl,de
+    push hl
+    pop iy                      ; IY = T_H2
+    add hl,de                   ; HL = T_HS
+    ld b,GEN_H6
+.hs:
+    ld a,(ix+0)
+    ld e,(iy+0)
+    add a,e
+    jp pe,.hovf
+    cp a,$80
+    jr nz,.hput
+    ld a,-127
+    jr .hput
+.hovf:
+    bit 7,e
+    ld a,127
+    jr z,.hput
+    ld a,-127
+.hput:
+    ld (hl),a
+    inc hl
+    inc ix
+    inc iy
+    djnz .hs
+    pop ix
+    ret
+
 ; Gates, as intref.step. Rows are interleaved per unit (r, z, n), so unit j
-; reads gi and gh at 6j. Updates T_H in place.
+; reads gi and gh at 6j. Updates state vector (HL, A units) in place.
 gen_gates:
+    ld hl,(gen_base)
+    ld de,T_H
+    add hl,de
+    ld a,GEN_H
+gen_gates_ex:
+    ld (gg_h),hl
+    ld (gg_cnt),a
     push ix
     ld hl,(gen_base)
     ld de,T_GI
@@ -871,12 +1779,6 @@ gen_gates:
     add hl,de
     push hl
     pop iy
-    ld hl,(gen_base)
-    ld de,T_H
-    add hl,de
-    ld (gg_h),hl
-    ld a,GEN_H
-    ld (gg_cnt),a
 .unit:
     ld l,(ix+0)
     ld h,(ix+1)
@@ -933,13 +1835,17 @@ gen_gates:
     pop ix
     ret
 
-; Logits for the current state into T_L. Also leaves gh for the next step.
+; Logits for the current state into T_L. Also leaves gh for the next step (arch 1..5).
 gen_logits:
+    ld a,(gen_arch)
+    cp a,6
+    jp z,gen_logits6
+    ; Stripe 0: groups 0..19 (h[0..99])
     ld hl,(gen_base)
     ld de,T_H
     add hl,de
     ld de,(gen_tab)
-    ld b,39
+    ld b,20
     prof_in
     call gen_build
     prof_out 0
@@ -947,7 +1853,33 @@ gen_logits:
     ld de,(gen_sec+3*SEC_OUT)
     ld bc,T_GI
     prof_in
-    call gen_rows39
+    call gen_rows20
+    prof_out 1
+    ld a,(api_pack)
+    or a,a
+    call nz,gen_xw0
+    ld a,(gen_pend)
+    or a,a
+    call nz,gen_key0
+    ld a,(gen_mlen)
+    ld hl,gen_pend
+    or a,(hl)
+    call nz,gen_query0
+    call gen_hh0
+    ; Stripe 1: groups 20..38 (h[100..194])
+    ld hl,(gen_base)
+    ld de,T_H+100
+    add hl,de
+    ld de,(gen_tab)
+    ld b,19
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,GEN_EMB
+    ld de,(gen_sec+3*SEC_OUT)
+    ld bc,T_GI
+    prof_in
+    call gen_rows19
     prof_out 1
     ld bc,T_GI
     ld de,(gen_sec+3*SEC_OUTP)
@@ -957,11 +1889,14 @@ gen_logits:
     prof_out 2
     ld a,(api_pack)
     or a,a
-    call nz,gen_xw
+    call nz,gen_xw1
+    ld a,(gen_pend)
+    or a,a
+    call nz,gen_key1
     ld a,(gen_mlen)
     or a,a
-    call nz,gen_query
-    call gen_hh
+    call nz,gen_query1
+    call gen_hh1
     ld a,1
     ld (gen_ghok),a
     ld a,(gen_mlen)
@@ -974,7 +1909,8 @@ gen_logits:
     ld a,(api_pack)
     or a,a
     call nz,gen_xp
-    ; e = TANH(pre) into T_VEC, T_VEC[64] = 0
+    ; e = TANH(pre) into T_VEC (arch 5: post-tanh sum of OUT, CTX, XP clamped
+    ; once to [-127, 127]), T_VEC[64] = 0.
     push ix
     ld hl,(gen_base)
     ld de,T_GI
@@ -984,6 +1920,11 @@ gen_logits:
     ld hl,(gen_base)
     ld de,T_VEC
     add hl,de
+    ld a,(gen_arch)
+    cp a,5
+    jr z,.ev2
+    cp a,7
+    jr z,.ev2
     ld b,GEN_EMB
 .e:
     push hl
@@ -999,8 +1940,99 @@ gen_logits:
     djnz .e
     ld (hl),0
     pop ix
-    ; S_v = EMBED_v . e into T_L + 1024, then L_v = EMAG_v * S_v + 256 * LBIAS_v
-    ; into T_L. Writing 3v never passes the unread S at 1024 + 2v.
+    jp .embed
+.ev2:
+    ld (gg_h),hl
+    ld a,GEN_EMB
+    ld (gg_cnt),a
+.ev2_loop:
+    ; out term: DE = sign_extend_16(TANH(T_GI[i]))
+    ld l,(ix+0)
+    ld h,(ix+1)
+    call gen_tanh16
+    ld e,a
+    rla
+    sbc a,a
+    ld d,a
+    ; ctx term (if gen_mlen != 0): T_GI+192
+    ld a,(gen_mlen)
+    or a,a
+    jr z,.ev2_xp
+    push de
+    lea hl,ix+0
+    ld de,192
+    add hl,de
+    ld e,(hl)
+    inc hl
+    ld h,(hl)
+    ld l,e
+    call gen_tanh16
+    ld l,a
+    rla
+    sbc a,a
+    ld h,a
+    pop de
+    add hl,de
+    ex de,hl
+.ev2_xp:
+    ; expert term (if api_pack != 0): T_XP
+    ld a,(api_pack)
+    or a,a
+    jr z,.ev2_clamp
+    push de
+    lea hl,ix+0
+    ld de,T_XP-T_GI
+    add hl,de
+    ld e,(hl)
+    inc hl
+    ld h,(hl)
+    ld l,e
+    call gen_tanh16
+    ld l,a
+    rla
+    sbc a,a
+    ld h,a
+    pop de
+    add hl,de
+    ex de,hl
+.ev2_clamp:
+    ; Clamp signed int16 DE in [-381, 381] to [-127, 127].
+    ld a,d
+    or a,a
+    jr z,.ev2_p0
+    inc a
+    jr z,.ev2_m0
+    bit 7,d
+    ld a,127
+    jr z,.ev2_put
+    ld a,-127
+    jr .ev2_put
+.ev2_p0:
+    ld a,e
+    cp a,128
+    jr c,.ev2_put
+    ld a,127
+    jr .ev2_put
+.ev2_m0:
+    ld a,e
+    cp a,129
+    jr nc,.ev2_put
+    ld a,-127
+.ev2_put:
+    ld hl,(gg_h)
+    ld (hl),a
+    inc hl
+    ld (gg_h),hl
+    lea ix,ix+2
+    ld hl,gg_cnt
+    dec (hl)
+    jp nz,.ev2_loop
+    ld hl,(gg_h)
+    ld (hl),0
+    pop ix
+.embed:
+    ; S_v = EMBED_v . e into T_L + 2048, then L_v = EMAG_v * S_v + 256 * LBIAS_v
+    ; into T_L. Writing 3v never passes the unread S at 2048 + 2v (for all V <= 2048).
     ld hl,(gen_base)
     ld de,T_VEC
     add hl,de
@@ -1011,14 +2043,14 @@ gen_logits:
     prof_out 0
     ld hl,(gen_vocab)
     ld de,(gen_sec+3*SEC_EMBED)
-    ld bc,T_L+1024
+    ld bc,T_L+2048
     prof_in
     call gen_rows13
     prof_out 1
     prof_in
     push ix
     ld hl,(gen_base)
-    ld de,T_L+1024
+    ld de,T_L+2048
     add hl,de
     push hl
     pop ix
@@ -1028,64 +2060,304 @@ gen_logits:
     push hl
     pop iy
     ld hl,(gen_sec+3*SEC_EMAG)
-    ld (gg_h),hl
+    ld (hot_emag),hl
     ld hl,(gen_sec+3*SEC_LBIAS)
     dec hl
-    ld (gg_gh),hl
+    ld (hot_lbias),hl
     ld hl,(gen_vocab)
-    ld (gen_cnt),hl
-.v:
-    ; |S| <= 64 * 127, so B * EMAG fits signed 16 bits. gl_t+0 stays 0.
-    ld hl,(gg_h)
-    ld a,(hl)
-    inc hl
-    ld (gg_h),hl
-    ld b,(ix+1)
-    ld hl,0
-    ld h,b
-    ld l,a
-    mlt hl
-    bit 7,b
-    jr z,.bpos
-    ld e,a
-    ld a,h
-    sub a,e
-    ld h,a
-    ld a,e
-.bpos:
-    ld (gl_t+1),hl
-    ld de,0
-    ld e,(ix+0)
-    ld d,a
-    mlt de
-    ld hl,(gl_t)
-    add hl,de
-    ex de,hl
-    ; 256 * LBIAS_v: the int16 read one byte early, low byte cleared
-    ld hl,(gg_gh)
-    inc hl
-    inc hl
-    ld (gg_gh),hl
-    dec hl
-    dec hl
-    ld hl,(hl)
-    ld l,0
-    add hl,de
-    ld (iy+0),hl
-    lea ix,ix+2
-    lea iy,iy+3
-    ld hl,(gen_cnt)
-    dec hl
-    ld (gen_cnt),hl
-    ld a,h
-    or a,l
-    jr nz,.v
+    ld (hot_cnt),hl
+    call hot_logit_v
     pop ix
     prof_out 4
+    ret
+
+; Arch 6 logits from T_HS (2 stripes of 22): OUT, XW, QUERY, KEY, then attend,
+; commit pending key (strict causal tril(-1)), XP, post-tanh combine, EMBED dot.
+gen_logits6:
+    ld a,(gen_mlen)
+    ld (ga_hasctx),a
+    ; Stripe 0 of T_HS (groups 0..21)
+    ld hl,(gen_base)
+    ld de,T_HS
+    add hl,de
+    ld de,(gen_tab)
+    ld b,22
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,GEN_EMB6
+    ld de,(gen_sec+3*SEC_OUT)
+    ld bc,T_GI
+    prof_in
+    call gen_rows22a
+    prof_out 1
     ld a,(api_pack)
     or a,a
-    ret z
-    jp gen_mask
+    jr z,.no_xw0
+    ld hl,64
+    ld de,(gen_xwc)
+    ld bc,T_XW
+    call gen_rows22a
+.no_xw0:
+    ld a,(ga_hasctx)
+    or a,a
+    jr z,.no_q0
+    ld hl,(gen_sec+3*SEC_ATTN)
+    ld de,A6_Q
+    add hl,de
+    ex de,hl
+    ld hl,GEN_KEY
+    ld bc,T_GI+512
+    call gen_rows22a
+.no_q0:
+    ld a,(gen_pend)
+    or a,a
+    jr z,.no_k0
+    ld hl,GEN_KEY
+    ld de,(gen_sec+3*SEC_ATTN)
+    ld bc,T_GI+576
+    call gen_rows22a
+.no_k0:
+    ; Stripe 1 of T_HS (groups 22..43)
+    ld hl,(gen_base)
+    ld de,T_HS+110
+    add hl,de
+    ld de,(gen_tab)
+    ld b,22
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,GEN_EMB6
+    ld de,(gen_sec+3*SEC_OUT)
+    ld bc,T_GI
+    prof_in
+    call gen_rows22b
+    prof_out 1
+    ld bc,T_GI
+    ld de,(gen_sec+3*SEC_OUTP)
+    ld hl,GEN_EMB6
+    prof_in
+    call gen_params
+    prof_out 2
+    ld a,(api_pack)
+    or a,a
+    jr z,.no_xw1
+    ld hl,64
+    ld de,(gen_xwc)
+    ld bc,T_XW
+    call gen_rows22b
+    ld hl,64
+    ld de,(gen_xwp)
+    ld bc,T_XW
+    call gen_params
+.no_xw1:
+    ld a,(ga_hasctx)
+    or a,a
+    jr z,.no_q1
+    ld hl,(gen_sec+3*SEC_ATTN)
+    ld de,A6_Q
+    add hl,de
+    ex de,hl
+    ld hl,GEN_KEY
+    ld bc,T_GI+512
+    call gen_rows22b
+    ld hl,(gen_sec+3*SEC_ATTN)
+    ld de,A6_QP
+    add hl,de
+    ex de,hl
+    ld hl,GEN_KEY
+    ld bc,T_GI+512
+    call gen_params
+    ld hl,(gen_base)
+    ld de,T_Q
+    add hl,de
+    ex de,hl
+    ld hl,(gen_base)
+    ld bc,T_GI+512
+    add hl,bc
+    ld b,GEN_KEY
+    ld c,128
+    call gen_act8
+.no_q1:
+    ld a,(gen_pend)
+    or a,a
+    jr z,.no_k1
+    ld hl,GEN_KEY
+    ld de,(gen_sec+3*SEC_ATTN)
+    ld bc,T_GI+576
+    call gen_rows22b
+    ld hl,(gen_sec+3*SEC_ATTN)
+    ld de,A6_KEYP
+    add hl,de
+    ex de,hl
+    ld hl,GEN_KEY
+    ld bc,T_GI+576
+    call gen_params
+.no_k1:
+    ; Attend over existing T_MEM (strict causal tril(-1): pending key NOT in T_MEM yet)
+    ld a,(ga_hasctx)
+    or a,a
+    jr z,.no_att6
+    prof_in
+    call gen_attend6
+    prof_out 4
+.no_att6:
+    ; Now commit pending key from T_GI+576 into T_MEM and clear gen_pend.
+    ld a,(gen_pend)
+    or a,a
+    call nz,gen_key6_commit
+    ; Expert XP (128 x 13)
+    ld a,(api_pack)
+    or a,a
+    call nz,gen_xp6
+    ; Post-tanh combine for E=128 into T_VEC[0..127], T_VEC[128..129]=0
+    push ix
+    ld hl,(gen_base)
+    ld de,T_GI
+    add hl,de
+    push hl
+    pop ix
+    ld hl,(gen_base)
+    ld de,T_VEC
+    add hl,de
+    ld (gg_h),hl
+    ld a,GEN_EMB6
+    ld (gg_cnt),a
+.ev6_loop:
+    ld l,(ix+0)
+    ld h,(ix+1)
+    call gen_tanh16
+    ld e,a
+    rla
+    sbc a,a
+    ld d,a
+    ld a,(ga_hasctx)
+    or a,a
+    jr z,.ev6_xp
+    push de
+    lea hl,ix+0
+    ld de,256                   ; CTX is at T_GI + 256 (128 int16)
+    add hl,de
+    ld e,(hl)
+    inc hl
+    ld h,(hl)
+    ld l,e
+    call gen_tanh16
+    ld l,a
+    rla
+    sbc a,a
+    ld h,a
+    pop de
+    add hl,de
+    ex de,hl
+.ev6_xp:
+    ld a,(api_pack)
+    or a,a
+    jr z,.ev6_clamp
+    push de
+    lea hl,ix+0
+    ld de,T_XP-T_GI
+    add hl,de
+    ld e,(hl)
+    inc hl
+    ld h,(hl)
+    ld l,e
+    call gen_tanh16
+    ld l,a
+    rla
+    sbc a,a
+    ld h,a
+    pop de
+    add hl,de
+    ex de,hl
+.ev6_clamp:
+    ld a,d
+    or a,a
+    jr z,.ev6_p0
+    inc a
+    jr z,.ev6_m0
+    bit 7,d
+    ld a,127
+    jr z,.ev6_put
+    ld a,-127
+    jr .ev6_put
+.ev6_p0:
+    ld a,e
+    cp a,128
+    jr c,.ev6_put
+    ld a,127
+    jr .ev6_put
+.ev6_m0:
+    ld a,e
+    cp a,129
+    jr nc,.ev6_put
+    ld a,-127
+.ev6_put:
+    ld hl,(gg_h)
+    ld (hl),a
+    inc hl
+    ld (gg_h),hl
+    lea ix,ix+2
+    ld hl,gg_cnt
+    dec (hl)
+    jp nz,.ev6_loop
+    ld hl,(gg_h)
+    ld (hl),0
+    inc hl
+    ld (hl),0
+    pop ix
+    ; S_v = EMBED_v . e (2 stripes of 13) into T_L+2048, then hot_logit_v into T_L.
+    ld hl,(gen_base)
+    ld de,T_VEC
+    add hl,de
+    ld de,(gen_tab)
+    ld b,13
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,(gen_vocab)
+    ld de,(gen_sec+3*SEC_EMBED)
+    ld bc,T_L+2048
+    prof_in
+    call gen_rows13a
+    prof_out 1
+    ld hl,(gen_base)
+    ld de,T_VEC+65
+    add hl,de
+    ld de,(gen_tab)
+    ld b,13
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,(gen_vocab)
+    ld de,(gen_sec+3*SEC_EMBED)
+    ld bc,T_L+2048
+    prof_in
+    call gen_rows13b
+    prof_out 1
+    prof_in
+    push ix
+    ld hl,(gen_base)
+    ld de,T_L+2048
+    add hl,de
+    push hl
+    pop ix
+    ld hl,(gen_base)
+    ld de,T_L
+    add hl,de
+    push hl
+    pop iy
+    ld hl,(gen_sec+3*SEC_EMAG)
+    ld (hot_emag),hl
+    ld hl,(gen_sec+3*SEC_LBIAS)
+    dec hl
+    ld (hot_lbias),hl
+    ld hl,(gen_vocab)
+    ld (hot_cnt),hl
+    call hot_logit_v
+    pop ix
+    prof_out 4
+    ret
 
 ; The open packs' directions (subject pack first, else AILANG's) become the
 ; session's, fed before the next request. Text is checked when stored.
@@ -1117,200 +2389,22 @@ gen_dirs:
     ld a,6
     ret
 
-; ------------------------------------------------------------ subject expert
-; Carry set if a subject pack is open and the normalized input (T_TXT) holds
-; one of the answer-request phrases (intref.GUARD).
-gen_guard:
-    ld a,(api_pack)
-    or a,a
-    ret z
-    ld a,(gen_flags)            ; dev flag 2: answer requests reach the model
-    and a,4
-    ret nz
-    ld hl,gen_asks
-.phrase:
-    ld a,(hl)
-    or a,a
-    ret z
-    ld de,(gen_base)
-    push hl
-    ld hl,T_TXT
-    add hl,de
-    ex de,hl
-    pop hl
-.start:
-    ld a,(de)
-    or a,a
-    jr z,.next
-    push hl
-    push de
-.cmp:
-    ld a,(hl)
-    or a,a
-    jr z,.found
-    ex de,hl
-    cp a,(hl)
-    ex de,hl
-    jr nz,.no
-    inc hl
-    inc de
-    jr .cmp
-.no:
-    pop de
-    pop hl
-    inc de
-    jr .start
-.found:
-    pop de
-    pop hl
-    scf
-    ret
-.next:
-    xor a,a
-    ld bc,64
-    cpir
-    jr .phrase
-gen_asks:
-    db 'just tell me',0, 'the answer',0, 'do it for me',0, 'solve it for me',0
-    db 'do my homework',0, 'just give me',0, 0
-gen_hint: db 'what have you tried so far?',0
-gen_hint_len := $-gen_hint
-
-; With a subject pack open (unsigned: no numerals), tokens holding a digit or
-; one of +*/=^<>% are never sampled or copied: a bit per token in T_BAN.
-gen_bans:
-    ld a,(api_pack)
-    or a,a
-    ret z
-    ld a,(gen_flags)            ; dev flag 1: numerals
-    and a,2
-    ld a,0
-    ret nz
-    ld hl,(gen_sec+3*SEC_VOCAB)
-    ld bc,TOK_NUM+1
-.tok:
-    push hl
-    ld hl,(gen_vocab)
-    or a,a
-    sbc hl,bc
-    pop hl
-    jr nz,.word
-    xor a,a
-    ret
-.word:
-    ld d,(hl)
-    inc hl
-.ch:
-    ld a,(hl)
-    inc hl
-    push hl
-    push bc
-    ld hl,gen_masked
-    ld bc,18
-    cpir
-    pop bc
-    pop hl
-    jr nz,.ok
-    ; set bit C&7 of T_BAN[BC >> 3]
-    push hl
-    push bc
-    ld a,c
-    and a,7
-    ld e,a
-    srl b
-    rr c
-    srl b
-    rr c
-    srl b
-    rr c
-    ld hl,(gen_base)
-    add hl,bc
-    ld bc,T_BAN
-    add hl,bc
-    ld a,1
-    inc e
-.sh:
-    dec e
-    jr z,.put
-    add a,a
-    jr .sh
-.put:
-    or a,(hl)
-    ld (hl),a
-    pop bc
-    pop hl
-.ok:
-    dec d
-    jr nz,.ch
-    inc bc
-    jr .tok
-gen_masked: db '0123456789+*/=^<>%'
-
-; Carry set if token DE is banned. Keeps DE.
-gen_banned:
-    push de
-    ld a,e
-    and a,7
-    inc a
-    srl d
-    rr e
-    srl d
-    rr e
-    srl d
-    rr e
-    ld hl,(gen_base)
-    add hl,de
-    ld de,T_BAN
-    add hl,de
-    ld e,a
-    ld a,(hl)
-.bit:
-    rrca
-    dec e
-    jr nz,.bit
-    pop de
-    ret
-
-; Banned logits to -8,000,000: below the top-k floor, never chosen.
-gen_mask:
-    push iy
-    ld hl,(gen_base)
-    ld de,T_L
-    add hl,de
-    push hl
-    pop iy
-    ld hl,(gen_base)
-    ld de,T_BAN
-    add hl,de
-    ld c,128
-    ld de,-8000000
-.byte:
-    ld a,(hl)
-    inc hl
-    ld b,8
-.bit:
-    rra
-    jr nc,.next
-    ld (iy+0),de
-.next:
-    lea iy,iy+3
-    djnz .bit
-    dec c
-    jr nz,.byte
-    pop iy
-    ret
-
 ; intref Model.logits: pre = sat16(pre + XP act8(XW h)), after attention.
 T_XW := T_L+1536                ; U int16
 T_XU := T_L+1920                ; U int8, then zeros to a whole group
 T_XP := T_L+2176                ; 64 int16
 
-; XW h from the h tables, before gen_hh is done with them.
-gen_xw:
+; XW h from the h tables in two stripes.
+gen_xw0:
     ld hl,(gen_xu)
     ld de,(gen_xwc)
     ld bc,T_XW
-    call gen_rows39
+    jp gen_rows20
+gen_xw1:
+    ld hl,(gen_xu)
+    ld de,(gen_xwc)
+    ld bc,T_XW
+    call gen_rows19
     ld hl,(gen_xu)
     ld de,(gen_xwp)
     ld bc,T_XW
@@ -1334,28 +2428,53 @@ gen_xp:
     ld (de),a
     inc de
     ld (de),a
+    ld a,(gen_xg)
+    cp a,13
+    jr z,.narrow
+    ; U = 192: 2 stripes (20 + 19 groups)
     ld hl,(gen_base)
     ld de,T_XU
     add hl,de
     ld de,(gen_tab)
-    ld a,(gen_xg)
-    ld b,a
+    ld b,20
     call gen_build
     ld hl,GEN_EMB
     ld de,(gen_xpc)
     ld bc,T_XP
-    ld a,(gen_xg)
-    cp a,13
-    jr z,.narrow
-    call gen_rows39
+    call gen_rows20
+    ld hl,(gen_base)
+    ld de,T_XU+100
+    add hl,de
+    ld de,(gen_tab)
+    ld b,19
+    call gen_build
+    ld hl,GEN_EMB
+    ld de,(gen_xpc)
+    ld bc,T_XP
+    call gen_rows19
     jr .scale
 .narrow:
+    ld hl,(gen_base)
+    ld de,T_XU
+    add hl,de
+    ld de,(gen_tab)
+    ld b,13
+    call gen_build
+    ld hl,GEN_EMB
+    ld de,(gen_xpc)
+    ld bc,T_XP
     call gen_rows13
 .scale:
     ld hl,GEN_EMB
     ld de,(gen_xpp)
     ld bc,T_XP
     call gen_params
+    ; Arch 5 & 7 combine post-tanh in gen_logits (keeps T_XP intact).
+    ld a,(gen_arch)
+    cp a,5
+    ret z
+    cp a,7
+    ret z
     ; T_GI[i] = sat16(T_GI[i] + T_XP[i])
     push ix
     ld hl,(gen_base)
@@ -1388,16 +2507,49 @@ gen_xp:
     pop ix
     ret
 
-; Section pointers and sizes of the expert, after gen_open. U = 64: XW
-; params at +2496, XP codes +256 later, XP params +832; U = 192: +7488,
-; +768, +2496.
+; Arch 6 expert XP: U=64 -> E=128 (13 groups) into T_XP.
+gen_xp6:
+    ld hl,(gen_base)
+    ld de,T_XU
+    add hl,de
+    ex de,hl
+    ld hl,(gen_base)
+    ld bc,T_XW
+    add hl,bc
+    ld b,64
+    ld c,0
+    call gen_act8
+    xor a,a
+    ld (de),a
+    ld hl,(gen_base)
+    ld de,T_XU
+    add hl,de
+    ld de,(gen_tab)
+    ld b,13
+    call gen_build
+    ld hl,GEN_EMB6
+    ld de,(gen_xpc)
+    ld bc,T_XP
+    call gen_rows13
+    ld hl,GEN_EMB6
+    ld de,(gen_xpp)
+    ld bc,T_XP
+    jp gen_params
+
+; Section pointers and sizes of the expert, after gen_open.
 gen_xset:
     push ix
+    ld a,(gen_arch)
+    cp a,6
+    jr z,.arch6
     ld hl,gen_xoff
     ld a,(gen_xarch)
     or a,a
     jr z,.arch
     ld hl,gen_xoff+11
+    jr .arch
+.arch6:
+    ld hl,gen_xoff6
 .arch:
     ld a,(hl)
     inc hl
@@ -1432,6 +2584,9 @@ gen_xoff:
     dl 64*39, 64*4, 64*13
     db 192, 39
     dl 192*39, 192*4, 64*39
+gen_xoff6:
+    db 64, 13
+    dl 64*44, 64*4, 128*13
 
 ; ------------------------------------------------------------ attention
 ; Arch 2 (host/lm/intref.py, Model.look): keys of the last 128 user tokens,
@@ -1475,23 +2630,80 @@ gen_act8:
     djnz gen_act8
     ret
 
-; Key of the pending user token from the h tables into the memory.
-gen_key:
+; HL = ptr to 32 uint8 k_u bytes -> DE = 128 * sum(k_u) (24-bit). Advances HL by 32.
+gen_ksum1:
+    ld de,0
+    ld b,GEN_KEY
+.s:
+    ld a,e
+    add a,(hl)
+    ld e,a
+    jr nc,.nc
+    inc d
+.nc:
+    inc hl
+    djnz .s
+    ex de,hl
+    repeat 7
+        add hl,hl
+    end repeat
+    ex de,hl
+    ret
+
+; Recompute T_KSUM[0..gen_mlen-1] from T_MEM (after ai_LoadContext).
+gen_ksums:
+    ld a,(gen_mlen)
+    or a,a
+    ret z
+    ld (ga_cnt),a
+    ld hl,(gen_base)
+    ld de,T_MEM
+    add hl,de
+    ld (ga_ent),hl
+    ld hl,(gen_base)
+    ld de,T_KSUM
+    add hl,de
+    ld (ga_out),hl
+.loop:
+    ld hl,(ga_ent)
+    inc hl
+    inc hl
+    call gen_ksum1
+    ld (ga_ent),hl
+    ld hl,(ga_out)
+    ld (hl),de
+    inc hl
+    inc hl
+    inc hl
+    ld (ga_out),hl
+    ld hl,ga_cnt
+    dec (hl)
+    jr nz,.loop
+    ret
+
+; Key of the pending token from the h tables into memory (2 stripes).
+; Uses T_GI+384 so it never collides with OUT/QUERY/CTX/COPY in gen_logits.
+gen_key0:
     ld hl,GEN_KEY
     ld de,(gen_sec+3*SEC_ATTN)
-    ld bc,T_GI
-    call gen_rows39
+    ld bc,T_GI+384
+    jp gen_rows20
+gen_key1:
+    ld hl,GEN_KEY
+    ld de,(gen_sec+3*SEC_ATTN)
+    ld bc,T_GI+384
+    call gen_rows19
     ld hl,(gen_sec+3*SEC_ATTN)
     ld de,A_KEYP
     add hl,de
     ex de,hl
-    ld bc,T_GI
+    ld bc,T_GI+384
     ld hl,GEN_KEY
     call gen_params
     ld a,(gen_mlen)
     cp a,GEN_MEM
     jr c,.room
-    ; Full: drop the oldest entry. DE ends at the last slot.
+    ; Full: drop the oldest entry in T_MEM and T_KSUM.
     ld hl,(gen_base)
     ld de,T_MEM
     add hl,de
@@ -1501,13 +2713,37 @@ gen_key:
     add hl,bc
     ld bc,GEN_ENT*(GEN_MEM-1)
     ldir
+    push de
+    ld hl,(gen_base)
+    ld de,T_KSUM
+    add hl,de
+    push hl
+    pop de
+    inc hl
+    inc hl
+    inc hl
+    ld bc,3*(GEN_MEM-1)
+    ldir
+    ld (ga_out),de
+    pop de
     jr .fill
 .room:
+    ld c,a
     inc a
     ld (gen_mlen),a
-    dec a
     ld hl,0
-    ld l,a
+    ld l,c
+    push hl
+    pop de
+    add hl,hl
+    add hl,de                   ; 3 * slot
+    ld de,(gen_base)
+    add hl,de
+    ld de,T_KSUM
+    add hl,de
+    ld (ga_out),hl
+    ld hl,0
+    ld l,c
     ld h,GEN_ENT
     mlt hl
     ld de,(gen_base)
@@ -1522,27 +2758,163 @@ gen_key:
     inc hl
     ld (hl),d
     inc hl
+    push hl                     ; save k_u start for gen_ksum1
     ex de,hl
     ld hl,(gen_base)
-    ld bc,T_GI
+    ld bc,T_GI+384
     add hl,bc
     ld b,GEN_KEY
     ld c,128
     call gen_act8
+    pop hl
+    call gen_ksum1
+    ld hl,(ga_out)
+    ld (hl),de
     xor a,a
     ld (gen_pend),a
     ret
 
-; Query into T_Q and copy gate into gen_gate, from the h tables.
-gen_query:
+; Arch 6: flush pending key from T_HS (2 stripes of 22) -> T_GI+576, then commit.
+gen_key6_flush:
+    ld hl,(gen_base)
+    ld de,T_HS
+    add hl,de
+    ld de,(gen_tab)
+    ld b,22
+    prof_in
+    call gen_build
+    prof_out 0
     ld hl,GEN_KEY
     ld de,(gen_sec+3*SEC_ATTN)
+    ld bc,T_GI+576
+    prof_in
+    call gen_rows22a
+    prof_out 1
+    ld hl,(gen_base)
+    ld de,T_HS+110
+    add hl,de
+    ld de,(gen_tab)
+    ld b,22
+    prof_in
+    call gen_build
+    prof_out 0
+    ld hl,GEN_KEY
+    ld de,(gen_sec+3*SEC_ATTN)
+    ld bc,T_GI+576
+    prof_in
+    call gen_rows22b
+    prof_out 1
+    ld hl,(gen_sec+3*SEC_ATTN)
+    ld de,A6_KEYP
+    add hl,de
     ex de,hl
+    ld hl,GEN_KEY
+    ld bc,T_GI+576
+    prof_in
+    call gen_params
+    prof_out 2
+; Commit pending key already scaled in T_GI+576 into T_MEM/T_KSUM and clear gen_pend.
+gen_key6_commit:
+    ld a,(gen_mlen)
+    cp a,GEN_MEM
+    jr c,.room6
+    ld hl,(gen_base)
+    ld de,T_MEM
+    add hl,de
+    push hl
+    pop de
+    ld bc,GEN_ENT
+    add hl,bc
+    ld bc,GEN_ENT*(GEN_MEM-1)
+    ldir
+    push de
+    ld hl,(gen_base)
+    ld de,T_KSUM
+    add hl,de
+    push hl
+    pop de
+    inc hl
+    inc hl
+    inc hl
+    ld bc,3*(GEN_MEM-1)
+    ldir
+    ld (ga_out),de
+    pop de
+    jr .fill6
+.room6:
+    ld c,a
+    inc a
+    ld (gen_mlen),a
+    ld hl,0
+    ld l,c
+    push hl
+    pop de
+    add hl,hl
+    add hl,de
+    ld de,(gen_base)
+    add hl,de
+    ld de,T_KSUM
+    add hl,de
+    ld (ga_out),hl
+    ld hl,0
+    ld l,c
+    ld h,GEN_ENT
+    mlt hl
+    ld de,(gen_base)
+    add hl,de
+    ld de,T_MEM
+    add hl,de
+    ex de,hl
+.fill6:
+    ld hl,(gen_ptok)
+    ex de,hl
+    ld (hl),e
+    inc hl
+    ld (hl),d
+    inc hl
+    push hl
+    ex de,hl
+    ld hl,(gen_base)
+    ld bc,T_GI+576
+    add hl,bc
+    ld b,GEN_KEY
+    ld c,128
+    call gen_act8
+    pop hl
+    call gen_ksum1
+    ld hl,(ga_out)
+    ld (hl),de
+    xor a,a
+    ld (gen_pend),a
+    ret
+
+; Query into T_Q (biased +128) and copy gate into gen_gate, from h tables (2 stripes).
+gen_query0:
+    ld hl,(gen_sec+3*SEC_ATTN)
     ld bc,A_Q
     add hl,bc
     ex de,hl
+    ld hl,GEN_KEY
     ld bc,T_GI+128
-    call gen_rows39
+    call gen_rows20
+    ld a,(gen_arch)
+    cp a,7
+    ret z
+    ld hl,(gen_sec+3*SEC_ATTN)
+    ld de,A_COPY
+    add hl,de
+    ex de,hl
+    ld hl,1
+    ld bc,T_GI+320
+    jp gen_rows20
+gen_query1:
+    ld hl,(gen_sec+3*SEC_ATTN)
+    ld bc,A_Q
+    add hl,bc
+    ex de,hl
+    ld hl,GEN_KEY
+    ld bc,T_GI+128
+    call gen_rows19
     ld hl,(gen_sec+3*SEC_ATTN)
     ld de,A_QP
     add hl,de
@@ -1558,15 +2930,18 @@ gen_query:
     ld bc,T_GI+128
     add hl,bc
     ld b,GEN_KEY
-    ld c,0
+    ld c,128                    ; store q + 128 for unsigned dot product
     call gen_act8
+    ld a,(gen_arch)
+    cp a,7
+    ret z
     ld hl,(gen_sec+3*SEC_ATTN)
     ld de,A_COPY
     add hl,de
     ex de,hl
     ld hl,1
     ld bc,T_GI+320
-    call gen_rows39
+    call gen_rows19
     ld hl,(gen_sec+3*SEC_ATTN)
     ld de,A_COPYP
     add hl,de
@@ -1588,61 +2963,26 @@ gen_query:
 ; Weights into T_AW and context added to the output pre-activations at T_GI.
 gen_attend:
     push ix
-    ; score_m = sum q_i (k_i + 128), into T_L as int24. The 128 sum q
-    ; offset is the same for every entry and cancels in best - score.
+    ; score_m = sum (q_i + 128)(k_i + 128) - 128 sum(k_i + 128), bit-exact with
+    ; sum q_i (k_i + 128). Runs in cursor RAM via hot_att_score.
     ld hl,(gen_base)
-    ld de,T_MEM+2
+    ld de,T_Q
+    add hl,de
+    ld (hot_q),hl
+    ld hl,(gen_base)
+    ld de,T_KSUM
     add hl,de
     push hl
     pop iy
     ld hl,(gen_base)
     ld de,T_L
     add hl,de
-    ld (ga_out),hl
-    ld a,(gen_mlen)
-    ld (ga_cnt),a
-.score:
+    ex de,hl
     ld hl,(gen_base)
-    ld de,T_Q
-    add hl,de
-    push hl
-    pop ix
-    ld de,0
-    ld b,GEN_KEY
-.term:
-    ld a,(ix+0)
-    ld hl,0
-    or a,a
-    jp p,.qpos
-    neg
-    ld h,a
-    ld l,(iy+0)
-    mlt hl
-    ex de,hl
-    or a,a
-    sbc hl,de
-    ex de,hl
-    jr .tnext
-.qpos:
-    ld h,a
-    ld l,(iy+0)
-    mlt hl
-    add hl,de
-    ex de,hl
-.tnext:
-    inc ix
-    inc iy
-    djnz .term
-    ld hl,(ga_out)
-    ld (hl),de
-    inc hl
-    inc hl
-    inc hl
-    ld (ga_out),hl
-    lea iy,iy+2
-    ld hl,ga_cnt
-    dec (hl)
-    jr nz,.score
+    ld bc,T_MEM+2
+    add hl,bc
+    ld a,(gen_mlen)
+    call hot_att_score
     ; best = max score
     ld hl,(gen_base)
     ld de,T_L
@@ -1757,6 +3097,7 @@ gen_attend:
     ld e,(hl)
     inc hl
     ld d,(hl)
+    res 7,d                     ; mask & $7FFF (TOK_MASK)
     ; p = w * EMAG[t]; BC = -p
     ld hl,(gen_sec+3*SEC_EMAG)
     add hl,de
@@ -1784,6 +3125,7 @@ gen_attend:
     add hl,de
     push hl
     pop iy
+    ld de,(ga_p)                ; keep p in DE across all 65 trits
     ld a,13
     ld (ga_bytes),a
 .cbyte:
@@ -1791,6 +3133,11 @@ gen_attend:
     ld a,(hl)
     inc hl
     ld (ga_code),hl
+    or a,a
+    jr nz,.cnz
+    lea iy,iy+15
+    jr .cnext
+.cnz:
     ld c,5
 .ctrit:
     ld hl,0
@@ -1799,14 +3146,13 @@ gen_attend:
     mlt hl
     srl h
     ld l,a
+    ld b,h                      ; keep q in B (zero RAM spill)
     ld a,h
-    ld (ga_q),a
     add a,a
     add a,h
     neg
     add a,l
     jr z,.czero
-    ld de,(ga_p)
     dec a
     ld hl,(iy+0)
     jr z,.cplus
@@ -1819,9 +3165,10 @@ gen_attend:
     ld (iy+0),hl
 .czero:
     lea iy,iy+3
-    ld a,(ga_q)
+    ld a,b
     dec c
     jr nz,.ctrit
+.cnext:
     ld hl,ga_bytes
     dec (hl)
     jr nz,.cbyte
@@ -1923,6 +3270,16 @@ gen_attend:
     ld hl,GEN_EMB
     ld bc,T_GI+192
     call gen_params
+    ; Arch 5 & 7 combine post-tanh in gen_logits (keeps T_GI+192 intact).
+    ld a,(gen_arch)
+    cp a,5
+    jr z,.keep_ctx
+    cp a,7
+    jr nz,.add_init
+.keep_ctx:
+    pop ix
+    ret
+.add_init:
     ld hl,(gen_base)
     ld de,T_GI
     add hl,de
@@ -1946,6 +3303,331 @@ gen_attend:
     lea iy,iy+2
     pop bc
     djnz .add
+    pop ix
+    ret
+
+; Arch 6 attention: E=128 (26 code bytes/row), CTX (128 x 26) -> T_GI+256.
+gen_attend6:
+    push ix
+    ld hl,(gen_base)
+    ld de,T_Q
+    add hl,de
+    ld (hot_q),hl
+    ld hl,(gen_base)
+    ld de,T_KSUM
+    add hl,de
+    push hl
+    pop iy
+    ld hl,(gen_base)
+    ld de,T_L
+    add hl,de
+    ex de,hl
+    ld hl,(gen_base)
+    ld bc,T_MEM+2
+    add hl,bc
+    ld a,(gen_mlen)
+    call hot_att_score
+    ; best = max score
+    ld hl,(gen_base)
+    ld de,T_L
+    add hl,de
+    push hl
+    pop iy
+    ld de,(iy+0)
+    ld a,(gen_mlen)
+    ld b,a
+.max6:
+    ld hl,(iy+0)
+    or a,a
+    sbc hl,de
+    jp m,.less6
+    ld de,(iy+0)
+.less6:
+    lea iy,iy+3
+    djnz .max6
+    ld (ga_best),de
+    ; w_m = EXP[(min(best - score, 360000) * 46) >> 16] >> 4
+    ld hl,(gen_base)
+    ld de,T_L
+    add hl,de
+    push hl
+    pop iy
+    ld hl,(gen_base)
+    ld de,T_AW
+    add hl,de
+    ld (ga_out),hl
+    ld hl,0
+    ld (ga_total),hl
+    ld a,(gen_mlen)
+    ld (ga_cnt),a
+.weight6:
+    ld hl,(ga_best)
+    ld de,(iy+0)
+    or a,a
+    sbc hl,de
+    ld de,360000
+    or a,a
+    sbc hl,de
+    jr c,.near6
+    ld hl,0
+.near6:
+    add hl,de
+    add hl,hl
+    push hl
+    add hl,hl
+    push hl
+    add hl,hl
+    push hl
+    add hl,hl
+    add hl,hl
+    pop de
+    add hl,de
+    pop de
+    add hl,de
+    pop de
+    add hl,de
+    ld (gen_tmp),hl
+    ld a,(gen_tmp+2)
+    call gen_exp
+    ex de,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    ld a,h
+    ld hl,(ga_out)
+    ld (hl),a
+    inc hl
+    ld (ga_out),hl
+    ld hl,(ga_total)
+    ld de,0
+    ld e,a
+    add hl,de
+    ld (ga_total),hl
+    lea iy,iy+3
+    ld hl,ga_cnt
+    dec (hl)
+    jr nz,.weight6
+    ; acc_i = sum_m w_m * EMAG_t * trit_ti, int24 at T_ACC (130 slots)
+    ld hl,(gen_base)
+    ld de,T_ACC
+    add hl,de
+    ld (hl),0
+    push hl
+    pop de
+    inc de
+    ld bc,3*130-1
+    ldir
+    ld hl,(gen_base)
+    ld de,T_MEM
+    add hl,de
+    ld (ga_ent),hl
+    ld hl,(gen_base)
+    ld de,T_AW
+    add hl,de
+    ld (ga_out),hl
+    ld a,(gen_mlen)
+    ld (ga_cnt),a
+.entry6:
+    ld hl,(ga_out)
+    ld a,(hl)
+    inc hl
+    ld (ga_out),hl
+    or a,a
+    jp z,.enext6
+    ld (ga_w),a
+    ld hl,(ga_ent)
+    ld de,0
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    res 7,d
+    ld hl,(gen_sec+3*SEC_EMAG)
+    add hl,de
+    ld a,(hl)
+    ld hl,0
+    ld l,a
+    ld a,(ga_w)
+    ld h,a
+    mlt hl
+    ld (ga_p),hl
+    ; codes at EMBED + 26*t
+    ex de,hl
+    push hl
+    pop de
+    add hl,hl
+    add hl,de
+    add hl,hl
+    add hl,hl
+    add hl,de
+    add hl,hl                   ; 26*t
+    ld de,(gen_sec+3*SEC_EMBED)
+    add hl,de
+    ld (ga_code),hl
+    ld hl,(gen_base)
+    ld de,T_ACC
+    add hl,de
+    push hl
+    pop iy
+    ld de,(ga_p)
+    ld a,26
+    ld (ga_bytes),a
+.cbyte6:
+    ld hl,(ga_code)
+    ld a,(hl)
+    inc hl
+    ld (ga_code),hl
+    or a,a
+    jr nz,.cnz6
+    lea iy,iy+15
+    jr .cnext6
+.cnz6:
+    ld c,5
+.ctrit6:
+    ld hl,0
+    ld l,a
+    ld h,171
+    mlt hl
+    srl h
+    ld l,a
+    ld b,h
+    ld a,h
+    add a,a
+    add a,h
+    neg
+    add a,l
+    jr z,.czero6
+    dec a
+    ld hl,(iy+0)
+    jr z,.cplus6
+    or a,a
+    sbc hl,de
+    jr .cput6
+.cplus6:
+    add hl,de
+.cput6:
+    ld (iy+0),hl
+.czero6:
+    lea iy,iy+3
+    ld a,b
+    dec c
+    jr nz,.ctrit6
+.cnext6:
+    ld hl,ga_bytes
+    dec (hl)
+    jr nz,.cbyte6
+.enext6:
+    ld hl,(ga_ent)
+    ld de,GEN_ENT
+    add hl,de
+    ld (ga_ent),hl
+    ld hl,ga_cnt
+    dec (hl)
+    jp nz,.entry6
+    ; ctx_i = sign * ((2 |acc_i| + total) // (2 total)) into T_VEC[0..127]
+    ld hl,(ga_total)
+    add hl,hl
+    ld ix,ga_dsh
+    ld b,7
+.dsh6:
+    ld (ix+0),hl
+    lea ix,ix+3
+    add hl,hl
+    djnz .dsh6
+    ld hl,(gen_base)
+    ld de,T_ACC
+    add hl,de
+    push hl
+    pop iy
+    ld hl,(gen_base)
+    ld de,T_VEC
+    add hl,de
+    ld (ga_out),hl
+    ld a,GEN_EMB6
+    ld (ga_cnt),a
+.div6:
+    ld hl,(iy+0)
+    ld (gen_tmp),hl
+    ld a,(gen_tmp+2)
+    ld (ga_sign),a
+    bit 7,a
+    jr z,.dpos6
+    ex de,hl
+    ld hl,0
+    or a,a
+    sbc hl,de
+.dpos6:
+    add hl,hl
+    ld de,(ga_total)
+    add hl,de
+    ld ix,ga_dsh+18
+    ld c,0
+    ld b,7
+.dbit6:
+    sla c
+    ld de,(ix+0)
+    or a,a
+    sbc hl,de
+    jr nc,.dset6
+    add hl,de
+    jr .dnext6
+.dset6:
+    inc c
+.dnext6:
+    lea ix,ix-3
+    djnz .dbit6
+    ld a,(ga_sign)
+    bit 7,a
+    ld a,c
+    jr z,.dst6
+    neg
+.dst6:
+    ld hl,(ga_out)
+    ld (hl),a
+    inc hl
+    ld (ga_out),hl
+    lea iy,iy+3
+    ld hl,ga_cnt
+    dec (hl)
+    jr nz,.div6
+    ld hl,(ga_out)
+    ld (hl),0
+    inc hl
+    ld (hl),0
+    ; CTX (128 x 26 = 13 + 13) into T_GI+256
+    ld hl,(gen_base)
+    ld de,T_VEC
+    add hl,de
+    ld de,(gen_tab)
+    ld b,13
+    call gen_build
+    ld hl,(gen_sec+3*SEC_ATTN)
+    ld de,A6_CTX
+    add hl,de
+    ex de,hl
+    ld hl,GEN_EMB6
+    ld bc,T_GI+256
+    call gen_rows13a
+    ld hl,(gen_base)
+    ld de,T_VEC+65
+    add hl,de
+    ld de,(gen_tab)
+    ld b,13
+    call gen_build
+    ld hl,(gen_sec+3*SEC_ATTN)
+    ld de,A6_CTX
+    add hl,de
+    ex de,hl
+    ld hl,GEN_EMB6
+    ld bc,T_GI+256
+    call gen_rows13b
+    ld hl,(gen_sec+3*SEC_ATTN)
+    ld de,A6_CTXP
+    add hl,de
+    ex de,hl
+    ld hl,GEN_EMB6
+    ld bc,T_GI+256
+    call gen_params
     pop ix
     ret
 
@@ -2013,12 +3695,19 @@ gen_copy:
     ld hl,(ga_out)
     ld a,(hl)
     or a,a
-    jr z,.mnext
+    jp z,.mnext
     ld hl,(ga_ent)
     ld de,0
     ld e,(hl)
     inc hl
     ld d,(hl)
+    ld a,(gen_arch)
+    cp a,5
+    jr nz,.chk_ban
+    bit 7,d                     ; arch 5: only copyable user tokens (bit 15 = 1)
+    jr z,.drop
+    res 7,d
+.chk_ban:
     ld a,d
     or a,a
     jr nz,.allowed
@@ -2028,8 +3717,28 @@ gen_copy:
     cp a,TOK_END
     jr nz,.drop
 .allowed:
-    call gen_banned
-    jr c,.drop
+    ; Arch 5: skip tokens blocked by no-repeat 3-gram list in T_GI[0..gs_ngcnt-1].
+    ld a,(gs_ngcnt)
+    or a,a
+    jr z,.chk_rec
+    ld b,a
+    ld hl,(gen_base)
+    push de
+    ld de,T_GI
+    add hl,de
+    pop de
+.ngchk:
+    ld a,(hl)
+    inc hl
+    cp a,e
+    jr nz,.ngnext
+    ld a,(hl)
+    cp a,d
+    jr z,.drop
+.ngnext:
+    inc hl
+    djnz .ngchk
+.chk_rec:
     ld a,(gc_from)
     ld b,a
 .recent:
@@ -2042,9 +3751,20 @@ gen_copy:
     pop de
     or a,a
     sbc hl,de
-    jr z,.drop
+    jr z,.is_recent
     inc b
     jr .recent
+.is_recent:
+    ld a,(gen_arch)
+    cp a,5
+    jr nz,.drop
+    ; arch 5: soft downweight (wi >>= 2) for recent tokens instead of hard drop
+    ld hl,(ga_out)
+    ld a,(hl)
+    srl a
+    srl a
+    ld (hl),a
+    jr .keep
 .drop:
     ld hl,(ga_out)
     ld (hl),0
@@ -2067,7 +3787,7 @@ gen_copy:
     ld (ga_ent),hl
     ld hl,ga_cnt
     dec (hl)
-    jr nz,.m
+    jp nz,.m
     ld hl,(ga_total)
     call nonzero
     jr nz,.draw
@@ -2109,21 +3829,605 @@ gen_copy:
     ld e,(hl)
     inc hl
     ld d,(hl)
+    res 7,d
     ex de,hl
     scf
     ret
 
+; Arch 5 effective copy gate: A = (gen_gate * user_w_sum) // total_w (0 if total_w == 0).
+gen_effg:
+    push ix
+    ld hl,(gen_base)
+    ld de,T_MEM
+    add hl,de
+    ld (ga_ent),hl
+    ld hl,(gen_base)
+    ld de,T_AW
+    add hl,de
+    ld (ga_out),hl
+    ld hl,0
+    ld (ga_total),hl            ; total_w
+    ld (gc_total),hl            ; user_w_sum
+    ld a,(gen_mlen)
+    ld (ga_cnt),a
+.sum:
+    ld hl,(ga_out)
+    ld de,0
+    ld e,(hl)
+    inc hl
+    ld (ga_out),hl
+    ld hl,(ga_total)
+    add hl,de
+    ld (ga_total),hl
+    ld hl,(ga_ent)
+    inc hl
+    bit 7,(hl)
+    jr z,.snext
+    ld hl,(gc_total)
+    add hl,de
+    ld (gc_total),hl
+.snext:
+    ld hl,(ga_ent)
+    ld de,GEN_ENT
+    add hl,de
+    ld (ga_ent),hl
+    ld hl,ga_cnt
+    dec (hl)
+    jr nz,.sum
+    ld hl,(ga_total)
+    call nonzero
+    jr nz,.div
+    pop ix
+    xor a,a
+    ret
+.div:
+    ; D_j = total_w << j for j = 0..7 (total_w <= 32,640 -> D_7 <= 4,177,920 < 2^23).
+    ld ix,ga_dsh
+    ld b,8
+.dsh:
+    ld (ix+0),hl
+    lea ix,ix+3
+    add hl,hl
+    djnz .dsh
+    ; prod = gen_gate * user_w_sum (uint8 * uint16 -> unsigned 24-bit in HL).
+    ld hl,(gc_total)
+    ld b,h
+    ld c,l
+    ld a,(gen_gate)
+    ld e,a
+    ld hl,0
+    ld h,b
+    ld l,e
+    mlt hl
+    xor a,a
+    ld (gen_tmp),a
+    ld (gen_tmp+1),hl
+    ld b,e
+    mlt bc
+    ld hl,(gen_tmp)
+    add hl,bc
+    ; 8-bit restoring division: prod // total_w -> C in 0..255.
+    ld ix,ga_dsh+21
+    ld c,0
+    ld b,8
+.dbit:
+    sla c
+    ld de,(ix+0)
+    or a,a
+    sbc hl,de
+    jr nc,.dset
+    add hl,de
+    jr .dnext
+.dset:
+    inc c
+.dnext:
+    lea ix,ix-3
+    djnz .dbit
+    ld a,c
+    pop ix
+    ret
+
+; ------------------------------------------------------------ SEC_NGRAM (15) & SEC_FACTS (16)
+
+; Apply pruned trigram/bigram boost table (SEC_NGRAM) in place to T_L.
+; Arch 1..5: 10-bit tokens, key = (prev2<<10)|prev1, slot = (boost6<<10)|tok10.
+; Arch 6:    11-bit tokens, key = (prev2<<11)|prev1, slot = (boost5<<11)|tok11.
+gen_ngram:
+    ld a,(gen_arch)
+    cp a,6
+    jr nc,.key11
+    ; 10-bit trigram key
+    ld hl,(gen_prev1)
+    ld a,l
+    ld (gn_key),a
+    ld a,h
+    and a,3
+    ld c,a
+    ld hl,(gen_prev2)
+    add hl,hl
+    add hl,hl
+    ld a,l
+    or a,c
+    ld (gn_key+1),a
+    ld a,h
+    and a,$0F
+    ld (gn_key+2),a
+    call .bsearch
+    jr c,.apply
+    ld hl,(gen_prev2)
+    call nonzero
+    ret z
+    ld hl,(gen_prev1)
+    ld a,h
+    and a,3
+    ld h,a
+    ld (gn_key),hl
+    xor a,a
+    ld (gn_key+2),a
+    call .bsearch
+    ret nc
+    jr .apply
+.key11:
+    ; 11-bit trigram key: b0 = prev1_lo, b1 = (prev2<<3)_lo | (prev1_hi & 7), b2 = (prev2<<3)_hi & $3F
+    ld hl,(gen_prev1)
+    ld a,l
+    ld (gn_key),a
+    ld a,h
+    and a,7
+    ld c,a
+    ld hl,(gen_prev2)
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    ld a,l
+    or a,c
+    ld (gn_key+1),a
+    ld a,h
+    and a,$3F
+    ld (gn_key+2),a
+    call .bsearch
+    jr c,.apply
+    ld hl,(gen_prev2)
+    call nonzero
+    ret z
+    ld hl,(gen_prev1)
+    ld a,h
+    and a,7
+    ld h,a
+    ld (gn_key),hl
+    xor a,a
+    ld (gn_key+2),a
+    call .bsearch
+    ret nc
+.apply:
+    ; HL points at matched 12-byte entry; slots are at HL+3 .. HL+10.
+    inc hl
+    inc hl
+    inc hl
+    ld b,4
+.slot:
+    push bc
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ld a,d
+    or a,e
+    jr z,.snext
+    push hl
+    push de
+    ld a,(gen_arch)
+    cp a,6
+    jr nc,.s11
+    ; 10-bit: tok = slot & $3FF, boost = ((d & $FC) >> 1) * 256
+    ld a,d
+    and a,3
+    ld h,a
+    ld l,e
+    call gen_u16
+    call gs_logit
+    pop de
+    ld a,d
+    and a,$FC
+    jr .sadd
+.s11:
+    ; 11-bit: tok = slot & $7FF, boost = ((d & $F8) >> 1) * 256 = boost5 * 1024
+    ld a,d
+    and a,7
+    ld h,a
+    ld l,e
+    call gen_u16
+    call gs_logit
+    pop de
+    ld a,d
+    and a,$F8
+.sadd:
+    srl a
+    ld de,0
+    ld d,a
+    push hl
+    ld hl,(hl)
+    add hl,de
+    ex de,hl
+    pop hl
+    ld (hl),de
+    pop hl
+.snext:
+    pop bc
+    djnz .slot
+    ret
+
+; Binary search gn_key in SEC_NGRAM sorted 12-byte entries.
+; Returns Carry set and HL = entry pointer if found, else Carry clear.
+.bsearch:
+    ld hl,0
+    ld (gn_lo),hl
+    ld hl,(gen_ngcnt)
+    ld (gn_hi),hl
+.bsloop:
+    ld hl,(gn_hi)
+    ld de,(gn_lo)
+    or a,a
+    sbc hl,de
+    ret z                       ; lo == hi -> not found (Carry clear)
+    ret c
+    ; mid = (lo + hi) >> 1
+    ld hl,(gn_lo)
+    ld de,(gn_hi)
+    add hl,de
+    srl h
+    rr l
+    ld (gn_mid),hl
+    ; entry ptr = sec_ngram + 4 + 12 * mid
+    push hl
+    pop de
+    add hl,hl                   ; 2*mid
+    add hl,de                   ; 3*mid
+    add hl,hl                   ; 6*mid
+    add hl,hl                   ; 12*mid
+    ld de,(gen_sec+3*SEC_NGRAM)
+    add hl,de
+    inc hl
+    inc hl
+    inc hl
+    inc hl
+    ; Compare entry key at (HL) vs gn_key (unsigned 24-bit).
+    push hl
+    ld hl,(hl)
+    ld de,(gn_key)
+    or a,a
+    sbc hl,de
+    pop hl
+    jr z,.bsfound
+    jr c,.bsright               ; entry_key < target -> lo = mid + 1
+    ; entry_key > target -> hi = mid
+    ld hl,(gn_mid)
+    ld (gn_hi),hl
+    jr .bsloop
+.bsright:
+    ld hl,(gn_mid)
+    inc hl
+    ld (gn_lo),hl
+    jr .bsloop
+.bsfound:
+    scf
+    ret
+
+; Optional SEC_FACTS (section 16): match normalized prompt in T_TXT against
+; Flash fact/hint cards using DJB2-16 word hashes (stored in dead T_GI, 64 B).
+; Sets gf_best, gf_bptr, gf_blen without modifying T_TXT, T_H, or T_MEM.
+gen_fact_match:
+    ld hl,(gen_fcnt)
+    call nonzero
+    ret z
+    ; Step 1: extract up to 32 unique DJB2-16 hashes of [a-z0-9]{2,} from T_TXT -> T_GI.
+    xor a,a
+    ld (gf_nh),a
+    ld hl,(gen_base)
+    ld de,T_TXT
+    add hl,de
+    ld (gf_p),hl
+.scan:
+    ld a,(gf_nh)
+    cp a,32
+    jp nc,.match
+    ld hl,(gf_p)
+.skip:
+    ld a,(hl)
+    or a,a
+    jp z,.match
+    call .isalnum
+    jr c,.word
+    inc hl
+    jr .skip
+.word:
+    ; Compute DJB2-16 starting from 5381 ($1505) over maximal [a-z0-9] run.
+    ld de,$1505                 ; DE = h
+    ld c,0                      ; word length
+.wchar:
+    ld a,(hl)
+    call .isalnum
+    jr nc,.wend
+    inc hl
+    inc c
+    ; h = ((h * 33) + a) & $FFFF (16-bit in HL/DE; save HL ptr on stack)
+    push hl
+    ld h,d
+    ld l,e
+    repeat 5
+        add hl,hl
+    end repeat
+    add hl,de
+    ld de,0
+    ld e,a
+    add hl,de
+    ex de,hl                    ; DE = new h
+    pop hl
+    jr .wchar
+.wend:
+    ld (gf_p),hl
+    ld a,c
+    cp a,2
+    jr c,.scan
+    ld (gf_hash),de
+    ; Dedup gf_hash (16-bit) in T_GI[0..gf_nh-1].
+    ld a,(gf_nh)
+    or a,a
+    jr z,.addh
+    ld b,a
+    ld hl,(gen_base)
+    ld de,T_GI
+    add hl,de
+    ld de,(gf_hash)
+.hchk:
+    ld a,(hl)
+    inc hl
+    cp a,e
+    jr nz,.hnext
+    ld a,(hl)
+    cp a,d
+    jr z,.scan                  ; duplicate hash
+.hnext:
+    inc hl
+    djnz .hchk
+.addh:
+    ld a,(gf_nh)
+    ld hl,0
+    ld l,a
+    add hl,hl
+    ld de,(gen_base)
+    add hl,de
+    ld de,T_GI
+    add hl,de
+    ld de,(gf_hash)
+    ld (hl),e
+    inc hl
+    ld (hl),d
+    ld hl,gf_nh
+    inc (hl)
+    jp .scan
+.isalnum:
+    cp a,'0'
+    jr c,.noal
+    cp a,'9'+1
+    ret c
+    cp a,'a'
+    jr c,.noal
+    cp a,'z'+1
+    ret c
+.noal:
+    or a,a
+    ret
+.match:
+    ld a,(gf_nh)
+    or a,a
+    ret z
+    xor a,a
+    ld (gf_best),a
+    ld hl,(gen_sec+3*SEC_FACTS)
+    inc hl
+    inc hl
+    inc hl
+    inc hl
+    ld (gf_dir),hl
+    ld hl,(gen_fcnt)
+    ld (gf_rem),hl
+.card:
+    ld hl,(gf_rem)
+    call nonzero
+    jp z,.matched
+    dec hl
+    ld (gf_rem),hl
+    ; Read directory entry: offset (3), n_kw (1), text_len (1), flags (1)
+    ld hl,(gf_dir)
+    ld de,(hl)                  ; offset (24-bit)
+    inc hl
+    inc hl
+    inc hl
+    ld a,(hl)                   ; n_kw
+    ld (gf_kw),a
+    inc hl
+    ld a,(hl)                   ; text_len
+    ld (gf_tlen),a
+    inc hl
+    inc hl                      ; skip flags
+    ld (gf_dir),hl
+    ld hl,(gen_sec+3*SEC_FACTS)
+    add hl,de
+    ld (gf_cptr),hl
+    xor a,a
+    ld (gf_score),a
+.kwloop:
+    ld a,(gf_kw)
+    or a,a
+    jr z,.kwdone
+    dec a
+    ld (gf_kw),a
+    ld hl,(gf_cptr)
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ld a,(hl)                   ; weight (1..3)
+    inc hl
+    ld (gf_cptr),hl
+    ld (gf_w),a
+    ; Search DE in T_GI[0..gf_nh-1]
+    ld hl,(gen_base)
+    ld bc,T_GI
+    add hl,bc
+    ld a,(gf_nh)
+    ld b,a
+.kfind:
+    ld a,(hl)
+    inc hl
+    cp a,e
+    jr nz,.knext
+    ld a,(hl)
+    cp a,d
+    jr z,.khit
+.knext:
+    inc hl
+    djnz .kfind
+    jr .kwloop
+.khit:
+    ld a,(gf_w)
+    ld hl,gf_score
+    add a,(hl)
+    ld (hl),a
+    jr .kwloop
+.kwdone:
+    ; Strict > so lowest card index wins ties; gf_cptr now points at card text.
+    ld a,(gf_best)
+    ld c,a
+    ld a,(gf_score)
+    cp a,c
+    jp z,.card
+    jp c,.card
+    ld (gf_best),a
+    ld hl,(gf_cptr)
+    ld (gf_bptr),hl
+    ld a,(gf_tlen)
+    ld (gf_blen),a
+    jp .card
+.matched:
+    ret
+
 ; ------------------------------------------------------------ sampling
 
-; T_L -> HL = token, as intref.sample with temperature 0.7.
+; T_L -> HL = token, as intref.sample.
 gen_sample:
-    ; With attention memory: one draw against the copy gate first.
+    ; Arch 5 & 6: collect unique no-repeat 3-gram blocked tokens into T_GI[0..gs_ngcnt-1]
+    ; before the copy branch so both gen_copy and vocab sampling enforce it.
+    xor a,a
+    ld (gs_ngcnt),a
+    ld a,(gen_arch)
+    cp a,5
+    jr nc,.ng_do
+    jp .copy_chk
+.ng_do:
+    ld a,(gen_nout)
+    cp a,3
+    jp c,.copy_chk
+    sub a,2
+    ld (gs_m),a                 ; limit = nout - 2
+    call gs_out
+    ld (gs_lv),hl               ; p0 = out[nout - 2]
+    ld a,(gs_m)
+    inc a
+    call gs_out
+    ld (gs_thr),hl              ; p1 = out[nout - 1]
+    xor a,a
+    ld (gs_i),a                 ; j = 0 .. nout - 3
+.ng_scan:
+    ld a,(gs_i)
+    ld hl,gs_m
+    cp a,(hl)
+    jp nc,.copy_chk
+    call gs_out
+    ld de,(gs_lv)
+    or a,a
+    sbc hl,de
+    jr nz,.ng_next
+    ld a,(gs_i)
+    inc a
+    call gs_out
+    ld de,(gs_thr)
+    or a,a
+    sbc hl,de
+    jr nz,.ng_next
+    ; Match at (j, j+1): candidate blocked token is out[j+2]
+    ld a,(gs_i)
+    add a,2
+    call gs_out
+    ld (gs_t),hl
+    ; Ignore specials already banned (0, 1, 2, 4)
+    ld a,h
+    or a,a
+    jr nz,.ng_dedup
+    ld a,l
+    cp a,TOK_NUM+1
+    jr nc,.ng_dedup
+    cp a,TOK_END
+    jr nz,.ng_next
+.ng_dedup:
+    ld a,(gs_ngcnt)
+    or a,a
+    jr z,.ng_add
+    ld b,a
+    ld hl,(gen_base)
+    ld de,T_GI
+    add hl,de
+    ld de,(gs_t)
+.ng_chk:
+    ld a,(hl)
+    inc hl
+    cp a,e
+    jr nz,.ng_cnext
+    ld a,(hl)
+    cp a,d
+    jr z,.ng_next               ; already collected
+.ng_cnext:
+    inc hl
+    djnz .ng_chk
+.ng_add:
+    ld a,(gs_ngcnt)
+    ld hl,0
+    ld l,a
+    add hl,hl
+    ld de,(gen_base)
+    add hl,de
+    ld de,T_GI
+    add hl,de
+    ld de,(gs_t)
+    ld (hl),e
+    inc hl
+    ld (hl),d
+    ld hl,gs_ngcnt
+    inc (hl)
+.ng_next:
+    ld hl,gs_i
+    inc (hl)
+    jp .ng_scan
+.copy_chk:
+    ; With attention memory (arch 2 & 5 only; arch 6/7 have no copy gate):
+    ld a,(gen_arch)
+    cp a,6
+    jr nc,.vocab
     ld a,(gen_mlen)
     or a,a
     jr z,.vocab
-    call gen_rand
+    ld a,(gen_arch)
+    cp a,5
+    jr nz,.g2
+    call gen_effg
+    jr .gdraw
+.g2:
     ld a,(gen_gate)
-    ld b,a
+.gdraw:
+    push af
+    call gen_rand
+    pop bc                      ; B = effective copy gate
     ld a,(gen_rng)
     cp a,b
     jr nc,.vocab
@@ -2142,7 +4446,7 @@ gen_sample:
     ld a,(gs_i)
     ld hl,gen_nout
     cp a,(hl)
-    jr nc,.top
+    jr nc,.ng_apply
     call gs_out
     ld (gs_t),hl
     ld a,(gs_from)
@@ -2166,6 +4470,11 @@ gen_sample:
     push hl
     ld hl,(hl)
     ld de,GEN_PEN
+    ld a,(gen_arch)
+    cp a,6
+    jr c,.subpen
+    ld de,GEN_PEN6
+.subpen:
     or a,a
     sbc hl,de
     ex de,hl
@@ -2175,6 +4484,40 @@ gen_sample:
     ld hl,gs_i
     inc (hl)
     jr .pen
+.ng_apply:
+    ld a,(gs_ngcnt)
+    or a,a
+    jr z,.top
+    ; Guard: apply only if gs_cnt < gen_vocab - 4 (at least 1 unbanned remains).
+    ld hl,(gen_vocab)
+    ld de,4
+    or a,a
+    sbc hl,de
+    ld de,0
+    ld e,a
+    or a,a
+    sbc hl,de
+    jr c,.top
+    jr z,.top
+    ld b,a
+    ld hl,(gen_base)
+    ld de,T_GI
+    add hl,de
+.ng_ban:
+    push bc
+    ld de,0
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    push hl
+    ex de,hl
+    call gs_logit
+    ld de,-4000000
+    ld (hl),de
+    pop hl
+    pop bc
+    djnz .ng_ban
 .top:
     ; Top 20 by logit, ties to the lower id. Of ids 0..4 only <end>.
     xor a,a
@@ -2226,7 +4569,14 @@ gen_sample:
     ld de,(gs_thr)
     jr .next
 .weights:
-    ; w_i = EXP[min(255, (min(best - L_i, 180000) * 93) >> 16)]
+    ; w_i = EXP[min(255, (min(best - L_i, 180000) * temp_q) >> 16)]
+    ld a,(gen_arch)
+    cp a,6
+    ld a,GEN_TEMPQ
+    jr c,.tqset
+    ld a,GEN_TEMPQ6
+.tqset:
+    ld (gs_tq),a
     xor a,a
     call gs_topl
     ld hl,(hl)
@@ -2245,6 +4595,28 @@ gen_sample:
     ld hl,(gs_lv)
     or a,a
     sbc hl,de
+    ; Arch 5 & 6 Min-P: zero weight if i >= 1 and best - L[i] > MINP_GAP.
+    ld a,(gen_arch)
+    cp a,5
+    jr z,.minp5
+    cp a,6
+    jr c,.expw
+    ld de,GEN_MINPGAP6+1
+    jr .minp_chk
+.minp5:
+    ld de,GEN_MINPGAP+1
+.minp_chk:
+    ld a,(gs_i)
+    or a,a
+    jr z,.expw
+    push hl
+    or a,a
+    sbc hl,de
+    pop hl
+    jr c,.expw
+    ld de,0
+    jr .setw
+.expw:
     ld de,180000
     or a,a
     sbc hl,de
@@ -2253,25 +4625,27 @@ gen_sample:
 .under:
     add hl,de
     ld (gen_tmp),hl
-    ; t2 + ((t0 >> 8) + t1) >> 8, with t_k = d_k * 93
+    ; t2 + ((t0 >> 8) + t1) >> 8, with t_k = d_k * gs_tq
+    ld a,(gs_tq)
+    ld c,a
     ld hl,0
     ld a,(gen_tmp)
     ld l,a
-    ld h,GEN_TEMPQ
+    ld h,c
     mlt hl
     ld de,0
     ld e,h
     ld hl,0
     ld a,(gen_tmp+1)
     ld l,a
-    ld h,GEN_TEMPQ
+    ld h,c
     mlt hl
     add hl,de
     ld e,h
     ld hl,0
     ld a,(gen_tmp+2)
     ld l,a
-    ld h,GEN_TEMPQ
+    ld h,c
     mlt hl
     add hl,de
     ld de,256
@@ -2285,6 +4659,7 @@ gen_sample:
 .index:
     ld a,l
     call gen_exp
+.setw:
     push de
     ld a,(gs_i)
     call gs_topw
@@ -2693,20 +5068,81 @@ ok:
 end macro
 
 ; HL = rows, DE = codes, BC = output offset in the work area. Tables at base.
-; When the tables cross a 64 KiB bank (gen_bank set by ai_GenStart), the
-; checked kernel here carries into the upper byte of HL between groups.
-; Otherwise the unchecked loop runs from cursor RAM (hot_rows*, below).
-macro gen_rows_def name, groups
-name:
-    ld a,groups
+;   gen_rows13:  13 contiguous groups, stride 0, init 0.
+;   gen_rows20:  stripe 0 (20 of 39), stride +19, init 0.
+;   gen_rows19:  stripe 1 (19 of 39), codes+20, stride +20, accumulate.
+;   gen_rows13a: stripe 0 (13 of 26), stride +13, init 0.
+;   gen_rows13b: stripe 1 (13 of 26), codes+13, stride +13, accumulate.
+;   gen_rows22a: stripe 0 (22 of 44), stride +22, init 0.
+;   gen_rows22b: stripe 1 (22 of 44), codes+22, stride +22, accumulate.
+gen_rows13:
+    ld a,0
+    ld (gen_racc),a
+    push hl
+    ld hl,0
+    ld (gen_rstride),hl
+    pop hl
+    ld a,13
     jr gen_rows
-end macro
-gen_rows_def gen_rows13, 13
-gen_rows_def gen_rows39, 39
-
-; A = groups (13 or 39). Without a bank crossing this runs the unrolled loop
-; in cursor RAM. Otherwise a compact loop carries into the upper byte of HL;
-; slower, but only for context buffers that put the tables across 64 KiB.
+gen_rows20:
+    ld a,0
+    ld (gen_racc),a
+    push hl
+    ld hl,19
+    ld (gen_rstride),hl
+    pop hl
+    ld a,20
+    jr gen_rows
+gen_rows19:
+    ld a,1
+    ld (gen_racc),a
+    push hl
+    ld hl,20
+    ld (gen_rstride),hl
+    add hl,de
+    ex de,hl
+    pop hl
+    ld a,19
+    jr gen_rows
+gen_rows13a:
+    ld a,0
+    ld (gen_racc),a
+    push hl
+    ld hl,13
+    ld (gen_rstride),hl
+    pop hl
+    ld a,13
+    jr gen_rows
+gen_rows13b:
+    ld a,1
+    ld (gen_racc),a
+    push hl
+    ld hl,13
+    ld (gen_rstride),hl
+    add hl,de
+    ex de,hl
+    pop hl
+    ld a,13
+    jr gen_rows
+gen_rows22a:
+    ld a,0
+    ld (gen_racc),a
+    push hl
+    ld hl,22
+    ld (gen_rstride),hl
+    pop hl
+    ld a,22
+    jr gen_rows
+gen_rows22b:
+    ld a,1
+    ld (gen_racc),a
+    push hl
+    ld hl,22
+    ld (gen_rstride),hl
+    add hl,de
+    ex de,hl
+    pop hl
+    ld a,22
 gen_rows:
     ld (hot_cnt),hl
     ld (gen_gcnt),a
@@ -2718,13 +5154,45 @@ gen_rows:
     ld a,(gen_bank)
     or a,a
     jr nz,.chk
+    push ix
+    ld ix,(hot_cnt)
+    ld hl,(gen_rstride)
+    ld (hot_stride),hl
     ld a,(gen_gcnt)
     cp a,13
-    jp z,hot_gen_rows13
-    jp hot_gen_rows39
+    ld hl,hot_g13
+    jr z,.gset
+    cp a,19
+    ld hl,hot_g19
+    jr z,.gset
+    cp a,20
+    ld hl,hot_g20
+    jr z,.gset
+    ld hl,hot_g22
+.gset:
+    ld a,(gen_racc)
+    or a,a
+    jr nz,.acc
+    ld (hot_jmp_z+1),hl
+    ld hl,hot_loop_z
+    ld (hot_next+1),hl
+    jp hot_start_z
+.acc:
+    ld (hot_jmp_a+1),hl
+    ld hl,hot_loop_a
+    ld (hot_next+1),hl
+    jp hot_start_a
 .chk:
     ld hl,(gen_tab)
+    ld a,(gen_racc)
+    or a,a
+    jr nz,.chk_acc
     ld bc,0
+    jr .chk_go
+.chk_acc:
+    ld c,(iy+0)
+    ld b,(iy+1)
+.chk_go:
     ld a,(gen_gcnt)
     ld (gen_gleft),a
 .group:
@@ -2736,6 +5204,9 @@ gen_rows:
     ld (iy+0),c
     ld (iy+1),b
     lea iy,iy+2
+    ld hl,(gen_rstride)
+    add hl,de
+    ex de,hl
     ld hl,(hot_cnt)
     dec hl
     ld (hot_cnt),hl
@@ -2749,120 +5220,196 @@ gen_rows:
 ; a fifth faster than in RAM. Assembled for CURSOR_RAM and kept free of
 ; library addresses (so it needs no relocation); gen_hot copies it in at the
 ; start of every reply, so a caller that uses the cursor in between is fine.
-macro hot_rows_def name, groups
-name:
-    ld hl,(hot_base)
-    ld bc,0
-    repeat groups
-        gen_group 0
-    end repeat
-    ld (iy+0),c
-    ld (iy+1),b
-    lea iy,iy+2
-    ld hl,(hot_cnt)
-    dec hl
-    ld (hot_cnt),hl
-    ld a,h
-    or a,l
-    jp nz,name
-    pop iy
-    ret
-end macro
-
 virtual at CURSOR_RAM
 hot_area::
 ; Lookup tables for B groups of five int8 inputs at HL, into DE (512-aligned).
-; Each input digit fills the next 2 thirds of the table from the first: +x
-; then -x, with the sign byte of x patched into the adc/sbc immediates.
+; Direct digit-0 store, zero-skip LDIR fast path, and 3x unrolled +x/-x loops
+; (size is always 3, 9, 27, 81) using IXL for sign_hi (zero SMC, zero EXX).
 gen_build:
+    push ix
     ld (gb_act),hl
     ld (gb_base),de
     ld a,b
     ld (gb_cnt),a
 .group:
+    ; Digit 0: store 0, +x0, -x0 directly (size starts at 3).
+    ld hl,(gb_act)
+    ld c,(hl)
+    inc hl
+    ld (gb_act),hl
     ld hl,(gb_base)
     xor a,a
-    ld (hl),a
+    ld (hl),a                   ; lo[0] = 0
+    inc l
+    ld (hl),c                   ; lo[1] = x0
+    inc l
+    sub a,c                     ; -x0, carry set iff c != 0
+    ld (hl),a                   ; lo[2] = -x0
+    push af                     ; save carry
+    ld a,c
+    rla
+    sbc a,a                     ; sign(x0)
+    ld b,a
     inc h
+    ld l,0
+    ld (hl),0                   ; hi[0] = 0
+    inc l
+    ld (hl),b                   ; hi[1] = sign(x0)
+    inc l
+    pop af                      ; restore borrow
+    ld a,0
+    sbc a,b                     ; hi[2] = 0 - sign(x0) - borrow
     ld (hl),a
-    inc a
+    ld a,3
     ld (gb_size),a
+    ld a,1
+    ld (gb_b3),a
 .digit:
     ld hl,(gb_act)
     ld a,(hl)
     inc hl
     ld (gb_act),hl
+    or a,a
+    jr nz,.nz
+    ; x == 0: copy [0..size-1] twice via a single 2*size LDIR per page.
+    ld a,(gb_size)
+    add a,a
+    ld bc,0
+    ld c,a
+    ld hl,(gb_base)
+    push hl
+    pop de
+    ld a,(gb_size)
+    ld e,a
+    push bc
+    ldir
+    pop bc
+    ld hl,(gb_base)
+    inc h
+    push hl
+    pop de
+    ld a,(gb_size)
+    ld e,a
+    ldir
+    jr .next_d
+.nz:
     ld c,a
     rla
     sbc a,a
-    ld (.hi1),a
-    ld (.hi2),a
+    ld ixl,a                    ; IXL = sign_hi (documented eZ80, zero SMC)
     ld a,(gb_size)
-    ld b,a
     ld hl,(gb_base)
     push hl
     pop de
     ld e,a
+    ld a,(gb_b3)                ; b = size / 3 (1, 3, 9, 27)
+    ld b,a
 .plus:
-    ld a,(hl)
-    add a,c
-    ld (de),a
-    inc h
-    inc d
-    ld a,(hl)
-    db $CE                      ; adc a,n
-.hi1: db 0
-    ld (de),a
-    dec h
-    dec d
-    inc l
-    inc e
+    repeat 3
+        ld a,(hl)
+        add a,c
+        ld (de),a
+        inc h
+        inc d
+        ld a,(hl)
+        adc a,ixl
+        ld (de),a
+        dec h
+        dec d
+        inc l
+        inc e
+    end repeat
     djnz .plus
-    ld a,(gb_size)
+    ; DE is already base + 2*size; reset L = 0 and run minus.
+    ld l,0
+    ld a,(gb_b3)
     ld b,a
-    add a,a
-    ld hl,(gb_base)
-    push hl
-    pop de
-    ld e,a
 .minus:
-    ld a,(hl)
-    sub a,c
-    ld (de),a
-    inc h
-    inc d
-    ld a,(hl)
-    db $DE                      ; sbc a,n
-.hi2: db 0
-    ld (de),a
-    dec h
-    dec d
-    inc l
-    inc e
+    repeat 3
+        ld a,(hl)
+        sub a,c
+        ld (de),a
+        inc h
+        inc d
+        ld a,(hl)
+        sbc a,ixl
+        ld (de),a
+        dec h
+        dec d
+        inc l
+        inc e
+    end repeat
     djnz .minus
+.next_d:
     ld a,(gb_size)
+    ld (gb_b3),a                ; next b3 = old size (3, 9, 27)
     ld b,a
     add a,a
     add a,b
     ld (gb_size),a
     cp a,243
-    jr nz,.digit
+    jp nz,.digit
     ld hl,(gb_base)
-    inc h
-    inc h
+    ld de,512
+    add hl,de
     ld (gb_base),hl
     ld hl,gb_cnt
     dec (hl)
-    jr nz,.group
+    jp nz,.group
+    pop ix
     ret
-    hot_rows_def hot_gen_rows13, 13
-    hot_rows_def hot_gen_rows39, 39
+
+; Tail-shared unrolled 22 / 20 / 19 / 13 group row kernel (22 groups total).
+; IX = row counter (1..2048); zero memory traffic per row.
+hot_loop_z:
+    ld hl,(hot_stride)
+    add hl,de
+    ex de,hl
+hot_start_z:
+    ld hl,(hot_base)
+    ld bc,0
+hot_jmp_z:
+    jp hot_g13                  ; patched by gen_rows
+hot_loop_a:
+    ld hl,(hot_stride)
+    add hl,de
+    ex de,hl
+hot_start_a:
+    ld hl,(hot_base)
+    ld c,(iy+0)
+    ld b,(iy+1)
+hot_jmp_a:
+    jp hot_g13                  ; patched by gen_rows
+hot_g22:
+    repeat 2
+        gen_group 0
+    end repeat
+hot_g20:
+    gen_group 0
+hot_g19:
+    repeat 6
+        gen_group 0
+    end repeat
+hot_g13:
+    repeat 13
+        gen_group 0
+    end repeat
+    ld (iy+0),c
+    ld (iy+1),b
+    lea iy,iy+2
+    dec ix
+    ld a,ixh
+    or a,ixl
+hot_next:
+    jp nz,hot_loop_z            ; patched by gen_rows
+    pop ix
+    pop iy
+    ret
+
 ; In place: v = sat16(rshift(v * M, k) + bias). BC = offset of int16 values
 ; in the work area, DE = params (M, k, bias16 per row), HL = rows.
-; Fast path, k = 7..15, on m = |S| * M (< 2^23, so m >> 7 fits 16 bits):
-;   positive  Q = ((m >> (k-1)) + 1) >> 1           = rshift(m, k)
-;   negative  Q = -(((m-1) >> (k-1)) + 1) >> 1)     = rshift(-m, k)
-; computed as v7 = m >> 7, shifted k-7 more, plus the last bit shifted out.
+; Two's-complement high product H16 = (b_s*M) + ((c_u*M)>>8), specialized for
+; k = 9 (51%), k = 8 (38%), k = 7 (11%), and k = 10..15. Bit-exact with intref.
 gen_params:
     ld (hp_cnt),hl
     push ix
@@ -2876,37 +5423,76 @@ gen_params:
 .row:
     ld a,(iy+1)
     sub a,7
-    jr c,.slow
-    ld (hp_k),a
-    ld e,(iy+0)
-    ld c,(ix+0)
-    ld b,(ix+1)
+    jp c,hot_slow
+    ld d,a                      ; D = k - 7
+    ld e,(iy+0)                 ; E = M
+    ld b,(ix+1)                 ; B = S_hi (signed)
+    ld h,b
+    ld l,e
+    mlt hl
     bit 7,b
-    jr nz,.neg
-    call .pos_q
-    bit 7,h
-    jr nz,.slow
-    jr .bias
-.neg:
-    xor a,a
-    sub a,c
-    ld c,a
-    sbc a,a
-    sub a,b
-    ld b,a
-    call .neg_q
-    bit 7,h
-    jr nz,.slow
-    xor a,a
-    sub a,l
-    ld l,a
-    sbc a,a
-    sub a,h
+    jr z,.pos
+    ld a,h
+    sub a,e
     ld h,a
+.pos:
+    ld c,(ix+0)                 ; C = S_lo
+    ld b,e                      ; B = M
+    mlt bc
+    ld a,l
+    add a,b
+    ld l,a
+    jr nc,.nc
+    inc h
+.nc:
+    ld a,d
+    cp a,2
+    jr z,.k9
+    jr c,.k78
+    dec a                       ; k >= 10: shift k - 8 times
+.shr:
+    sra h
+    rr l
+    dec a
+    jr nz,.shr
+    jr .round
+.k78:
+    or a,a
+    jr z,.k7
+    sla c                       ; k == 8: bit 7 of C -> carry
+    jr .round
+.k7:
+    ld a,h
+    add a,$3F
+    cp a,$7E
+    jp nc,hot_slow
+    sla c
+    rl l
+    rl h
+    sla c
+    jr .round
+.k9:
+    sra h
+    rr l
+.round:
+    jr nc,.bias
+    inc hl
 .bias:
     ld e,(iy+2)
     ld d,(iy+3)
-    call gen_addsat
+    ld a,l
+    add a,e
+    ld l,a
+    ld a,h
+    adc a,d
+    ld h,a
+    jp pe,.ovf
+    cp a,$80
+    jr nz,.store
+    ld a,l
+    or a,a
+    jr nz,.store
+    inc l
 .store:
     ld (ix+0),l
     ld (ix+1),h
@@ -2917,64 +5503,179 @@ gen_params:
     ld (hp_cnt),hl
     ld a,h
     or a,l
-    jr nz,.row
+    jp nz,.row
     pop iy
     pop ix
     ret
-.slow:
-    jp hot_slow                 ; library code: needs gen_mul and friends
-; B:C = |S|, E = M -> HL = Q (upper byte 0)
-.pos_q:
-    ld hl,0
-    ld h,b
-    ld l,e
-    mlt hl
-    ld b,e
-    mlt bc
-    jr .q
-.neg_q:
-    ld hl,0
-    ld h,b
-    ld l,e
-    mlt hl
-    ld b,e
-    mlt bc
-    ; m - 1; m >= 1 because S != 0 and M >= 1
-    ld a,c
-    sub a,1
-    ld c,a
-    jr nc,.q
-    ld a,b
-    or a,a
-    jr z,.dect
-    dec b
-    jr .q
-.dect:
-    dec hl
-.q:
-    ; m = 256 t + B:C. v7 = 2 (t + B) + bit 7 of C.
-    ld a,l
-    add a,b
-    ld l,a
-    jr nc,.nc
-    inc h
-.nc:
-    sla c
-    adc hl,hl
-    ld a,(hp_k)
-    or a,a
-    jr nz,.shr
-    sla c
-    jr .round
-.shr:
-    srl h
-    rr l
+.ovf:
+    bit 7,d
+    jr nz,.ovf_neg
+    ld hl,32767
+    jr .store
+.ovf_neg:
+    ld hl,-32767
+    jr .store
+
+; Attention scores in cursor RAM: HL = T_MEM+2, DE = T_L, IY = T_KSUM, A = mlen,
+; hot_q = T_Q (q+128). 4x unrolled unsigned MACs, zero shadow registers.
+hot_att_score:
+    ld (hot_out),de
+    ld (gb_cnt),a
+    push ix
+.entry:
+    ld de,(hot_q)
+    ld ix,0
+    ld bc,0
+    ld a,8
+    ld (gb_size),a
+.term:
+    repeat 4
+        ld b,(hl)
+        inc hl
+        ld a,(de)
+        inc de
+        ld c,a
+        mlt bc
+        add ix,bc
+    end repeat
+    ld a,(gb_size)
     dec a
-    jr nz,.shr
-.round:
-    ld de,0
-    adc hl,de
+    ld (gb_size),a
+    jr nz,.term
+    inc hl
+    inc hl
+    ex de,hl
+    lea hl,ix+0
+    ld bc,(iy+0)
+    or a,a
+    sbc hl,bc
+    lea iy,iy+3
+    ex de,hl
+    push hl
+    ld hl,(hot_out)
+    ld (hl),de
+    inc hl
+    inc hl
+    inc hl
+    ld (hot_out),hl
+    pop hl
+    ld a,(gb_cnt)
+    dec a
+    ld (gb_cnt),a
+    jr nz,.entry
+    pop ix
     ret
+
+; Logit assembly in cursor RAM: IX = T_L+1024, IY = T_L, hot_emag = EMAG,
+; hot_lbias = LBIAS-1, hot_cnt = vocab.
+hot_logit_v:
+    xor a,a
+    ld (hot_glt),a
+.v:
+    ld hl,(hot_emag)
+    ld a,(hl)
+    inc hl
+    ld (hot_emag),hl
+    ld b,(ix+1)
+    ld hl,0
+    ld h,b
+    ld l,a
+    mlt hl
+    bit 7,b
+    jr z,.bpos
+    ld e,a
+    ld a,h
+    sub a,e
+    ld h,a
+    ld a,e
+.bpos:
+    ld (hot_glt+1),hl
+    ld de,0
+    ld e,(ix+0)
+    ld d,a
+    mlt de
+    ld hl,(hot_glt)
+    add hl,de
+    ex de,hl
+    ld hl,(hot_lbias)
+    ld bc,(hl)
+    inc hl
+    inc hl
+    ld (hot_lbias),hl
+    ld c,0
+    ex de,hl
+    add hl,bc
+    ld (iy+0),hl
+    lea ix,ix+2
+    lea iy,iy+3
+    ld hl,(hot_cnt)
+    dec hl
+    ld (hot_cnt),hl
+    ld a,h
+    or a,l
+    jr nz,.v
+    ret
+
+hot_code := $-$$
+; Jumps into the library, completed from hot_vecs by gen_hot.
+hot_slow: rb 4
+hot_size := $-$$
+; Reply-time variables, not copied.
+hot_base: dl 0                  ; the tables (gen_tab)
+hot_work: dl 0                  ; the work area (gen_base)
+hot_cnt: dl 0
+gb_act: dl 0
+gb_base: dl 0
+gb_cnt: db 0
+gb_size: db 0
+gb_b3: db 0
+hot_glt: db 0,0,0,0
+; Disjoint aliases (never live concurrently with gen_build / each other):
+hp_cnt := hot_cnt
+hot_stride := gb_act
+hot_q := gb_act
+hot_out := gb_base
+hot_emag := gb_act
+hot_lbias := gb_base
+hot_end := $-$$
+    load hot_bytes: hot_code from $$
+end virtual
+repeat 1, n: hot_size
+    display "hot code: ", `n, " bytes", 10
+end repeat
+assert hot_size <= HOT_LIMIT & hot_end <= HOT_LIMIT
+
+; Save & disable PL111 hardware cursor ($E30C00 bit 0), copy hot code into
+; cursor RAM ($E30800).
+gen_hot:
+    ld a,($E30C00)
+    bit 0,a
+    jr z,.copy
+    ld (gen_crsr),a
+    res 0,a
+    ld ($E30C00),a
+.copy:
+    ld hl,hot_image
+    ld de,CURSOR_RAM
+    ld bc,hot_size
+    ldir
+    ld hl,(gen_tab)
+    ld (hot_base),hl
+    ld hl,(gen_base)
+    ld (hot_work),hl
+    ret
+
+; Restore PL111 hardware cursor enable if gen_hot disabled it.
+gen_unhot:
+    ld a,(gen_crsr)
+    bit 0,a
+    ret z
+    ld ($E30C00),a
+    xor a,a
+    ld (gen_crsr),a
+    ret
+hot_image: db hot_bytes
+hot_vecs: jp gen_params_slow
 
 ; HL = sat16(HL + DE), 16-bit signed, -32767..32767.
 gen_addsat:
@@ -3000,42 +5701,6 @@ gen_addsat:
 .neg:
     ld hl,-32767
     ret
-
-hot_code := $-$$
-; Jumps into the library, completed from hot_vecs by gen_hot.
-hot_slow: rb 4
-hot_size := $-$$
-; Reply-time variables, not copied. They may overlap api_buf (save/load only).
-hot_base: dl 0                  ; the tables (gen_tab)
-hot_work: dl 0                  ; the work area (gen_base)
-hot_cnt: dl 0
-gb_act: dl 0
-gb_base: dl 0
-gb_cnt: db 0
-gb_size: db 0
-hot_end := $-$$
-; gen_params never runs inside the row or table kernels: it shares their counters.
-hp_cnt := hot_cnt
-hp_k := gb_cnt
-    load hot_bytes: hot_code from $$
-end virtual
-repeat 1, n: hot_size
-    display "hot code: ", `n, " bytes", 10
-end repeat
-assert hot_size <= HOT_LIMIT & hot_end <= 1024
-
-gen_hot:
-    ld hl,hot_image
-    ld de,CURSOR_RAM
-    ld bc,hot_size
-    ldir
-    ld hl,(gen_tab)
-    ld (hot_base),hl
-    ld hl,(gen_base)
-    ld (hot_work),hl
-    ret
-hot_image: db hot_bytes
-hot_vecs: jp gen_params_slow
 
 ; gen_params rows outside the fast path, k < 7 or a 16-bit overflow.
 gen_params_slow:
@@ -3092,7 +5757,13 @@ gen_half:
     ld a,l
     jr z,.look
     xor a,a
-    jr .look
+.look:
+    ld hl,0
+    ld l,a
+    add hl,bc
+    ld a,(hl)
+    or a,a
+    ret
 .upper:
     ld a,h
     or a,a
@@ -3101,16 +5772,11 @@ gen_half:
     jr z,.mirror
     xor a,a
 .mirror:
-    call .look
-    scf
-    ret
-.look:
-    push hl
     ld hl,0
     ld l,a
     add hl,bc
     ld a,(hl)
-    pop hl
+    scf
     ret
 
 ; A = index 0..255 -> DE = EXP[A] (clean 24-bit). High bytes are 0 from 45.
@@ -3305,14 +5971,38 @@ gen_open:
     ldir
     ld a,(api_pack)
     or a,a
-    ret z
+    jr z,gen_opt_counts
     ld a,1
     ld (gen_pm),a
     ld hl,api_pack
     call gen_open1
     or a,a
     ret nz
-    jp gen_xset
+    call gen_xset
+gen_opt_counts:
+    ld hl,0
+    ld (gen_ngcnt),hl
+    ld (gen_fcnt),hl
+    ld hl,(gen_sec+3*SEC_NGRAM)
+    call nonzero
+    jr z,.fc
+    ld de,0
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    ld (gen_ngcnt),de
+.fc:
+    ld hl,(gen_sec+3*SEC_FACTS)
+    call nonzero
+    jr z,.ok
+    ld de,0
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    ld (gen_fcnt),de
+.ok:
+    xor a,a
+    ret
 gen_open1:
     ld (gen_pname),hl
     ld de,read_mode
@@ -3352,7 +6042,11 @@ gen_open1:
     or a,a
     ret z
 .bad:
+    push af
     call gen_close
+    pop af
+    cp a,8
+    ret z
     ld a,6
     ret
 
@@ -3393,26 +6087,16 @@ gen_parse:
     inc hl
     inc de
     djnz .magic
-    ld a,(gen_pm)               ; type: 2 language; subject: 0 educational, 1 dev
+    ld a,(gen_pm)               ; type: 2 language, 0 subject
     or a,a
     ld a,2
     jr z,.type
-    ld a,(hl)
-    cp a,2
-    jp nc,gen_bad
+    xor a,a
 .type:
     cp a,(hl)
     jp nz,gen_bad
-    ld (gen_ptype),a
     inc hl
     ld bc,6
-    dec a
-    jr nz,.unsigned
-    ld (gen_sig),hl             ; dev: the signature, then the body
-    ld bc,MD_SIG_LEN
-    add hl,bc
-    ld bc,6+MD_SIG_LEN
-.unsigned:
     ld (gen_body),hl
     ld de,(hl)
     ld (gen_blen),de
@@ -3432,33 +6116,13 @@ gen_parse:
     inc hl
     inc hl
     inc hl
-    xor a,a
-    ld (gen_flags),a
-    ld a,(gen_ptype)
-    dec a
-    jr z,.dev
     ld a,(hl)
     inc hl
     or a,(hl)
     inc hl
-    or a,(hl)                   ; flags and key id must be zero
+    or a,(hl)                   ; reserved: must be zero
     inc hl
     jp nz,gen_bad
-    jr .flagged
-.dev:
-    ld a,(hl)                   ; capability flags: bits 0..3 only
-    ld (gen_flags),a
-    and a,$F0
-    inc hl
-    or a,(hl)
-    inc hl
-    jp nz,gen_bad
-    ld a,(hl)                   ; key id
-    inc hl
-    ld (gen_keyid),a
-    cp a,MD_NKEYS
-    jp nc,gen_bad
-.flagged:
     inc hl
     inc hl
     ld de,(gen_pname)
@@ -3494,15 +6158,22 @@ gen_parse:
     ld a,(gen_pm)
     or a,a
     jp nz,.xhead
-    ld a,(hl)                   ; architecture 1, or 2 with attention
+    ld a,(hl)                   ; architecture 1, 2 (attn), 5 (attn v2), or 6 (word2)
     inc hl
     ld (gen_arch),a
+    cp a,5
+    jr z,.arch_ok
+    cp a,6
+    jr z,.arch_ok
+    cp a,7
+    jr z,.arch_ok
     dec a
     cp a,2
     jp nc,gen_bad
+.arch_ok:
     ld de,4
     add hl,de
-    ld de,0                     ; vocabulary 6..1024
+    ld de,0                     ; vocabulary 6..1024 (or 6..2048 for arch 6)
     ld e,(hl)
     inc hl
     ld d,(hl)
@@ -3518,28 +6189,81 @@ gen_parse:
     push hl
     ld hl,(gen_vocab)
     ld de,GEN_VMAX+1
+    ld a,(gen_arch)
+    cp a,6
+    jr c,.vchk_max
+    ld de,GEN_VMAX6+1
+.vchk_max:
     or a,a
     sbc hl,de
     pop hl
     jp nc,gen_bad
-.dims:
+    ; Check E, H, L according to gen_arch and save them for subject packs.
+    ld a,(gen_arch)
+    cp a,6
+    jr z,.dims6
     ld a,(hl)
     inc hl
     cp a,GEN_EMB
     jp nz,gen_bad
+    ld (gen_emb),a
     ld a,(hl)
     inc hl
     cp a,GEN_H
     jp nz,gen_bad
+    ld (gen_h),a
     ld a,(hl)
     inc hl
     cp a,1
     jp nz,gen_bad
-    ld a,(hl)                   ; maximum reply tokens 1..64
+    ld (gen_layers),a
+    jr .maxrep
+.dims6:
+    ld a,(hl)
+    inc hl
+    cp a,GEN_EMB6
+    jp nz,gen_bad
+    ld (gen_emb),a
+    ld a,(hl)
+    inc hl
+    cp a,GEN_H6
+    jp nz,gen_bad
+    ld (gen_h),a
+    ld a,(hl)
+    inc hl
+    cp a,2
+    jp nz,gen_bad
+    ld (gen_layers),a
+    jr .maxrep
+.xdims:
+    ; Subject pack dims must match the open AILANG.
+    ld a,(hl)
+    inc hl
+    ld de,gen_emb
+    ex de,hl
+    cp a,(hl)
+    ex de,hl
+    jp nz,gen_bad
+    ld a,(hl)
+    inc hl
+    ld de,gen_h
+    ex de,hl
+    cp a,(hl)
+    ex de,hl
+    jp nz,gen_bad
+    ld a,(hl)
+    inc hl
+    ld de,gen_layers
+    ex de,hl
+    cp a,(hl)
+    ex de,hl
+    jp nz,gen_bad
+.maxrep:
+    ld a,(hl)                   ; maximum reply tokens 1..192
     inc hl
     or a,a
     jp z,gen_bad
-    cp a,65
+    cp a,193
     jp nc,gen_bad
     ld c,a
     ld a,(gen_pm)
@@ -3548,15 +6272,64 @@ gen_parse:
     ld a,c
     ld (gen_maxrep),a
 .parts:
-    ld a,(hl)                   ; parts: none yet
+    ; Parts: 0..3 for AILANG, 0 for subject packs.
+    ld a,(hl)
     inc hl
+    ld (gen_k),a
+    ld a,(gen_pm)
+    or a,a
+    jr z,.parts_lang
+    ld a,(gen_k)
     or a,a
     jp nz,gen_bad
-    ld a,(hl)                   ; sections 1..16
+    jr .sections_hdr
+.parts_lang:
+    ; Part 0 = this main AppVar.
+    ld de,(gen_body)
+    ld (gen_pbody),de
+    ld de,(gen_blen)
+    ld (gen_pblen),de
+    ld a,(gen_k)
+    or a,a
+    jr z,.sections_hdr
+    cp a,4
+    jp nc,gen_bad
+    ld a,1
+    ld (gen_pidx),a
+.part_loop:
+    ; Each part descriptor is 8-byte name + 4-byte expected CRC-32.
+    push hl
+    ld de,gen_pbuf
+    ld bc,8
+    ldir
+    xor a,a
+    ld (de),a
+    ld de,gen_pcrc
+    ld bc,4
+    ldir
+    pop hl
+    ld de,12
+    add hl,de
+    push hl                     ; save main header cursor
+    call gen_open_part
+    pop hl
+    or a,a
+    ret nz                      ; propagates 8 (missing part) or 6 (damaged part)
+    ld a,(gen_pidx)
+    inc a
+    ld (gen_pidx),a
+    ld de,gen_k
+    ex de,hl
+    cp a,(hl)
+    ex de,hl
+    jr c,.part_loop
+    jr z,.part_loop
+.sections_hdr:
+    ld a,(hl)                   ; sections 1..SEC_COUNT
     inc hl
     or a,a
     jp z,gen_bad
-    cp a,17
+    cp a,SEC_COUNT+1
     jp nc,gen_bad
     ld (gen_cnt),a
     ; Data must start after the table: offset of HL + 8 * count.
@@ -3572,10 +6345,10 @@ gen_parse:
     add hl,hl
     add hl,de
     ld (gen_dmin),hl
-    ; Clear section slots (the subject pack adds its own).
+    ; Clear section slots (the subject pack adds/overrides its own).
     ld a,(gen_pm)
     or a,a
-    jr nz,.section_pop
+    jr nz,.xclear
     ld hl,gen_sec
     ld (hl),0
     push hl
@@ -3583,10 +6356,14 @@ gen_parse:
     inc de
     ld bc,6*(SEC_COUNT+1)-1
     ldir
+    jr .section_pop
+.xclear:
+    xor a,a
+    ld (gen_xseen),a
 .section_pop:
     pop hl
 .section:
-    ld a,(hl)                   ; type 1..11, once each
+    ld a,(hl)                   ; section type 1..SEC_COUNT
     inc hl
     or a,a
     jp z,gen_bad
@@ -3594,17 +6371,51 @@ gen_parse:
     jp nc,gen_bad
     ld bc,0
     ld c,a
-    cp a,SEC_XPERT              ; in subject packs only, and only that
     ld a,(gen_pm)
-    jr z,.xsec
-    xor a,1
-.xsec:
     or a,a
+    jr nz,.xallow
+    ; AILANG: reject subject-only sections (SEC_XPERT, SEC_FACTS).
+    ld a,c
+    cp a,SEC_XPERT
     jp z,gen_bad
-    ld a,(hl)                   ; part 0
-    inc hl
-    or a,a
+    cp a,SEC_FACTS
+    jp z,gen_bad
+    jr .sec_part
+.xallow:
+    ; AISUBJ: allow SEC_XPERT (bit 0), SEC_NGRAM (bit 1), SEC_FACTS (bit 2), once each.
+    ld a,c
+    cp a,SEC_XPERT
+    jr z,.xbit0
+    cp a,SEC_NGRAM
+    jr z,.xbit1
+    cp a,SEC_FACTS
     jp nz,gen_bad
+    ld a,4
+    jr .xbit
+.xbit1:
+    ld a,2
+    jr .xbit
+.xbit0:
+    ld a,1
+.xbit:
+    ld d,a
+    ld a,(gen_xseen)
+    and a,d
+    jp nz,gen_bad               ; duplicate section inside AISUBJ
+    ld a,(gen_xseen)
+    or a,d
+    ld (gen_xseen),a
+.sec_part:
+    ld a,(hl)                   ; part index 0..gen_k (must be 0 for AISUBJ)
+    inc hl
+    ld (gen_spart),a
+    ld de,gen_k
+    ex de,hl
+    cp a,(hl)
+    ex de,hl
+    jr z,.spart_ok
+    jp nc,gen_bad
+.spart_ok:
     ld de,(hl)                  ; offset (24-bit; the next byte is overwritten below)
     inc hl
     inc hl
@@ -3616,7 +6427,11 @@ gen_parse:
     inc hl
     ld (gen_slen),de
     push hl
-    ; offset >= data start, offset + length <= body length - 4
+    ; Look up part base (gen_pbody[p]) and max end (gen_blen-4 for p=0, gen_pblen[p] for p>0).
+    ld a,(gen_spart)
+    or a,a
+    jr nz,.sec_in_part
+    ; Part 0 (main body): offset >= gen_dmin, offset + len <= gen_blen - 4
     ld hl,(gen_soff)
     ld de,(gen_dmin)
     or a,a
@@ -3636,17 +6451,58 @@ gen_parse:
     or a,a
     sbc hl,de
     jp c,.bad_pop
-    ; Slot must be empty; store pointer and length.
+    ld de,(gen_body)
+    jr .sec_have_base
+.sec_in_part:
+    ; Part p (1..3): offset >= 12, offset + len <= gen_pblen[p]
+    push bc
+    ld b,3
+    ld c,a
+    mlt bc
+    ld hl,gen_pbody
+    add hl,bc
+    ld de,(hl)
+    ld (gen_sbase),de
+    ld hl,gen_pblen
+    add hl,bc
+    ld de,(hl)
+    ld (gen_sblen),de
+    pop bc
+    ld hl,(gen_soff)
+    ld de,12
+    or a,a
+    sbc hl,de
+    jp c,.bad_pop
+    ld hl,(gen_soff)
+    ld de,(gen_slen)
+    add hl,de
+    jp c,.bad_pop
+    ex de,hl
+    ld hl,(gen_sblen)
+    or a,a
+    sbc hl,de
+    jp c,.bad_pop
+    ld de,(gen_sbase)
+.sec_have_base:
+    ; Store pointer and length (AILANG rejects duplicate slot; AISUBJ already
+    ; checked duplicates via gen_xseen and may override AILANG's SEC_NGRAM).
+    push de                     ; save part body base
     ld b,3
     mlt bc
     ld hl,gen_sec
     add hl,bc
+    ld a,(gen_pm)
+    or a,a
+    jr nz,.store_sec
     push hl
     ld hl,(hl)
     call nonzero
     pop hl
-    jp nz,.bad_pop
-    ld de,(gen_body)
+    jr z,.store_sec
+    pop de
+    jp .bad_pop
+.store_sec:
+    pop de                      ; DE = part body base
     push hl
     ld hl,(gen_soff)
     add hl,de
@@ -3665,9 +6521,16 @@ gen_parse:
     ld a,(gen_pm)
     or a,a
     jp nz,.xtail
-    ; Every section present with its exact length (VOCAB checked below).
+    ; Every required section present with its exact length (VOCAB checked below).
+    ld a,(gen_arch)
+    cp a,6
+    jr z,.need6
     ld hl,gen_need
     ld b,NEED_COUNT
+    jr .need
+.need6:
+    ld hl,gen_need6
+    ld b,NEED6_COUNT
 .need:
     push bc
     ld a,(hl)
@@ -3717,15 +6580,44 @@ gen_parse:
     pop hl
     pop bc
     djnz .need
-    ; ATTN: exactly in arch 2, with its fixed length.
+    ; Arch 6 already checked ATTN + IX2..HH2P in gen_need6.
+    ld a,(gen_arch)
+    cp a,6
+    jr z,.attn
+    ; Arch 1/2/5 must not carry layer-2 sections.
+    ld hl,(gen_sec+3*SEC_IX2)
+    call nonzero
+    jp nz,gen_bad
+    ld hl,(gen_sec+3*SEC_IX2P)
+    call nonzero
+    jp nz,gen_bad
+    ld hl,(gen_sec+3*SEC_HH2)
+    call nonzero
+    jp nz,gen_bad
+    ld hl,(gen_sec+3*SEC_HH2P)
+    call nonzero
+    jp nz,gen_bad
+    ; ATTN: arch 2/5 have A_SIZE (with copy gate), arch 7 has A_COPY (no copy gate).
     ld hl,(gen_sec+3*SEC_ATTN)
     call nonzero
     ld a,(gen_arch)
     jr z,.noattn
+    cp a,7
+    jr z,.attn_len7
     cp a,2
+    jr z,.attn_len
+    cp a,5
     jp nz,gen_bad
+.attn_len:
     ld hl,(gen_sec+3*(SEC_COUNT+1+SEC_ATTN))
     ld de,A_SIZE
+    or a,a
+    sbc hl,de
+    jp nz,gen_bad
+    jr .attn
+.attn_len7:
+    ld hl,(gen_sec+3*(SEC_COUNT+1+SEC_ATTN))
+    ld de,A_COPY
     or a,a
     sbc hl,de
     jp nz,gen_bad
@@ -3784,19 +6676,31 @@ gen_parse:
     sbc.s hl,de
     pop hl
     jp nz,gen_bad
-    jp .dims
+    jp .xdims
 .xtail:
+    ld a,(gen_xseen)
+    bit 0,a
+    jp z,gen_bad
     ld hl,(gen_sec+3*(SEC_COUNT+1+SEC_XPERT))
+    ld a,(gen_arch)
+    cp a,6
+    jr z,.xsize6
     ld de,X_SIZE0
     ld a,(gen_xarch)
     or a,a
     jr z,.xsize
     ld de,X_SIZE1
+    jr .xsize
+.xsize6:
+    ld a,(gen_xarch)
+    or a,a
+    jp nz,gen_bad               ; arch 6 supports U = 64 experts
+    ld de,X6_SIZE0
 .xsize:
     or a,a
     sbc hl,de
     jp nz,gen_bad
-    ; body CRC once per data address
+    ; body CRC + optional section checks once per data address
     ld hl,(gen_body)
     ld de,(gen_xvat)
     or a,a
@@ -3812,12 +6716,20 @@ gen_parse:
 .xverify:
     call gen_bcrc
     jp nz,gen_bad
-    ld a,(gen_ptype)
-    dec a
-    jr nz,.xcache
-    call gen_sigok
+    ld a,(gen_xseen)
+    bit 1,a
+    jr z,.xchkf
+    call gen_ngcheck
+    or a,a
     jp nz,gen_bad
-.xcache:
+.xchkf:
+    ld a,(gen_xseen)
+    bit 2,a
+    jr z,.xok
+    call gen_fcheck
+    or a,a
+    jp nz,gen_bad
+.xok:
     ld hl,(gen_body)
     ld (gen_xvat),hl
     ld hl,(gen_blen)
@@ -3841,34 +6753,167 @@ gen_bad:
     ld a,6
     ret
 
-; Dev pack: ML-DSA-44 signature over the body under key gen_keyid, with the
-; gen_tab area as workspace. Z (A = 0) if valid. Runs gen_hot again.
-gen_sigok:
-    ld a,(gen_keyid)
-    call md_key
-    call nonzero
-    jr z,.none
-    ld (md_pk),hl
-    ld hl,(gen_sig)
-    ld (md_sig),hl
-    ld hl,(gen_body)
-    ld (md_msg),hl
-    ld hl,(gen_blen)
-    ld (md_mlen),hl
-    ld hl,md_dctx
-    ld (md_ctx),hl
-    ld a,md_dctx_len
-    ld (md_clen),a
-    ld hl,(gen_tab)
-    call md_verify
-    push af
-    call gen_hot
-    pop af
-    ret
-.none:
-    ld a,6
+; Open & validate part AppVar named in gen_pbuf (part index gen_pidx = 1..3,
+; expected whole-file CRC-32 in gen_pcrc). Closes handle immediately to stay
+; well within fileioc's 5-slot limit; caches CRC per (data_ptr, size).
+; Returns A = 0 on success, 8 if missing, 6 if damaged/mismatched.
+gen_open_part:
+    ld de,read_mode
+    ld hl,gen_pbuf
+    push de
+    push hl
+    call ti_Open
+    pop hl
+    pop hl
     or a,a
+    jr nz,.opened
+    ld a,8                      ; missing part -> AI_ERR_NO_LANGUAGE
     ret
+.opened:
+    ld bc,0
+    ld c,a
+    push bc
+    call ti_GetSize
+    ld (gen_psize),hl
+    call ti_GetDataPtr
+    ld (gen_pdata),hl
+    call ti_Close               ; release slot immediately; pointer stays valid
+    pop bc
+    ld hl,(gen_pdata)
+    call nonzero
+    jp z,gen_bad
+    ; Minimum part file: 6-byte prefix + 12-byte part header = 18 bytes.
+    ld hl,(gen_psize)
+    ld de,18
+    or a,a
+    sbc hl,de
+    jp c,gen_bad
+    ; Prefix: 'LAIP', 3, 3 (type = part)
+    ld hl,(gen_pdata)
+    ld de,gen_magic
+    ld b,5
+.pmagic:
+    ld a,(de)
+    cp a,(hl)
+    jp nz,gen_bad
+    inc hl
+    inc de
+    djnz .pmagic
+    ld a,(hl)
+    cp a,3
+    jp nz,gen_bad
+    inc hl
+    ; Body starts at pdata + 6; body_len == psize - 6 >= 12
+    ld (gen_sbase),hl
+    ld de,(hl)
+    ld (gen_sblen),de
+    push hl
+    ld hl,(gen_psize)
+    ld bc,6
+    or a,a
+    sbc hl,bc
+    or a,a
+    sbc hl,de
+    pop hl
+    jp nz,gen_bad
+    ; Back-reference: main name (8 bytes) == gen_name ('AILANG\0\0'), part_num == gen_pidx
+    inc hl
+    inc hl
+    inc hl
+    ld de,gen_name
+    ld b,8
+.pback:
+    ld a,(de)
+    cp a,(hl)
+    jp nz,gen_bad
+    inc hl
+    inc de
+    djnz .pback
+    ld a,(gen_pidx)
+    cp a,(hl)
+    jp nz,gen_bad
+    ; Store gen_pbody[pidx] and gen_pblen[pidx]
+    ld bc,0
+    ld c,a
+    ld b,3
+    mlt bc
+    ld hl,gen_pbody
+    add hl,bc
+    ld de,(gen_sbase)
+    ld (hl),de
+    ld hl,gen_pblen
+    add hl,bc
+    ld de,(gen_sblen)
+    ld (hl),de
+    ; Cached CRC-32 check over whole part file (gen_pdata, gen_psize)
+    ld a,(gen_pidx)
+    dec a
+    ld bc,0
+    ld c,a
+    ld b,3
+    mlt bc
+    ld hl,gen_pvat
+    add hl,bc
+    ld de,(hl)
+    ld hl,(gen_pdata)
+    or a,a
+    sbc hl,de
+    jr nz,.pverify
+    ld hl,gen_pvlen
+    add hl,bc
+    ld de,(hl)
+    ld hl,(gen_psize)
+    or a,a
+    sbc hl,de
+    jr z,.pgood
+.pverify:
+    ; Invalidate cache slot first
+    ld hl,gen_pvat
+    add hl,bc
+    ld de,0
+    ld (hl),de
+    push iy
+    ld hl,(gen_psize)
+    push hl
+    pop iy
+    ld hl,(gen_pdata)
+    call gen_crc32
+    pop iy
+    ld hl,gen_pcrc
+    ld a,c
+    cp a,(hl)
+    jp nz,gen_bad
+    inc hl
+    ld a,b
+    cp a,(hl)
+    jp nz,gen_bad
+    inc hl
+    ld a,e
+    cp a,(hl)
+    jp nz,gen_bad
+    inc hl
+    ld a,d
+    cp a,(hl)
+    jp nz,gen_bad
+    ; Cache verified (gen_pdata, gen_psize)
+    ld a,(gen_pidx)
+    dec a
+    ld bc,0
+    ld c,a
+    ld b,3
+    mlt bc
+    ld hl,gen_pvat
+    add hl,bc
+    ld de,(gen_pdata)
+    ld (hl),de
+    ld hl,gen_pvlen
+    add hl,bc
+    ld de,(gen_psize)
+    ld (hl),de
+.pgood:
+    xor a,a
+    ret
+
 
 ; DE = D:E as clean 24-bit.
 gen_u16_de:
@@ -3930,6 +6975,9 @@ gen_verify:
     call nonzero
     pop hl
     jr nz,.bias
+    call gen_ngcheck
+    or a,a
+    jr nz,gen_vbad
     xor a,a
     ret
 gen_vbad:
@@ -3937,6 +6985,288 @@ gen_vbad:
     or a,a
     ret
 gen_tcrc: dd GEN_TCRC
+
+; Validate SEC_NGRAM (section 15) if present: header, exact length 4+12*count,
+; strictly ascending keys <= $0FFFFF, valid slots (boost6 1..63, tok < vocab), pad 0.
+gen_ngcheck:
+    ld hl,(gen_sec+3*SEC_NGRAM)
+    call nonzero
+    ld a,0
+    ret z
+    ; len >= 4
+    ld hl,(gen_sec+3*(SEC_COUNT+1+SEC_NGRAM))
+    ld de,4
+    or a,a
+    sbc hl,de
+    jp c,.bad
+    ld hl,(gen_sec+3*SEC_NGRAM)
+    ld de,0
+    ld e,(hl)
+    inc hl
+    ld d,(hl)                   ; DE = count
+    inc hl
+    ld a,(hl)
+    inc hl
+    or a,(hl)                   ; reserved == 0
+    jp nz,.bad
+    inc hl
+    ld (gf_p),hl                ; entry cursor
+    ; count <= NGRAM_MAX (4096)
+    push de
+    ex de,hl
+    ld de,NGRAM_MAX+1
+    or a,a
+    sbc hl,de
+    pop de
+    jp nc,.bad
+    ; sec_len == 4 + 12 * count
+    push de
+    push de
+    pop hl
+    add hl,hl
+    add hl,de
+    add hl,hl
+    add hl,hl
+    ld de,4
+    add hl,de
+    ex de,hl
+    ld hl,(gen_sec+3*(SEC_COUNT+1+SEC_NGRAM))
+    or a,a
+    sbc hl,de
+    pop de
+    jp nz,.bad
+    ld (gf_rem),de
+    xor a,a
+    ld (gf_nh),a                ; 0 = first entry (no prev_key yet)
+.entry:
+    ld hl,(gf_rem)
+    call nonzero
+    ld a,0
+    ret z
+    dec hl
+    ld (gf_rem),hl
+    ld hl,(gf_p)
+    ld de,(hl)                  ; uint24 key
+    inc hl
+    inc hl
+    inc hl
+    ; key <= $0FFFFF (arch 1..5, byte 2 < 16) or <= $3FFFFF (arch 6, byte 2 < 64)
+    ld (gn_key),de
+    ld a,(gen_arch)
+    cp a,6
+    ld c,16
+    jr c,.kmax
+    ld c,64
+.kmax:
+    ld a,(gn_key+2)
+    cp a,c
+    jr nc,.bad
+    ld a,(gf_nh)
+    or a,a
+    jr z,.first
+    ; Strictly ascending: key > prev_key (prev_key < key -> carry set on prev - key)
+    push hl
+    ld hl,(gn_lo)               ; prev_key
+    or a,a
+    sbc hl,de
+    pop hl
+    jr nc,.bad
+.first:
+    ld a,1
+    ld (gf_nh),a
+    ld (gn_lo),de               ; prev_key = key
+    ; Validate 4 uint16 slots
+    ld b,4
+.slot:
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ld a,d
+    or a,e
+    jr z,.snext
+    ld a,(gen_arch)
+    cp a,6
+    jr nc,.slot11
+    ; 10-bit: boost6 = d >> 2 >= 1, tok = (d & 3):e < gen_vocab
+    ld a,d
+    and a,$FC
+    jr z,.bad
+    push hl
+    ld a,d
+    and a,3
+    ld d,a
+    jr .slot_tok
+.slot11:
+    ; 11-bit: boost5 = d >> 3 >= 1, tok = (d & 7):e < gen_vocab
+    ld a,d
+    and a,$F8
+    jr z,.bad
+    push hl
+    ld a,d
+    and a,7
+    ld d,a
+.slot_tok:
+    call gen_u16_de
+    ld hl,(gen_vocab)
+    or a,a
+    sbc hl,de
+    pop hl
+    jr c,.bad
+    jr z,.bad
+.snext:
+    djnz .slot
+    ; byte 11 == 0 (padding)
+    ld a,(hl)
+    inc hl
+    or a,a
+    jr nz,.bad
+    ld (gf_p),hl
+    jp .entry
+.bad:
+    ld a,6
+    ret
+
+; Validate SEC_FACTS (section 16): header, directory bounds, n_kw 1..32,
+; text_len 1..120, flags 0, weights 1..3, lowercase printable ASCII text.
+gen_fcheck:
+    ld hl,(gen_sec+3*SEC_FACTS)
+    call nonzero
+    ld a,0
+    ret z
+    ld hl,(gen_sec+3*(SEC_COUNT+1+SEC_FACTS))
+    ld de,4
+    or a,a
+    sbc hl,de
+    jp c,.bad
+    ld hl,(gen_sec+3*SEC_FACTS)
+    ld de,0
+    ld e,(hl)
+    inc hl
+    ld d,(hl)                   ; DE = count
+    inc hl
+    ld a,(hl)
+    inc hl
+    or a,(hl)                   ; reserved == 0
+    jp nz,.bad
+    inc hl
+    ld (gf_dir),hl
+    ; count <= FACTS_MAX (512)
+    push de
+    ex de,hl
+    ld de,FACTS_MAX+1
+    or a,a
+    sbc hl,de
+    pop de
+    jp nc,.bad
+    ; dir_end = 4 + 6 * count <= sec_len
+    push de
+    push de
+    pop hl
+    add hl,hl                   ; 2*c
+    add hl,de                   ; 3*c
+    add hl,hl                   ; 6*c
+    ld de,4
+    add hl,de
+    ld (gn_lo),hl               ; gn_lo = dir_end
+    ex de,hl
+    ld hl,(gen_sec+3*(SEC_COUNT+1+SEC_FACTS))
+    or a,a
+    sbc hl,de
+    pop de
+    jp c,.bad
+    ld (gf_rem),de
+.card:
+    ld hl,(gf_rem)
+    call nonzero
+    ld a,0
+    ret z
+    dec hl
+    ld (gf_rem),hl
+    ld hl,(gf_dir)
+    ld de,(hl)                  ; offset
+    inc hl
+    inc hl
+    inc hl
+    ld a,(hl)                   ; n_kw (1..32)
+    inc hl
+    or a,a
+    jp z,.bad
+    cp a,FACTS_MAXKW+1
+    jp nc,.bad
+    ld (gf_kw),a
+    ld a,(hl)                   ; text_len (1..120)
+    inc hl
+    or a,a
+    jp z,.bad
+    cp a,FACTS_MAXTXT+1
+    jp nc,.bad
+    ld (gf_tlen),a
+    ld a,(hl)                   ; flags == 0
+    inc hl
+    or a,a
+    jp nz,.bad
+    ld (gf_dir),hl
+    ; offset >= dir_end
+    ld hl,(gn_lo)
+    ex de,hl
+    ld (gn_key),hl              ; save offset
+    or a,a
+    sbc hl,de
+    jp c,.bad
+    ; record_len = 3 * n_kw + text_len; offset + record_len <= sec_len (no wrap)
+    ld a,(gf_kw)
+    ld c,a
+    add a,a
+    add a,c                     ; 3 * n_kw (<= 96)
+    ld hl,0
+    ld l,a
+    ld de,0
+    ld a,(gf_tlen)
+    ld e,a
+    add hl,de                   ; record_len (<= 216)
+    ld de,(gn_key)
+    add hl,de
+    jp c,.bad
+    ex de,hl
+    ld hl,(gen_sec+3*(SEC_COUNT+1+SEC_FACTS))
+    or a,a
+    sbc hl,de
+    jp c,.bad
+    ; Check n_kw weights in 1..3
+    ld hl,(gen_sec+3*SEC_FACTS)
+    ld de,(gn_key)
+    add hl,de
+    ld a,(gf_kw)
+    ld b,a
+.wchk:
+    inc hl
+    inc hl
+    ld a,(hl)
+    inc hl
+    or a,a
+    jr z,.bad
+    cp a,4
+    jr nc,.bad
+    djnz .wchk
+    ; Check text_len bytes: lowercase printable ASCII (32..126, no A..Z)
+    ld a,(gf_tlen)
+    ld b,a
+.tchk:
+    ld a,(hl)
+    inc hl
+    cp a,32
+    jr c,.bad
+    cp a,127
+    jr nc,.bad
+    sub a,'A'
+    cp a,26
+    jr c,.bad
+    djnz .tchk
+    jp .card
+.bad:
+    ld a,6
+    ret
 
 ; Z (A = 0) if the body's CRC-32 matches its last 4 bytes, else NZ.
 gen_bcrc:
@@ -3953,19 +7283,19 @@ gen_bcrc:
     ; HL now points at the stored CRC, little-endian.
     ld a,(hl)
     cp a,c
-    jr nz,gen_vbad
+    jp nz,gen_vbad
     inc hl
     ld a,(hl)
     cp a,b
-    jr nz,gen_vbad
+    jp nz,gen_vbad
     inc hl
     ld a,(hl)
     cp a,e
-    jr nz,gen_vbad
+    jp nz,gen_vbad
     inc hl
     ld a,(hl)
     cp a,d
-    jr nz,gen_vbad
+    jp nz,gen_vbad
     xor a,a
     ret
 
@@ -4087,11 +7417,14 @@ gen_vcheck:
     cp a,(hl)
     jr z,.same
     jp c,.bad
-    ; New group: previous group ended with a single character.
+    ; New group: for arch 1..5, previous group ended with a single character.
     ld c,a
     ld a,(hl)
     or a,a
     jr z,.first
+    ld a,(gen_arch)
+    cp a,6
+    jr nc,.first
     ld a,(gv_len)
     cp a,1
     jp nz,.bad
@@ -4162,6 +7495,9 @@ gen_vcheck:
     or a,a
     sbc hl,de
     jr nz,.bad
+    ld a,(gen_arch)
+    cp a,6
+    jr nc,.done6
     ld a,(gv_len)
     cp a,1
     jr nz,.bad
@@ -4180,6 +7516,31 @@ gen_vcheck:
     add hl,de
     ld b,5
     call .zeros
+    jr nz,.bad
+    xor a,a
+    ret
+.done6:
+    ; Arch 6: count nonzero 5-byte FIRST entries; must equal gv_groups (all others zero).
+    ld hl,(gen_sec+3*SEC_FIRST)
+    ld b,96
+    ld c,0
+.nzf:
+    ld a,(hl)
+    inc hl
+    or a,(hl)
+    inc hl
+    or a,(hl)
+    inc hl
+    or a,(hl)
+    inc hl
+    or a,(hl)
+    inc hl
+    jr z,.nzf_next
+    inc c
+.nzf_next:
+    djnz .nzf
+    ld a,(gv_groups)
+    cp a,c
     jr nz,.bad
     xor a,a
     ret
@@ -4220,12 +7581,45 @@ gen_need:
     db SEC_TABLES
     dw 813
 
+; Arch 6 (WordGRU, H=220, E=128, L=2, V<=2048) required sections (17 total).
+gen_need6:
+    db SEC_VOCAB, $FE, 0
+    db SEC_FIRST
+    dw 96*5
+    db SEC_EMBED, $FF, 26
+    db SEC_EMAG, $FF, 1
+    db SEC_IX
+    dw 660*26
+    db SEC_IXP
+    dw 660*4
+    db SEC_HH
+    dw 660*44
+    db SEC_HHP
+    dw 660*4
+    db SEC_OUT
+    dw 128*44
+    db SEC_OUTP
+    dw 128*4
+    db SEC_LBIAS, $FF, 2
+    db SEC_ATTN
+    dw A6_SIZE
+    db SEC_TABLES
+    dw 813
+    db SEC_IX2
+    dw 660*44
+    db SEC_IX2P
+    dw 660*4
+    db SEC_HH2
+    dw 660*44
+    db SEC_HH2P
+    dw 660*4
+
 gen_magic: db 'LAIP',3
 gen_name: db 'AILANG',0,0
 
 gen_ready: db 0
+gen_crsr: db 0
 gen_raw: db 0
-gen_forced: db 0
 gen_fonly: db 0
 gen_dsrc: dl 0
 gen_handle: db 0,0                 ; AILANG, subject pack
@@ -4240,10 +7634,6 @@ gen_xwp: dl 0
 gen_xpc: dl 0
 gen_xpp: dl 0
 gen_xvat: dl 0
-gen_ptype: db 0                    ; 0 educational, 1 dev, 2 language
-gen_flags: db 0                    ; capability flags of the open subject pack
-gen_keyid: db 0
-gen_sig: dl 0
 gen_xvlen: dl 0
 gen_tsig: dl 0
 gen_ttanh: dl 0
@@ -4270,7 +7660,7 @@ ga_bytes: db 0
 ga_w: db 0
 ga_q: db 0
 ga_sign: db 0
-ga_dsh: dl 0,0,0,0,0,0,0
+ga_dsh: dl 0,0,0,0,0,0,0,0
 gc_from: db 0
 gc_total: dl 0
 gen_bank: db 0
@@ -4299,6 +7689,7 @@ gen_tlen: dl 0
 gen_tok: dl 0
 gen_id: dl 0
 gen_cand: dl 0
+gen_cand2: dl 0
 gen_sec: rb 6*(SEC_COUNT+1)  ; pointers, then lengths
 gp_t: dl 0
 gp_id: dl 0
@@ -4313,6 +7704,7 @@ gs_from: db 0
 gs_i: db 0
 gs_j: db 0
 gs_cnt: db 0
+gs_ngcnt: db 0
 gs_pos: db 0
 gs_m: db 0
 gs_n: db 0
@@ -4328,4 +7720,49 @@ gv_c: db 0
 gv_len: db 0
 gv_l: db 0
 gv_groups: db 0
+gen_xseen: db 0
+gen_ngcnt: dl 0
+gen_fcnt: dl 0
+gen_prev2: dl 0
+gen_prev1: dl 0
+gn_key: dl 0
+gn_lo: dl 0
+gn_hi: dl 0
+gn_mid: dl 0
+gf_p: dl 0
+gf_dir: dl 0
+gf_rem: dl 0
+gf_cptr: dl 0
+gf_bptr: dl 0
+gf_hash: dl 0
+gf_nh: db 0
+gf_kw: db 0
+gf_tlen: db 0
+gf_w: db 0
+gf_score: db 0
+gf_best: db 0
+gf_blen: db 0
+gen_emb: db 0
+gen_h: db 0
+gen_layers: db 0
+gen_k: db 0
+gen_pidx: db 0
+gen_spart: db 0
+gen_racc: db 0
+gen_rstride: dl 0
+gen_wsp: db 0
+gen_wlen: db 0
+gen_wc0: db 0
+ga_hasctx: db 0
+gs_tq: db 0
+gen_pbuf: rb 9
+gen_pcrc: rb 4
+gen_pdata: dl 0
+gen_psize: dl 0
+gen_sbase: dl 0
+gen_sblen: dl 0
+gen_pbody: dl 0,0,0,0
+gen_pblen: dl 0,0,0,0
+gen_pvat: dl 0,0,0
+gen_pvlen: dl 0,0,0
 

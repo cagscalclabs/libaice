@@ -2,30 +2,48 @@ CEDEV_TOOLCHAIN ?= $(shell cedev-config --prefix)
 LIBAICE_INCLUDE ?= $(CEDEV_TOOLCHAIN)/meta/libify
 FASMG ?= fasmg
 
-.PHONY: all clean
-PACKS = bin/AIWORDS.8xv bin/AIRED.8xv bin/AIMATH.8xv bin/AISCI.8xv bin/AIEZ80.8xv bin/AIBLUE.8xv
-all: bin/libaice.8xv bin/libaice.lib $(PACKS)
+.PHONY: all clean packs
+MINIMAL_PACKS = obj/minimal/AIWORDS.8xv obj/minimal/AIRED.8xv obj/minimal/AIMATH.8xv obj/minimal/AISCI.8xv obj/minimal/AIEZ80.8xv obj/minimal/AIBLUE.8xv
+V6_PACKS = $(wildcard host/lm/packs_v6/*.8xv)
+V5_PACKS = $(wildcard host/lm/packs_v5/*.8xv)
+RELEASE_PACKS = $(if $(V6_PACKS),$(V6_PACKS),$(V5_PACKS))
+all: bin/libaice.8xv bin/libaice.lib packs
 
-$(PACKS): bin/network.inc
+packs:
+	mkdir -p bin
+	@if [ -n "$(RELEASE_PACKS)" ]; then cp $(RELEASE_PACKS) bin/; fi
+
+$(MINIMAL_PACKS): obj/network.inc
 	@test -f "$@" || python3 host/export_net.py
 
-bin/network.inc: host/export_net.py host/dialogue.py host/neural.py host/policy.py src/network.json src/lexicon.json
-	mkdir -p bin
+obj/network.inc: host/export_net.py host/dialogue.py host/neural.py host/policy.py src/network.json src/lexicon.json
+	mkdir -p obj/minimal
 	python3 host/export_net.py
 
 # library.inc emits both the AppVar and its import descriptor in one pass.
-bin/%.8xv bin/%.lib: src/%.asm src/session.inc src/pack.inc src/gen.inc src/gentables.inc src/api.inc src/sha3.inc src/mldsa.inc src/keys.inc bin/network.inc $(LIBAICE_INCLUDE)/library.inc
+bin/%.8xv bin/%.lib: src/%.asm src/session.inc src/pack.inc src/gen.inc src/math.inc src/gentables.inc src/api.inc obj/network.inc $(LIBAICE_INCLUDE)/library.inc
 	mkdir -p bin
 	INCLUDE="$(LIBAICE_INCLUDE);$(CEDEV_TOOLCHAIN)/lib/libload" "$(FASMG)" "$<" "bin/$*.8xv"
 
 clean:
 	$(MAKE) -C proof clean
 	$(MAKE) -C smoke clean
-	$(RM) bin/libaice.8xv bin/libaice.lib bin/network.inc $(PACKS)
+	$(MAKE) -C chat clean
+	$(MAKE) -C gentest clean
+	$(RM) -r obj bin
 
-.PHONY: smoke test
+.PHONY: smoke install chat test
 smoke: all
 	$(MAKE) -C smoke
+
+install: bin/libaice.8xv bin/libaice.lib
+	cp src/libaice.h "$(CEDEV_TOOLCHAIN)/include/libaice.h"
+	cp bin/libaice.lib "$(CEDEV_TOOLCHAIN)/lib/libload/libaice.lib"
+
+chat: install
+	$(MAKE) -C chat
+	mkdir -p bin
+	cp chat/bin/AICHAT.8xp bin/AICHAT.8xp
 
 test:
 	python3 -m unittest discover -s host -v
@@ -47,18 +65,18 @@ proof: all
 	python3 host/export_cases.py
 	$(MAKE) -B -C proof
 
-proof-emulate: proof
+proof-emulate: proof $(MINIMAL_PACKS)
 	$(MAKE) -B -C proof CHECK_PROOF=1
 	test -f "$(CLIBS)" && test -f "$(AUTOTESTER_ROM)"
-	cp "$(CLIBS)" proof/bin/clibs.8xg
-	cp bin/libaice.8xv $(PACKS) proof/autotest.json proof/chat.json proof/chat_pack.json proof/bin/
-	python3 host/unarchive.py bin/AIWORDS.8xv proof/bin/AIWORDS.8xv
+	python3 host/subgroup.py "$(CLIBS)" proof/bin/clibs.8xg LibLoad FILEIOC
+	cp bin/libaice.8xv $(MINIMAL_PACKS) proof/autotest.json proof/chat.json proof/chat_pack.json proof/bin/
+	python3 host/unarchive.py obj/minimal/AIWORDS.8xv proof/bin/AIWORDS.8xv
 	AUTOTESTER_ROM="$(AUTOTESTER_ROM)" cemu-autotester proof/bin/autotest.json
 	AUTOTESTER_ROM="$(AUTOTESTER_ROM)" cemu-autotester proof/bin/chat.json
 	AUTOTESTER_ROM="$(AUTOTESTER_ROM)" cemu-autotester proof/bin/chat_pack.json
 
 .PHONY: damage-test
-damage-test: proof
+damage-test: proof $(MINIMAL_PACKS)
 	$(MAKE) -B -C proof CHECK_DAMAGE=1
 	cp "$(CLIBS)" proof/bin/clibs.8xg
 	cp bin/libaice.8xv proof/bin/
@@ -72,17 +90,17 @@ proof-time: proof-emulate
 .PHONY: kernel-test train evaluate
 kernel-test: smoke
 	python3 host/golden.py
-	mkdir -p bin/verify
-	INCLUDE="$(LIBAICE_INCLUDE);$(CEDEV_TOOLCHAIN)/lib/libload" "$(FASMG)" -i 'VERIFY_KERNEL := 1' src/libaice.asm bin/verify/libaice.8xv
+	mkdir -p obj/verify
+	INCLUDE="$(LIBAICE_INCLUDE);$(CEDEV_TOOLCHAIN)/lib/libload" "$(FASMG)" -i 'VERIFY_KERNEL := 1' src/libaice.asm obj/verify/libaice.8xv
 	# 49 KB with the golden cases, sent archived. The test ROM's archive is
 	# tight: send only the libraries the smoke test uses. With LibLoad and
 	# FILEIOC alone this build fails to launch in CEmu (archive placement; the
 	# same file passes from RAM and with GRAPHX added), so GRAPHX goes too.
-	python3 host/subgroup.py "$(CLIBS)" bin/verify/clibs.8xg LibLoad FILEIOC GRAPHX
-	cp smoke/bin/AISMOKE.8xp bin/verify/
+	python3 host/subgroup.py "$(CLIBS)" obj/verify/clibs.8xg LibLoad FILEIOC GRAPHX
+	cp smoke/bin/AISMOKE.8xp obj/verify/
 	# Every ai_Init re-runs the golden kernel cases in this build: allow 5 s.
-	python3 -c "import json; j = json.load(open('smoke/autotest.json')); j['sequence'][2] = 'delay|5000'; json.dump(j, open('bin/verify/autotest.json', 'w'))"
-	AUTOTESTER_ROM="$(AUTOTESTER_ROM)" cemu-autotester bin/verify/autotest.json
+	python3 -c "import json; j = json.load(open('smoke/autotest.json')); j['sequence'][2] = 'delay|5000'; json.dump(j, open('obj/verify/autotest.json', 'w'))"
+	AUTOTESTER_ROM="$(AUTOTESTER_ROM)" cemu-autotester obj/verify/autotest.json
 
 # Open donor weights (30 MB, MIT). Only training needs them.
 .PHONY: donor
@@ -113,10 +131,8 @@ bench-ce:
 # Generative engine vs host/lm/intref.py in CEmu. GEN_CKPT is a trained checkpoint.
 .PHONY: gen-test gen-profile
 GEN_CKPT ?= host/lm/assist.pt
-# GEN_DEV=FLAGS (expert checkpoints): the subject pack is a dev pack with
-# those capability flags, signed by a throwaway test key.
-GEN_DEV ?=
-GEN_EXPECT = .venv/bin/python -I host/lm/gen_expect.py $(GEN_CKPT) $(if $(GEN_DEV),--dev $(GEN_DEV))
+GEN_PY ?= $(shell test -x .venv/bin/python && echo .venv/bin/python || echo /opt/homebrew/bin/python3.11)
+GEN_EXPECT = $(GEN_PY) -I host/lm/gen_expect.py $(GEN_CKPT)
 GEN_LIB = INCLUDE="$(LIBAICE_INCLUDE);$(CEDEV_TOOLCHAIN)/lib/libload" "$(FASMG)" -i 'GEN_TEST := 1'
 # The CE check of the generative engine (gentest/). Its library is a test
 # build (extra export ai_GenState) kept out of bin/.
@@ -138,31 +154,13 @@ gen-profile: all
 .PHONY: gen-run
 gen-run:
 	test -f "$(CLIBS)" && test -f "$(AUTOTESTER_ROM)"
-	python3 host/subgroup.py "$(CLIBS)" gentest/bin/clibs.8xg LibLoad FILEIOC
-	cp gentest/lib/libaice.8xv bin/AILANG.8xv gentest/obj/autotest.json gentest/bin/
-	if grep -q AISUBJ gentest/obj/autotest.json; then cp bin/AISUBJ.8xv bin/AIOTHER.8xv gentest/bin/; fi
-	if grep -q AIBADSIG gentest/obj/autotest.json; then cp bin/AIBADSIG.8xv bin/AIBADKEY.8xv gentest/bin/; fi
+	python3 host/subgroup.py "$(CLIBS)" gentest/bin/clibs.8xg LibLoad FILEIOC GRAPHX
+	cp gentest/lib/libaice.8xv gentest/obj/AILANG.8xv gentest/obj/autotest.json gentest/bin/
+	for p in AILANG1 AILANG2 AILANG3; do if grep -q $$p gentest/obj/autotest.json; then cp gentest/obj/$$p.8xv gentest/bin/; fi; done
+	if grep -q AISUBJ gentest/obj/autotest.json; then cp gentest/obj/AISUBJ.8xv gentest/obj/AIOTHER.8xv gentest/obj/AITYPE1.8xv gentest/obj/AIRSVD.8xv gentest/bin/; fi
 	rm -f gentest/bin/failure_hash1_num1_dump.bin
 	-AUTOTESTER_ROM="$(AUTOTESTER_ROM)" cemu-autotester -d gentest/bin/autotest.json > /dev/null
-	.venv/bin/python -I host/lm/gen_check.py
-
-# SHA-3 (and ML-DSA-44) on the CE against host references.
-.PHONY: crypto-test
-crypto-test: all
-	mkdir -p gentest/lib
-	$(GEN_LIB) src/libaice.asm gentest/lib/libaice.8xv
-	$(MAKE) -B -C cryptotest
-	test -f "$(CLIBS)" && test -f "$(AUTOTESTER_ROM)"
-	python3 host/subgroup.py "$(CLIBS)" cryptotest/bin/clibs.8xg LibLoad FILEIOC
-	python3 host/mldsavec.py cryptotest/bin
-	cp gentest/lib/libaice.8xv cryptotest/autotest.json cryptotest/bin/
-	rm -f cryptotest/bin/failure_hash1_num1_dump.bin
-	-AUTOTESTER_ROM="$(AUTOTESTER_ROM)" cemu-autotester -d cryptotest/bin/autotest.json > /dev/null
-	python3 host/cryptocheck.py
-
-# Built-in dev-pack public keys (key ID = sorted order of keys/*.pub.pem).
-src/keys.inc: host/pubkeys.py $(wildcard keys/*.pub.pem)
-	python3 host/pubkeys.py
+	$(GEN_PY) -I host/lm/gen_check.py
 
 # Open training data. `make data` packs the generated corpora into data/
 # (host/data.py); `make open-data` fetches the pinned upstream datasets

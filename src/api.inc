@@ -1,6 +1,6 @@
 ; Public API (API.md). MINIMAL runs the built-in engine (session.inc and
 ; libaice.asm), NORMAL the generative engine (gen.inc) on caller RAM.
-; Directions are model input only; they never touch capability checks.
+; Directions are model input only.
 
 AI_ERR_MODE      := 9
 AI_ERR_CANCELLED := 11
@@ -168,6 +168,12 @@ ai_Close:
     api_guard
     call old_Close
     call api_shut
+    ld hl,0
+    ld (gen_vat),hl
+    ld (gen_xvat),hl
+    ld (gen_pvat),hl
+    ld (gen_pvat+3),hl
+    ld (gen_pvat+6),hl
     xor a,a
     ret
 
@@ -354,18 +360,7 @@ ai_Request:
 .input:
     ld a,ST_INPUT
     ld (api_inst),a
-    ; Numbers reach the model in general chat and with a dev pack's raw-input
-    ; flag (bit 0); with any other subject pack open they become <num>.
-    ld hl,0
-    ld a,(api_pack)
-    or a,a
-    jr z,.rawin
-    ld a,(gen_flags)
-    and a,1
-    jr z,.raw
-.rawin:
-    inc hl
-.raw:
+    ld hl,1                     ; numbers reach the model as written
     push hl
     ld hl,(ix+12)
     push hl
@@ -407,6 +402,11 @@ api_report:
     ld (api_busy),a
     push iy
     ld iy,(api_iy)
+    ; Restore PL111 hardware cursor state before invoking callback.
+    ld a,(api_level)
+    dec a
+    call z,gen_unhot
+    ld hl,(api_cb)
     ld de,(api_user)
     push de
     ld de,api_prog
@@ -418,10 +418,15 @@ api_report:
     push af
     xor a,a
     ld (api_busy),a
-    ; The callback may have used the cursor RAM: put the hot code back.
+    ; The callback may have used the cursor RAM: put the hot code back
+    ; unless this was the final ST_DONE callback after ai_GenReply.
+    ld a,(api_prog+PG_STATUS)
+    cp a,ST_DONE
+    jr z,.nohot
     ld a,(api_level)
     dec a
     call z,gen_hot
+.nohot:
     pop af
     ret
 .jump:
@@ -617,7 +622,7 @@ ai_SaveContext:
     ld hl,(gen_base)
     ld de,T_H
     add hl,de
-    ld bc,GEN_H
+    call api_hsize
     call api_wr
     ld hl,gen_rng
     ld bc,3
@@ -849,15 +854,15 @@ ai_LoadContext:
     inc de
     djnz .lang
     ld (api_lq),hl              ; hidden state
-    ld de,GEN_H
-    add hl,de
+    call api_hsize
+    add hl,bc
     push hl
     pop iy                      ; RNG, count, memory
     ld a,(iy+3)                 ; memory count <= 128
     cp a,GEN_MEM+1
     jp nc,.bad
     ld (api_n),a
-    ; total = 4 + 192 + 4 + 34 n + (position - start) + 4
+    ; total = 4 + h_bytes + 4 + 34 n + (position - start) + 4
     ld hl,0
     ld l,a
     ld h,GEN_ENT
@@ -873,7 +878,7 @@ ai_LoadContext:
     or a,a
     sbc hl,de
     jp nz,.bad
-    ; every remembered token inside the vocabulary
+    ; every remembered token inside the vocabulary (arch 5: bit 15 is COPY_FLAG)
     lea hl,iy+4
     ld a,(api_n)
     or a,a
@@ -885,6 +890,11 @@ ai_LoadContext:
     ld e,(hl)
     inc hl
     ld d,(hl)
+    ld a,(gen_arch)
+    cp a,5
+    jr nz,.tchk
+    res 7,d
+.tchk:
     ld hl,(gen_vocab)
     or a,a
     sbc hl,de
@@ -901,7 +911,7 @@ ai_LoadContext:
     add hl,de
     ex de,hl
     ld hl,(api_lq)
-    ld bc,GEN_H
+    call api_hsize
     ldir
     ld de,gen_rng
     ld bc,3
@@ -932,6 +942,10 @@ ai_LoadContext:
     xor a,a
     ld (gen_pend),a
     ld (gen_ghok),a
+    ld a,(gen_arch)
+    cp a,6
+    call z,gen_hs_sync
+    call gen_ksums
 .apply:
     ld hl,(api_dlen)
     ld de,api_dirs
@@ -942,10 +956,12 @@ ai_LoadContext:
     ld a,(api_mode)
     and a,$80
     ld (api_dpend),a
+    ld iy,(ix-3)
     call api_close
     xor a,a
     jp api_end
 .bad:
+    ld iy,(ix-3)
     call api_close
     jp api_storage
 
@@ -956,6 +972,7 @@ api_begin:
     push ix
     ld ix,0
     add ix,sp
+    push iy
     push de
     xor a,a
     ld (api_bad),a
@@ -1006,6 +1023,7 @@ api_begin:
 api_storage:
     ld a,7
 api_end:
+    ld iy,(ix-3)
     ld sp,ix
     pop ix
     ret
@@ -1117,6 +1135,15 @@ api_crc:
     ld (api_buf+2),a
     ld a,d
     ld (api_buf+3),a
+    ret
+
+; BC = hidden state byte size (192 for arch 1..5, 440 for arch 6). Preserves HL, DE.
+api_hsize:
+    ld a,(gen_arch)
+    cp a,6
+    ld bc,GEN_H
+    ret nz
+    ld bc,2*GEN_H6
     ret
 
 ; BC = memory count * 34

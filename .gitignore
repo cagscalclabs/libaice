@@ -10,22 +10,21 @@
 /gentest/bin/
 /gentest/obj/
 /gentest/lib/
+/chat/obj/
 
 # Calculator files built or copied in: ROMs, library bundles, CEmu dumps
 *.rom
 *.8xg
 *.8ek
 *.rgba
+*.tar.gz
 failure_hash*_dump.bin
+/host/colab/libaice_colab_src.zip
 
-# Private signing keys. Only public keys belong in keys/.
 *.key
 *.p8
 *.p12
 *.pfx
-keys/*
-!keys/*.pub.pem
-!keys/README*
 
 # Downloaded weights, teacher model, generated corpus, training checkpoints
 /host/open/
@@ -56,5 +55,3 @@ __pycache__/
 
 # Local agent settings
 .claude/settings.local.json
-/cryptotest/bin/
-/cryptotest/obj/

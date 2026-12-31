@@ -1,36 +1,32 @@
 # Model pack format, version 3 (draft)
 
-Status: implemented for language, educational and signed dev subject packs
-without parts; parts are not implemented yet. See Implemented below. Replaces the fixed
-16-byte LAIP version 2 header. All integers little-endian. A pack is one main
-AppVar plus up to 3 part AppVars (see Parts), 4 AppVars in all, each at most 65,500 bytes.
+Status: implemented for single-AppVar language and subject packs (arch 1, 2, 5),
+2-AppVar fast whole-word packs (`ARCH_WORD1 = 7`), and 4-AppVar 2-layer whole-word
+packs (`ARCH_WORD2 = 6`, up to 3 part AppVars).
+See Implemented below. Replaces the fixed 16-byte LAIP version 2 header. All
+integers little-endian. A pack is one main AppVar plus up to 3 part AppVars
+(see Parts), 4 AppVars in all, each at most 65,500 bytes.
 
-## Prefix (never signed)
+## Prefix
 
 | Offset | Size | Field |
 | ---: | ---: | --- |
 | 0 | 4 | Magic `LAIP` |
 | 4 | 1 | Format version, 3 |
-| 5 | 1 | Pack type: 0 educational, 1 dev, 2 language, 3 part. Anything else is invalid. |
-| 6 | 2420 | Dev only: ML-DSA-44 signature (FIPS 204, pure, context string `libaice-dev-pack-v1`) |
+| 5 | 1 | Pack type: 0 subject, 2 language, 3 part. Anything else is invalid. |
 
-The body starts at 6 for educational packs and at 2426 for dev packs. The
-signature covers the whole body, from its first byte to the end of the file.
-The language pack (type 2) is laid out like an educational pack: unsigned,
-flags 0. It is trusted no more than an educational pack, because the core
-heuristics, not the weights, enforce every structural limit.
+The body starts at offset 6. Packs are not signed, and none needs to be: a
+pack is data, never executed, and holds no permissions. Every pack gets the
+same treatment, so there is nothing a forged or edited pack could unlock.
+What a subject pack teaches, and how (hints first, the full answer when the
+student asks for it), is trained behaviour in its weights.
 
-Changing the type byte alone cannot add permissions. Educational to dev needs
-a valid signature. Dev to educational moves the body start, and then the
-body's flags must be zero and its length must match, so the pack is rejected.
-
-## Body (signed for dev packs)
+## Body
 
 | Size | Field |
 | ---: | --- |
 | 3 | Body length. Must equal file size minus body start exactly. |
-| 2 | Capability flags. Must be 0 in educational packs. |
-| 1 | Key ID, index into the public keys built into the library. 0 in educational packs. |
+| 3 | Reserved. Must be 0, or the pack is rejected. |
 | 2 | Pack version, for display and rollback checks |
 | 8 | AppVar name, NUL padded. Must match the name it was opened by. |
 | 1 | Subject count n, 1 to 8 |
@@ -39,10 +35,10 @@ body's flags must be zero and its length must match, so the pack is rejected.
 | 1+p | Starting prompt length p (0 to 160), printable ASCII |
 | 1 | Architecture ID. The library rejects IDs it does not implement. |
 | 4 | Subject packs: CRC-32 of the language pack body they were trained on. Rejected with any other language pack. 0 in the language pack. |
-| 6 | Dimensions: vocabulary size (2), embedding width (1), hidden width (1, at most 192; larger is rejected), layers (1: 1, or 2 when the pack ships the layer used by reasoning HIGH), maximum reply tokens (1) |
+| 6 | Dimensions: vocabulary size (2: up to 1,024 for arch 1/2/5, up to 2,048 for arch 6/7), embedding width (1: 64 or 128), hidden width (1: 192 or 220), layers (1: 1 or 2), maximum reply tokens (1: 1..192) |
 | 1 | Part count k, 0 to 3 |
-| 40k | Parts: AppVar name (8, NUL padded), SHA3-256 of the part file (32) |
-| 1 | Section count s, at most 16 |
+| 12k | Parts: AppVar name (8, NUL padded), CRC-32 of the part file (4) |
+| 1 | Section count s, at most 20 |
 | 8s | Sections: type (1), part (1, 0 for this AppVar, 1..k for a part), offset from that part's body start (3), length (3) |
 | rest | Section data held in this AppVar. Language pack: vocabulary, embeddings, base recurrent weights, output head, per-row scales, default-directions state. Subject pack: expert weights and scales, starting-directions state. Either may add a next-token memory table, usually in a part. |
 | 4 | CRC-32 (IEEE) over the body up to this field. Catches damage only and grants nothing. |
@@ -68,17 +64,15 @@ A part file is the prefix with type 3 followed by:
 | 1 | Part number, 1..3 |
 | rest | Section data |
 
-- **Binding.** The main body records each part's SHA3-256 over the whole
-  part file. In a dev pack that list sits inside the signed body, so the
-  signature covers every part and swapping or editing one fails. CRC-32
-  would not do here: it can be forged on purpose. SHA3-256 reuses the Keccak
-  core already needed for ML-DSA.
-- **Parts carry nothing of their own.** No flags, no signature, no title.
+- **Binding.** The main body records each part's CRC-32 over the whole part
+  file, so a part from another pack or another build is caught before use.
+  This guards against mix-ups and damage, not tampering: there is nothing to
+  tamper for.
+- **Parts carry nothing of their own.** No title, no header fields.
   A part cannot be selected as a pack. Its back-reference (main name and part
   number) must match, which catches mix-ups between packs early.
-- **Cost.** Each part is hashed once per session on first use and cached by
-  address and length, like the main pack's signature check. About 1 to 2
-  seconds per 60 KB part, estimated, not measured.
+- **Cost.** Each part is checked once per session on first use and cached
+  by address and length, like the main pack's CRC.
 - **Errors.** A missing part fails as "Pack is not installed", naming the
   part. A part that does not match fails as "Pack is damaged".
 
@@ -86,57 +80,45 @@ A part file is the prefix with type 3 followed by:
 
 What the library accepts today:
 
-- Language pack (type 2) `AILANG`: architecture 1 (GRU), or 2 (GRU with
-  attention, section 12). Sections 1 to 11 as host/lm/intref.py writes them,
-  plus section 14, the SIG, TANH and EXP tables (813 bytes), which must be
-  exactly the reference tables (checked by CRC-32).
-- Subject pack (type 0, unsigned, flags 0): architecture 3 (expert width
-  U = 64) or 4 (U = 192), exactly one section, 13: XW codes (U rows of 39
-  groups) and params, then XP codes (64 rows of U/5 groups, rounded up) and
-  params. Its language pack CRC field must equal the open `AILANG`'s body
-  CRC, and its vocabulary size must match. The title and directions fields
-  are read; directions become the session's (API.md).
-- Dev subject packs (type 1): the ML-DSA-44 signature is checked over the
-  whole body (pure FIPS 204, context `libaice-dev-pack-v1`) under the
-  built-in key the body's key ID names. Keys are keys/*.pub.pem in sorted
-  order, embedded by host/pubkeys.py (src/keys.inc). Flags bits 0 to 3 are
-  honored (raw input, numerals, answer requests; bit 3 has nothing to lift
-  yet), and any of bits 4 to 15 is refused. The CRC is still checked. Both
-  checks run once per session, on the first open, about 3 s on the CE with
-  the 20 KB table area as workspace. host/devpack.py turns an educational
-  pack into a dev pack (OpenSSL signs; it asks for the key's passphrase).
-- Parts are rejected for now. When they arrive, unsigned packs may bind them
-  with CRC-32, and dev packs with SHA3-256 inside the signed body.
+- Language pack (type 2) `AILANG`: architecture 1 (GRU), architecture 2
+  (GRU with user-turn attention, section 12), architecture 5 (`ARCH_ATTN2`:
+  1-layer `H=192, E=64, V<=1024` subword GRU with post-`tanh` output,
+  128-token sliding-window self-attention with bit-15 copyability flags,
+  Min-P `gap <= 40736`, and no-repeat 3-gram blocking), or architecture 6
+  (`ARCH_WORD2`: 4-AppVar multi-part whole-word 2-layer residual GRU,
+  `H=220, E=128, V<=2048, L=2, K=32`, sections `1..12`, `14`, and layer-2
+  sections `17..20` (`IX2`, `IX2P`, `HH2`, `HH2P`) split across `AILANG` +
+  parts `AILANG1..AILANG3`, optional 11-bit `SEC_NGRAM`, Min-P `gap <= 30599`,
+  whole-word encoder with digit/letter OOV splitting), or architecture 7
+  (`ARCH_WORD1`: fast 2-AppVar whole-word 1-layer GRU, `H=192, E=64, V<=2048,
+  L=1, K=32`, post-`tanh` output, causal content-word attention without copy
+  gate, optional 11-bit `SEC_NGRAM`, split across `AILANG` + `AILANG1`, ~75–85
+  ms/word on 48 MHz eZ80).
+  temperature `0.35`, repetition penalty `1.2`, no-repeat 3-gram blocking).
+  TABLES (section 14, 813 bytes) must match the reference tables (checked by
+  CRC-32). Caller context RAM for NORMAL is `AI_GEN_CONTEXT` = 27,135 bytes
+  (2-stripe 22-group 5-trit LUTs, up to 192 reply tokens, 0% 64 KiB bank-crossing fallback).
+- Subject pack (type 0, reserved bytes 0): architecture 3 (expert width
+  `U = 64`) or 4 (`U = 192`, arch 1/2/5 only), requiring section 13 (expert:
+  `XW` and `XP` codes and params matching the open `AILANG`'s `H` and `E`)
+  and optionally carrying section 15 (`SEC_NGRAM`, pruned 2/3-gram Flash
+  logit boost table, `4 + 12*count` bytes, `count <= 4096`: 10-bit tokens
+  with `boost6*512` for arch 1/2/5, 11-bit tokens with `boost5*1024` for
+  arch 6; also optionally allowed in `AILANG`, overridden by `AISUBJ`) and
+  section 16 (`SEC_FACTS`, verified Tiny RAG fact/hint cards, `count <= 512`,
+  DJB2-16 weighted keyword matching emitting the matched card verbatim when
+  `score >= 2` and syncing GRU/attention state). Its language pack CRC field
+  and dimensions `(V, E, H, L)` must match the open `AILANG`.
+- Multi-part loading (`k = 1..3`) is implemented for `AILANG`: each part
+  AppVar is opened sequentially, verified by magic/type/body length/back-ref
+  and cached whole-file CRC-32, and its `fileioc` slot closed immediately to
+  stay within the 5-slot OS limit.
 
-## Capability flags
+## Answers and hints
 
-Unsigned packs get none of these. A flag applies only while its pack is
-selected for one prompt and never carries over to other packs or saved state.
-
-| Bit | Effect when set |
-| ---: | --- |
-| 0 | Raw input: the model sees numbers, operands and code. Otherwise they become one placeholder token before inference. |
-| 1 | Numerals: decoding may emit digits, operators and hex. Otherwise those tokens are masked out. |
-| 2 | Answer requests: checks and "just tell me" prompts reach the model instead of the fixed neutral reply. |
-| 3 | No hint limit: skips the reflection cap after repeated help requests. |
-| 4 | Read-only program inspection. Reserved until that feature exists. |
-| 5 to 15 | Reserved. Must be zero, or the pack is rejected. |
-
-No flag can turn off bounds checks, signature checks or output validation, or
-allow executing pack data, writing to other variables or interpolating user
-text verbatim.
-
-## Verification cost
-
-On first use per session the library hashes the body into the ML-DSA message
-and verifies once, then caches the result by data address and length. Expect
-a few seconds for about 55 KB. Workspace is about 7 KB of RAM, held only
-during verification. The verifier is adapted from lwip-ce
-`src/tls/core/mldsa.c` and the keccak and mldsa primitives, copied into this
-repository and left unchanged in lwip-ce.
-
-## Residual risk
-
-Educational packs now generate text. The masks above make it structurally
-impossible to print digits or operators. Phrasing that gives away an answer
-in words can only be discouraged by training data, not ruled out.
+The library does not mask digits or operators or intercept "just tell me"
+prompts. Exam mode on the CE already disables programs, so a structural block
+added little and got in the way of legitimate use. Subject experts are
+trained to encourage the student to work a problem through (ask what they
+tried, give the next step) rather than hand over answers, but nothing stops
+an answer. That is a tendency of the weights, not a rule.

@@ -5,8 +5,8 @@ token, written as a leading space. The CE matches the same way: at each
 position take the longest vocabulary entry, falling back to one character.
 Output is capitalized after decoding (sentence starts and the word "i").
 
-Educational packs replace digit runs in the input with NUM so the model never
-sees operand values. Dev packs keep digits.
+encode(raw_numbers=False) replaces digit runs with NUM. The calculator always
+passes numbers through as written; NUM stays in the vocabulary.
 """
 import json
 from pathlib import Path
@@ -80,31 +80,78 @@ def capitalize(text):
     return re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), text)
 
 
+WORD_RE = re.compile(r" ?[a-z]+(?:'[a-z]+)*")
+FORBIDDEN_MERGE_RE = re.compile(r"[0-9.,?!;:()\[\]{}]")
+
+
+def _count_hits(words, vocab, longest):
+    hits = {}
+    for w, n in words.items():
+        for p in greedy(w, vocab, longest):
+            hits[p] = hits.get(p, 0) + n
+    return hits
+
+
+def _best_joins(words, vocab, longest, dead):
+    from collections import Counter
+    gain = Counter()
+    for w, n in words.items():
+        seg = greedy(w, vocab, longest)
+        for a, b in zip(seg, seg[1:]):
+            ab = a + b
+            if len(ab) <= 16 and ab not in vocab and ab not in dead and not FORBIDDEN_MERGE_RE.search(ab):
+                gain[ab] += n
+    return gain
+
+
 def train(texts, size):
-    """Pick pieces by repeatedly adding the substring that saves the most tokens."""
+    """Pick pieces by repeatedly adding the substring that saves the most tokens.
+
+    Pre-splits punctuation and digits so merged pieces never cross
+    [.,?!;:()[]{}] or glue punctuation/digits onto words, merges in small
+    batches, and prunes any 0-hit pieces shadowed by longer greedy matches.
+    """
     from collections import Counter
     words = Counter()
     for text in texts:
-        for w in re.findall(r" ?[^ ]+", " " + normalize(text, True)):
+        for w in WORD_RE.findall(normalize(text, True)):
             words[w] += 1
     if len(words) > 50000:
         # Rare words (names, typos) cost time and earn no pieces.
         words = Counter({w: n for w, n in words.items() if n >= 3})
     pieces = SPECIAL + CHARS
+    base_len = len(pieces)
     vocab = set(CHARS)
+    dead = set()
     while len(pieces) < size:
-        gain = Counter()
         longest = max(map(len, vocab))
-        for w, n in words.items():
-            seg = greedy(w, vocab, longest)
-            # Candidates: joins of two adjacent current pieces.
-            for a, b in zip(seg, seg[1:]):
-                if len(a + b) <= 16:
-                    gain[a + b] += n
+        gain = _best_joins(words, vocab, longest, dead)
         if not gain:
             break
-        for piece, _ in gain.most_common(max(1, (size - len(pieces)) // 8)):
+        step = min(8, max(1, (size - len(pieces)) // 64))
+        for piece, _ in gain.most_common(step):
             if len(pieces) >= size:
+                break
+            pieces.append(piece)
+            vocab.add(piece)
+    # Prune merged pieces shadowed to zero or negligible greedy hits and refill 1-by-1.
+    min_hits = max(1, sum(words.values()) // 20000)
+    for _ in range(10):
+        longest = max(map(len, vocab))
+        hits = _count_hits(words, vocab, longest)
+        low = [p for p in pieces[base_len:] if hits.get(p, 0) < min_hits]
+        if not low:
+            break
+        dead.update(low)
+        pieces = pieces[:base_len] + [p for p in pieces[base_len:] if p not in dead]
+        vocab = set(pieces[len(SPECIAL):])
+        while len(pieces) < size:
+            longest = max(map(len, vocab))
+            gain = _best_joins(words, vocab, longest, dead)
+            if not gain:
+                break
+            piece, g = gain.most_common(1)[0]
+            if g < min_hits:
                 break
             pieces.append(piece)
             vocab.add(piece)

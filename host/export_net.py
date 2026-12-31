@@ -103,11 +103,12 @@ def emit():
 
 
 if __name__ == "__main__":
-    out = Path("bin")
-    out.mkdir(exist_ok=True)
-    (out/"network.inc").write_text("\n".join(emit())+"\n")
+    obj = Path("obj")
+    minimal = obj / "minimal"
+    minimal.mkdir(parents=True, exist_ok=True)
+    (obj / "network.inc").write_text("\n".join(emit()) + "\n")
     for d, name in enumerate(FILES):
-        data = out/(name+".bin")
-        data.write_bytes(header(d)+payload(d)+lexicon(d))
-        subprocess.run(["convbin","-j","bin","-k","8xv","-r","-n",name,"-i",str(data),
-                        "-o",str(out/(name+".8xv"))],check=True)
+        data = minimal / (name + ".bin")
+        data.write_bytes(header(d) + payload(d) + lexicon(d))
+        subprocess.run(["convbin", "-j", "bin", "-k", "8xv", "-r", "-n", name, "-i", str(data),
+                        "-o", str(minimal / (name + ".8xv"))], check=True)

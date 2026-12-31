@@ -1,152 +1,168 @@
 # libaice
 
-A thin, offline conversational inference engine for the TI-84 Plus CE. It
-runs small quantized neural networks in eZ80 assembly as a libload library,
-so any CE program can send a prompt and get a reply. Subject knowledge comes
-from optional model packs stored as archived AppVars.
+An offline conversational AI library for the TI-84 Plus CE. It runs a quantized
+2-layer whole-word ternary language model directly on the calculator in eZ80
+assembly via [LibLoad](https://github.com/CE-Programming/toolchain), with no
+network connection or host computer required. Any CE program can call it from C
+or assembly.
 
-The project is in transition. A working first-generation engine exists and
-is tested in CEmu. The generative engine it is meant to become is still being
-built, by training a set of slim weights off Qwen.
+Full user documentation and API reference: **[docs/index.md](docs/index.md)**.
+Engineering history and training ablations: **[ENGINEERING_LOG.md](ENGINEERING_LOG.md)**.
 
-## Goals
+## Features
 
-- A real language model on the calculator: replies decoded token by token,
-  not picked from a list. Weights are distilled from an open-weight model and
-  quantized to fit one AppVar (about 60 KB) per pack.
-- Subject packs: high school math and science, eZ80 assembly, and TI-84 Plus
-  CE cybersecurity (blue team and red team).
-- Educational packs explain facts but decline to give answers to specific
-  problems and ask the student to reason it through. Anyone may make one.
-- Dev packs (eZ80, blue team, red team) may answer directly. They must be
-  signed with ML-DSA-44, and the signature covers capability flags that relax
-  individual constraints. See [PACKFORMAT.md](PACKFORMAT.md). I can release the key to individuals who can be trusted to not abuse it.
+- **On-device whole-word text generation (`AI_REASONING_NORMAL`):** Runs a
+  2-layer residual ternary GRU with causal self-attention (`840,848` ternary
+  weights, `V = 2,048` whole-word vocabulary, `H = 220`, `E = 128`) split
+  across 4 archived AppVars (`AILANG` + `AILANG1..3`). Decodes full English
+  words at **~207–217 ms/word (~4.6–4.8 words/sec)** (measured in CEmu at
+  48 MHz) using **27,135 bytes** of caller RAM (`AI_GEN_CONTEXT`, 0% 64 KiB
+  bank-crossing cliff). Model weights are read straight from Flash.
+- **Subject packs:** Optional archived AppVars (~25–29 KB each) add a `U = 64`
+  domain expert, 11-bit n-gram fluency boosts, and verified quick-reference
+  fact cards (115 total across all 5 subjects):
+  - `AIMATH` — Math (algebra, calculus I–III, linear algebra, differential equations, statistics)
+  - `AISCI` — Science (physics, chemistry, biology)
+  - `AIEZ80` — TI-84 Plus CE hardware and eZ80 ADL assembly
+  - `AIBLUE` — Calculator defensive security (blue team)
+  - `AIRED` — Calculator security research (red team)
+- **Built-in lightweight mode (`AI_REASONING_MINIMAL`):** Works with no model
+  packs installed (~2 ms per reply, 256 bytes of built-in state).
+- **Streaming, long replies, directions, and saved chats:** Stream replies word
+  by word with a progress callback (with cancellation support), up to
+  `AI_OUTPUT_CAPACITY` (**1,024 bytes**, with `ai_Request` accepting any
+  `output_size` up to 65,535 bytes and up to 192 reply tokens), set standing
+  instructions via `ai_SetDirections`, and save or resume conversations via
+  `ai_SaveContext` / `ai_LoadContext`.
+- **Example chat app (`AICHAT.8xp`):** Included in [chat/](chat/) (`make chat`)
+  — lets you type messages, stream replies live, toggle subject packs on/off,
+  start a new chat, and save/load conversations directly on the calculator.
+- **Open, data-only packs:** Packs are unsigned and never contain executable
+  code. Every pack and part is verified (CRC-32, bounds, back-reference, and
+  `AILANG` compatibility) before use. See [PACKFORMAT.md](PACKFORMAT.md).
 
-## Status
+## Current status
 
-| Part | State |
+| Feature | Status |
 | --- | --- |
-| libload library, ABI 1, six exports | Working, tested in CEmu |
-| First-generation engine: a neural network that picks a reviewed reply | Working, tested in CEmu |
-| Subject packs for that engine, with an open-vocabulary word table | Working, tested in CEmu |
-| Weight format benchmark (ternary vs 4-bit) | Done, ternary chosen |
-| Training corpus distilled from Qwen2.5-7B-Instruct | Generating |
-| Ternary recurrent language model and trainer | Written, not yet trained on real data |
-| Pack format 3 and ML-DSA-44 verification | Designed, not implemented. Public key in `keys/` |
-| eZ80 token decoder | Not started |
-| Saved conversations (LibAISav), physical hardware testing | Not started |
+| 4-AppVar whole-word engine (`ARCH_WORD2 = 6`, `AI_REASONING_NORMAL`) | Working, bit-exact in CEmu |
+| Base pack (`AILANG` + `AILANG1..3`) + 5 subject packs (`AIMATH`, `AISCI`, `AIEZ80`, `AIBLUE`, `AIRED`) | Working, bit-exact in CEmu |
+| Streaming callbacks, cancellation, 1,024-byte replies, and standing directions | Working, verified in CEmu |
+| Saved conversations (`ai_SaveContext` / `ai_LoadContext`) | Working, verified in CEmu |
+| Example chat program (`bin/AICHAT.8xp`) with subject pack switcher | Working, verified in CEmu |
+| Lightweight built-in mode (`AI_REASONING_MINIMAL`) | Working, verified in CEmu |
+| Legacy 1-AppVar packs (`arch 1, 2, 5`) | Backward compatible, verified in CEmu |
+| `AI_MODE_JSON`, `AI_MODE_FILE`, `AI_REASONING_HIGH` | Planned (returns `AI_ERR_MODE`) |
+| Physical TI-84 Plus CE hardware testing | Pending |
 
-### The current engine
+## Files to transfer to your calculator
 
-Six small integer networks choose which of a fixed set of reviewed replies to
-send. They don't write their own text. Word knowledge comes from about 5,800
-words per subject trimmed from the open
-[potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) embeddings.
-On 117 held-out test phrases it gives the preferred reply 61% of the time.
-A reply takes about 1.7 ms in CEmu. See [INFERENCE.md](INFERENCE.md).
+All release files are placed in `bin/` (built with `make all chat`). Keep
+model packs **archived** on your TI-84 Plus CE so they read directly from
+Flash without consuming RAM:
 
-### The generative engine
+1. **LibLoad** and **FILEIOC** from the CE C Libraries bundle, if not already
+   installed (`AICHAT.8xp` needs no additional libraries)
+2. `bin/libaice.8xv` (~41 KB) — the runtime library (archived)
+3. Required base language pack (4 archived AppVars, ~228 KB total):
+   - `bin/AILANG.8xv` (~54 KB)
+   - `bin/AILANG1.8xv` (~59 KB)
+   - `bin/AILANG2.8xv` (~52 KB)
+   - `bin/AILANG3.8xv` (~63 KB)
+4. Any optional subject packs you want (~25–29 KB each, archived):
+   - `bin/AIMATH.8xv` — Math
+   - `bin/AISCI.8xv` — Science
+   - `bin/AIEZ80.8xv` — eZ80 / TI-84+ CE
+   - `bin/AIBLUE.8xv` — Calculator defensive security
+   - `bin/AIRED.8xv` — Calculator security research
+5. Optional interactive chat client: `bin/AICHAT.8xp` (~10 KB)
 
-- **Weights:** ternary (−1, 0, +1, five per byte) with one scale per row, read
-  straight from the archived AppVar. Nothing is copied to RAM. In CEmu this
-  costs 13.7 cycles per weight, against 80.3 for 4-bit with the hardware
-  multiply (`make bench-ce`).
-- **Model:** a GRU of about 180K–230K weights with a 1,024-token vocabulary.
-  The output layer reuses the embedding table. Estimated 80–100 ms per token
-  and about 20 KB of RAM, to be confirmed on the calculator.
-- **Training data:** two-turn conversations written by Qwen2.5-7B-Instruct
-  (Apache-2.0) on this Mac. Educational prompts have numbers masked so the
-  teacher cannot leak values. Dev prompts include reference notes to keep
-  answers accurate.
+*(Note: `bin/libaice.lib` is the CEdev developer import descriptor installed
+on your computer via `make install` — do not send it to the calculator.)*
 
-## Try the current engine
+Subject packs and `AILANG1..3` are bound by CRC-32 to the `AILANG.8xv` build
+they were exported with; update them together. Total Flash for base + all 5
+subject packs is **~363 KB** (~12% of a TI-84 Plus CE's 3 MB Archive).
 
-With CEdev, fasmg and Python 3.10+ on PATH, run `make proof`. Transfer these
-to CEmu or the calculator, then run AIPROOF:
+## Using libaice in a C program
 
-1. LibLoad and FILEIOC from the CE libraries bundle, if absent
-2. `bin/libaice.8xv`
-3. `bin/AIWORDS.8xv` and any subject packs (AIMATH, AISCI, AIEZ80, AIBLUE,
-   AIRED), about 52 KB of archive each
-4. `proof/bin/AIPROOF.8xp`
-
-Replace all of them together. Packs only work with the library build they
-came from.
-
-**Keys:** 2ND switches subject. ALPHA switches between letters and numbers.
-In letter mode, 0 types a space, + an apostrophe and (−) a question mark.
-X,T,θ,n types x and Y= an equals sign. ENTER sends, DEL deletes, MODE clears
-the conversation and CLEAR exits.
-
-## Use from C
-
-`make` builds the LIBAICE AppVar and its import descriptor. Set
-`EXTRA_LIBLOAD_LIBS` to the absolute path of `bin/libaice.lib` before including
-the CEdev makefile, and include `src/libaice.h`.
+Install the header and LibLoad import descriptor into your CEdev toolchain
+with `make install` (copies `src/libaice.h` to `$(CEDEV_TOOLCHAIN)/include/`
+and `bin/libaice.lib` to `$(CEDEV_TOOLCHAIN)/lib/libload/`). Then simply
+`#include <libaice.h>` in any CEdev C program — CEdev automatically links
+against `libaice` via LibLoad with no extra makefile flags required.
 
 ```c
-char reply[AI_OUTPUT_CAPACITY];
-if (ai_Init() == AI_OK) {
-    if (ai_Prompt("help", reply, sizeof reply) == AI_OK)
-        os_PutStrFull(reply);
-    ai_Close();
+#include <tice.h>
+#include <libaice.h>
+
+static uint8_t ram[AI_GEN_CONTEXT];
+static char reply[AI_OUTPUT_CAPACITY];
+
+int main(void) {
+    ai_options_t opt = {
+        sizeof opt,
+        AI_MODE_CHAT,
+        ram, sizeof ram,
+        "AIMATH",            /* optional subject pack, or NULL for AILANG only */
+        AI_REASONING_NORMAL,
+        0                    /* RNG seed; 0 picks a default */
+    };
+
+    if (ai_Init(&opt) == AI_OK) {
+        if (ai_Request("what is an eigenvalue?", reply, sizeof reply, NULL, NULL) == AI_OK) {
+            os_PutStrFull(reply);
+        }
+        ai_Close();
+    }
+    return 0;
 }
 ```
 
-- One synchronous session. Input is printable ASCII, up to 160 bytes plus NUL.
-  Output needs a separate buffer.
-- A failed call leaves the output buffer and the conversation unchanged. Only
-  read the output when the result is `AI_OK`.
-- `ai_PromptEx(input, output, capacity, "AIEZ80")` uses one subject pack for
-  that prompt. `AI_ERR_PACK` means it is missing or unknown and `AI_ERR_MODEL`
-  means it is damaged.
-- `ai_InitEx(buffer, bytes)` gives the session up to 32 KiB of your RAM for
-  conversation history, in place of the built-in 256 bytes.
-- `ai_Forget` clears the conversation. Nothing is saved to storage yet.
+- Pass `ai_Init(NULL)` to use `AI_REASONING_MINIMAL` with no packs and no
+  caller RAM buffer.
+- Input is printable ASCII, up to 160 characters (`AI_INPUT_MAX`). Output must
+  be a separate buffer (`AI_OUTPUT_CAPACITY` is **1,024 bytes**, including the
+  NUL; `ai_Request` accepts any `output_size` from `1` to `65,535`).
+- Only read `output` when `ai_Request` returns `AI_OK` (or `AI_ERR_CANCELLED`
+  for a partial streamed reply).
+- Use `ai_Forget()` to clear the current conversation while keeping the open
+  packs and directions, or `ai_SaveContext("CHAT1")` / `ai_LoadContext("CHAT1")`
+  to save and resume a session.
 
-This API will change when the generative engine replaces the current one.
+See [docs/index.md](docs/index.md) for the complete API reference, streaming
+callback details, error codes, and memory notes.
 
-## Development
+## Building & Testing
 
-| Command | Does |
-| --- | --- |
-| `make test` | Host unit tests |
-| `make train`, `make evaluate` | Rebuild and score the current engine's networks (downloads 30 MB of donor weights) |
-| `make emulate kernel-test proof-time damage-test CLIBS=… AUTOTESTER_ROM=…` | CEmu tests: ABI, kernel vs Python, conversations, typed chat, timing, damaged packs |
-| `make bench-ce CLIBS=… AUTOTESTER_ROM=…` | Weight format benchmark in CEmu |
-| `.venv/bin/python -I host/distill/run.py host/teacher/<model>` | Generate the training corpus (resumable). `host/distill/supervise.sh` runs it gently in the background |
-| `.venv/bin/python -I host/lm/train_lm.py host/distill/out/full` | Train the generative model |
-
-The generative pipeline uses a virtual environment in `.venv`
-(`host/requirements-train.txt`). The teacher model, donor weights and corpus
-are downloaded or generated locally and are not committed. Screen hashes were
-recorded on OS 5.4.0.0034.
-
-**Layout:** `src/` library, `host/` training, export and tests, `host/distill/`
-corpus generation, `host/lm/` generative model, `bench/` kernel benchmark,
-`proof/` demo and CEmu checks, `smoke/` ABI test, `keys/` dev pack public key.
+- `make` — builds `bin/libaice.8xv`, `bin/libaice.lib`, and stages the release
+  v5 packs into `bin/` (internal build/test files go into `obj/`)
+- `make chat` — installs `libaice` into CEdev and builds `bin/AICHAT.8xp`
+- `make test` — runs the 23 host Python unit tests
+- `make emulate kernel-test damage-test proof-emulate` — runs CEmu regression suites
+- `make gen-profile GEN_CKPT=host/lm/word_v5/word-v5-lang-full.pt` — verifies
+  bit-exact parity and profiles cycles/word in CEmu
 
 ## Limitations
 
-- Nothing has run on a physical calculator.
-- Accuracy figures come from small, author-written test sets.
-- The teacher model is weak on eZ80 details. Dev pack content needs expert
-  review before signing.
-- No guarantee about what a reader may infer from a reply. Educational
-  behavior is learned from data, backed only by masking digits and operators.
+- **Emulator-verified only so far:** Everything has been verified bit-exact in
+  CEmu at 48 MHz; physical calculator hardware testing is recommended before
+  final distribution.
+- **Small-model accuracy:** Verified subject fact cards answer core concepts
+  accurately, while open-ended neural replies come from a ~164 KiB ternary
+  model and can still make mistakes or drift in long conversations. Treat
+  open-ended replies as a study aid rather than an authoritative reference.
+- **Tutoring behavior:** Hint-first tutoring is learned rather than locked; a
+  subject pack may still give a direct answer depending on how you phrase a
+  question.
+- **Planned features:** `AI_MODE_JSON`, `AI_MODE_FILE`, and `AI_REASONING_HIGH`
+  are not yet implemented.
 
 ## Credits
 
-- Word table derived from potion-base-8M by The Minish Lab (MIT), distilled
-  from BAAI/bge-base-en-v1.5 (MIT). Include the upstream notices when
-  distributing model files.
-- Training conversations generated with Qwen2.5-7B-Instruct (Apache-2.0).
-- The ML-DSA-44 verifier will be adapted from
-  [lwip-ce](https://github.com/cagscalclabs/lwip-ce).
-
-How it works internally, and the API: [docs/index.md](docs/index.md)
-(the GitHub Pages site). Training data: [data/](data/README.md).
-
-More detail: [DIRECTIONS.md](DIRECTIONS.md) (design rules and decisions),
-[PACKFORMAT.md](PACKFORMAT.md), [INFERENCE.md](INFERENCE.md) and
-[PROGRESS.md](PROGRESS.md) (handoff log).
+- Subject and language training conversations distilled with **Qwen3-32B-AWQ**
+  (Apache-2.0), **Qwen2.5** open-weight models (Apache-2.0), and
+  **smol-smoltalk** (Apache-2.0).
+- Built-in `MINIMAL` mode vocabulary derived from
+  [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) by The
+  Minish Lab (MIT), distilled from BAAI/bge-base-en-v1.5 (MIT).

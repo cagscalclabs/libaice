@@ -25,10 +25,11 @@ extern "C" {
 #define AI_ERR_BUSY 12
 #define AI_CONTEXT_MAX 32768u
 #define AI_INPUT_MAX 160
-#define AI_OUTPUT_CAPACITY 128
-/* Caller RAM for NORMAL: the generative engine's 31,080 bytes plus up to
- * 511 for its 512-byte alignment. */
-#define AI_GEN_CONTEXT 31743u
+#define AI_OUTPUT_CAPACITY 1024
+/* Caller RAM for NORMAL: the generative engine's 26,624 bytes (2-stripe
+ * 5-trit LUTs supporting both 1L H=192 and 2L H=220 whole-word packs,
+ * up to 192 reply tokens) plus up to 511 for its 512-byte alignment. */
+#define AI_GEN_CONTEXT 27135u
 
 #define AI_MODE_CHAT 0
 #define AI_MODE_JSON 1          /* not yet: AI_ERR_MODE */

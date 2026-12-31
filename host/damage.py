@@ -5,7 +5,7 @@ import subprocess
 
 out = Path("proof/bin/damage")
 out.mkdir(parents=True, exist_ok=True)
-source = lambda name: Path("bin", name + ".bin").read_bytes()
+source = lambda name: Path("obj/minimal", name + ".bin").read_bytes()
 flipped = bytearray(source("AIWORDS"))
 flipped[-100] ^= 1
 cases = {"AIWORDS": bytes(flipped), "AIMATH": source("AIMATH")[:-1],

@@ -530,3 +530,140 @@ weights, 1,500 steps of batch 32. Held-out loss is on reply tokens.
   train_lm.py reads .jsonl.xz. The /tmp training corpora are prefixes of
   teacher/dialogues.jsonl (rows 1-3,328, 1-4,928, 1-7,104). Repack with
   `make data` once the distill and directed runs finish.
+
+- 2026-12-29: user decision: no capability restrictions and no pack
+  signing. Exam mode already disables programs, and users want an
+  unrestricted assistant. Removed from the library: the numeral mask
+  (T_BAN, gen_bans/gen_mask/gen_banned), the answer-request guard and its
+  fixed hint (gen_guard), `<num>` input under a subject pack (ai_Request
+  always passes numbers raw), the dev pack type 1 with its flags and key ID,
+  and SHA-3 + ML-DSA-44 (sha3.inc, mldsa.inc, keys.inc, cryptotest/,
+  devpack.py, pubkeys.py, mldsavec.py, cryptocheck.py, keys/). All of it is
+  in git history (f7edd80) if ever needed. Subject packs are type 0 only;
+  the 3 former flags/key bytes are reserved and must be 0. gentest now also
+  refuses AITYPE1 and AIRSVD. intref.py and gen_expect.py follow (no
+  masked/GUARD/--dev). train_lm.py encodes numbers raw everywhere and drops
+  only step-giving educational replies (not every reply with a digit), so
+  hint-first tutoring stays a trained tendency. Library: 32,023 bytes (was
+  39,095). gen-test passes on xtest64, xtest192, xtestatt and assist.pt;
+  emulate, kernel-test, damage-test, proof-emulate and host unit tests pass.
+
+### Stage 3 Complete — SEC_NGRAM (15) + SEC_FACTS (16) + lang-v3.pt & subj-v3-full.pt Verified Bit-Exact in CEmu, 2026-12-30
+
+- **eZ80 bug fix (`src/gen.inc` `gen_ngram`):** `call gs_logit` clobbered `DE`
+  (setting `D = $31` from `T_L`), which corrupted the `boost6` extraction
+  `ld a,d; and a,$FC`. Fixed by preserving `DE` (`push de` / `pop de`) across
+  `gen_u16` + `gs_logit`.
+- **Test harness fix (`host/lm/gen_expect.py`):** Omitted `ngram` and `facts`
+  blobs from the negative-test packs (`AIOTHER`, `AITYPE1`, `AIRSVD`) so CEmu
+  transfers stay within the test ROM's free archive budget.
+- **Stage 3 training (`host/open/clean_v3` + `host/open/clean_v3/distilled`,
+  `clean_v3.vocab.json`):**
+  - `host/lm/teacher-v3.pt` (3.68M float Transformer): resumed step 500 ->
+    1500, held-out loss `2.837` (vs `teacher-v2.pt` `3.113`, -0.276 nats).
+  - `host/lm/lang-v3.pt` (ARCH_ATTN2 arch 5, distilled from `teacher-v3.pt`,
+    1,500 steps): held-out exact `3.523` / fast `3.522` (gap 0.001).
+  - `host/lm/subj-v3.pt` (U=64 expert on frozen `lang-v3.pt`, 500 steps on
+    `rag_dialogues.jsonl:3` + `distilled`): held-out exact `3.262` / fast
+    `3.262` (vs `3.335` base alone).
+  - `host/lm/subj-v3-full.pt`: `subj-v3.pt` + `host/lm/v3_ngram.bin` (2,048
+    entries, 24,580 B) + `host/lm/v3_facts.bin` (115 cards from
+    `fact_cards.py`, 15,750 B). Exported `AILANG`: 64,172 B (arch 5);
+    `AISUBJ`: 44,288 B (single AppVar, 0 B extra RAM).
+- **Verification (all PASS):**
+  - 23/23 host unit tests (`make test`), `make emulate`, `make kernel-test`,
+    `make damage-test`, `make proof-emulate`.
+  - `bin/libaice.8xv`: 35,648 B (release), 969 B Cursor RAM hot code,
+    `AI_GEN_CONTEXT` = 22,015 B.
+  - `make gen-profile GEN_CKPT=host/lm/lang-v3.pt`: **PASS** bit-exact in
+    CEmu (1,419,345,269 cycles for 293 steps / 137 logits, **69 ms/op** at
+    48 MHz; save/load OK).
+  - `make gen-profile GEN_CKPT=host/lm/subj-v3-full.pt`: **PASS** bit-exact
+    in CEmu with `SEC_EXPERT` (U=64) + `SEC_NGRAM` (2,048) + `SEC_FACTS`
+    (115) (2,031,824,180 cycles for 456 steps / 133 logits, **72 ms/op** at
+    48 MHz; bad-pack refusals and save/load OK).
+- **`eval_suite.py` side-by-side on `clean_v3` (64 held-out dialogues,
+  9,113 chars, exact-int8):**
+  - `assist.pt` (Stage 0): Loss 3.991, PPL 54.11, BPC 2.144, SwapGap +0.026, EOS 75.0%, Loop3 0.0%
+  - `lang-att.pt` (Stage 0): Loss 3.943, PPL 51.56, BPC 2.118, SwapGap +0.798, EOS 93.8%, Loop3 0.0%
+  - `lang-v2.pt` (Stage 2): Loss 3.998, PPL 54.48, BPC 1.939, SwapGap +0.741, EOS 87.5%, Loop3 0.0%
+  - `lang-v3.pt` (Stage 3): Loss 3.751, PPL 42.57, BPC 1.780 (-17.0% vs Stage 0, -8.2% vs Stage 2), SwapGap +0.719, EOS 100.0%, Loop3 0.0%
+  - `subj-v3.pt` (Stage 3, expert): Loss 3.748, PPL 42.46, BPC 1.778, SwapGap +0.719, EOS 100.0%, Loop3 0.0%
+  - `subj-v3-full.pt` (+ngram+facts): vocab-only loss improved 4.206 -> 4.165 (BPC 1.996 -> 1.976), and Tiny RAG grounded factual probes (`djnz`, `ret`, `jp`/`jr`, `function`, `sinkhole`, `fuzz`); however `mean_g` rose 0.163 -> 0.321 with fact cards in `T_MEM`, causing `gen_copy` (which bypasses `gen_sample`'s 3-gram blocker) to hit 31.2% 3-gram loops on probes and raise general-corpus `loss_mix` to 4.011.
+- **Next (Stage 4):**
+  1. Apply the 3-gram repeat block to `gen_copy` (both `intref.py` and `src/gen.inc`) and tighten `SEC_FACTS` matching / copy-gate balance so RAG cards ground facts cleanly without copy-looping or hurting general-chat loss.
+  2. Distill higher-quality subject corpora with Qwen2.5-14B-Instruct-4bit / Qwen2.5-Math-7B-Instruct-4bit on M1 Pro (MPS) and train dedicated per-subject packs (`AIMATH`, `AISCI`, `AIEZ80`, `AIBLUE`, `AIRED`) with per-subject `SEC_FACTS` and `SEC_NGRAM`.
+
+### Stage 4 Complete — Copy-Branch 3-Gram Blocking, Tightened SEC_FACTS & Per-Subject `.8xv` Packs Verified Bit-Exact in CEmu, 2026-12-30
+
+- **Arch 5 3-gram repeat blocking in `gen_copy` (`host/lm/intref.py`, `src/gen.inc`):**
+  - Moved unique 3-gram ban collection (`T_GI[0..gs_ngcnt-1]`) to the top of `gen_sample` before the copy-gate draw so `gen_copy` filters out 3-gram-repeating tokens (via `.ngchk` right after `.allowed`) and `.ng_apply` reuses the same list for vocab sampling.
+  - Result on `subj-v3-full.pt`: `eval_suite.py` 3-gram loop rate dropped from **31.2% -> 0.0%** (`Distinct-3`: `0.900 -> 0.927`), and across all 14 Stage 4 domain probes loop rate is **0/14 (0.0%)**.
+  - Library size: `bin/libaice.8xv` = `35,689 B` (+41 B), Cursor RAM hot code unchanged at `969 B` (zero overlap), `AI_GEN_CONTEXT` = `22,015 B`.
+- **Tightened `host/lm/fact_cards.py` (`verify()` OK: 115 cards, 632 unique keywords, 0 DJB2-16 collisions):**
+  - Audited DJB2-16 collisions against `clean_v3/dialogues.jsonl` and caught three high-frequency English word collisions (`"consider"` -> `ohms`, `"they"` -> `buffer`, `"chart"` -> `endothermic`) plus `"and"`/`"or"` triggering `ez80_bitops`.
+  - Downweighted/removed noisy keywords while preserving **100% (13/13)** probe recall and **0% (0/3)** chat false triggers. Per-subject trigger rates on general `clean_v3/dialogues.jsonl`: `ez80` **0.9%**, `blue` **0.5%**, `red` **1.0%**, `science` **6.5%**, `math` **22.7%** (real math prompts in smoltalk).
+- **Trained 5 dedicated Stage 4 U=64 subject experts on frozen `host/lm/lang-v3.pt`** (400 steps each, KL-distilled from `teacher-v3.pt`, `kl-alpha 0.4`, `kl-temp 1.5`, `exact 0.25`, capped to 3 CPU threads):
+  - `host/lm/subj-math-v4.pt`: held-out exact `2.671 -> 2.551` (`-0.120` nats, fast `2.551`)
+  - `host/lm/subj-science-v4.pt`: held-out exact `3.564 -> 3.394` (`-0.170` nats, fast `3.394`)
+  - `host/lm/subj-ez80-v4.pt`: held-out exact `2.571 -> 2.441` (`-0.130` nats, fast `2.444`)
+  - `host/lm/subj-blue-v4.pt`: held-out exact `3.454 -> 3.130` (`-0.324` nats, fast `3.130`)
+  - `host/lm/subj-red-v4.pt`: held-out exact `3.890 -> 3.620` (`-0.270` nats, fast `3.621`)
+- **Exported Stage 4 unsigned `.8xv` packs via `host/lm/export_v4_packs.py` into `host/lm/packs/`** (leaving MINIMAL `bin/AI*.8xv` untouched):
+  - `host/lm/packs/AILANG.8xv`: `64,248 B` (`64,172 B` raw, arch 5, CRC `0x346284e4`)
+  - `host/lm/packs/AIMATH.8xv`: `28,045 B` (`27,969 B` raw; U=64 expert + 1,536 n-gram + 41 math cards)
+  - `host/lm/packs/AISCI.8xv`: `25,849 B` (`25,773 B` raw; U=64 expert + 1,536 n-gram + 24 science cards)
+  - `host/lm/packs/AIEZ80.8xv`: `26,640 B` (`26,564 B` raw; U=64 expert + 1,536 n-gram + 30 ez80 cards)
+  - `host/lm/packs/AIBLUE.8xv`: `23,915 B` (`23,839 B` raw; U=64 expert + 1,536 n-gram + 10 blue cards)
+  - `host/lm/packs/AIRED.8xv`: `23,948 B` (`23,872 B` raw; U=64 expert + 1,536 n-gram + 10 red cards)
+- **Verification (all PASS):**
+  - 23/23 host unit tests (`.venv/bin/python -m unittest discover -s host -v`).
+  - `make gen-profile GEN_CKPT=host/lm/lang-v3.pt`: **PASS** bit-exact in CEmu (`69 ms/op` at 48 MHz).
+  - `make gen-profile GEN_CKPT=host/lm/subj-v3-full.pt`: **PASS** bit-exact in CEmu (`72 ms/op` at 48 MHz).
+  - `make gen-profile GEN_CKPT=host/lm/subj-math-v4-full.pt`: **PASS** bit-exact in CEmu (`72 ms/op` at 48 MHz).
+  - `make gen-profile GEN_CKPT=host/lm/subj-ez80-v4-full.pt`: **PASS** bit-exact in CEmu (`72 ms/op` at 48 MHz).
+  - `make emulate kernel-test damage-test proof-emulate`: **ALL PASS**.
+- **Next (Stage 5 — Fluency & Stronger Teacher Distillation on Mac MPS):**
+  1. Distill cleaner subject corpora on M1 Pro (MPS/MLX) using `Qwen2.5-14B-Instruct-4bit` (general/eZ80/science/security) + `Qwen2.5-Math-7B-Instruct-4bit` (math) to replace noisy Qwen2.5-7B rows.
+  2. Retrain `lang-v4.pt` for 4,000–6,000 steps on MPS (higher RAG-grounded dialogue ratio) so the copy pointer learns sequential multi-token copying instead of out-of-order subword copying.
+  3. Optionally add a lightweight contiguous-copy bonus or direct verbatim fact-card lead-in in `gen_fact_feed` (0 B extra RAM) if crisp verbatim facts are desired ahead of neural follow-up.
+
+### Stage 5 Progress — Verbatim `SEC_FACTS` Direct Grounding (Item 1 Complete, Bit-Exact in CEmu) & M1 Pro MLX Pipeline Ready (Item 2), 2026-12-30
+
+- **Item 1 Complete — Verbatim `SEC_FACTS` Direct Grounding + GRU State Sync (`host/lm/intref.py`, `src/gen.inc`, `host/lm/gen_expect.py`):**
+  - *Empirical A/B test:* Contiguous-copy pointer boosting (Modes A/B/C in `gen_copy`) still produced broken neural prefixes (`"In opens are floats"`, `"Put return to"`) and mid-card jumps because the 44 KB GRU's hidden state drifts mid-card.
+  - *Implemented solution:* Renamed `gen_fact_feed` -> `gen_fact_match` (read-only on `T_TXT`, `T_H`, `T_MEM`). After `<user> prompt_toks <bot>`, when `SEC_FACTS` matches (`score >= 2`), `ai_GenReply` / `intref.reply()` emits the verified card text verbatim (clamped to `capacity - 1`), encodes it with `raw_numbers = 1` (stripping any trailing space if truncation landed on one), steps its tokens through `gen_step` (updating `T_H` and arch 5 `T_MEM` with `copyable = False`), and jumps to `.ended` (`<end>`, NUL-terminate, `gen_caps`, `gen_close`, `api_last`). Unmatched prompts (chat, follow-ups, `AILANG`-only, or directions) run the full neural GRU + attention + expert + `SEC_NGRAM` loop untouched.
+  - *Footprint & speed:* `bin/libaice.8xv` = `35,714 B` (+25 B), Cursor RAM hot code unchanged at `969 B`, `AI_GEN_CONTEXT` = `22,015 B` (0 B extra RAM). Matched fact queries skip logit/sampling passes completely (e.g. `subj-science-v4-full.pt` dropped from ~120+ to 62 logit passes across the 5 CEmu test prompts).
+  - *Verification (all PASS):*
+    - 23/23 host unit tests (`.venv/bin/python -m unittest discover -s host -v`).
+    - `make emulate kernel-test damage-test proof-emulate`: **ALL PASS**.
+    - `make gen-profile GEN_CKPT=host/lm/lang-v3.pt`: **PASS** bit-exact in CEmu (`69 ms/op`).
+    - `make gen-profile GEN_CKPT=host/lm/subj-math-v4-full.pt`: **PASS** bit-exact in CEmu (`72 ms/op`).
+    - `make gen-profile GEN_CKPT=host/lm/subj-science-v4-full.pt`: **PASS** bit-exact in CEmu (`72 ms/op`; verified verbatim replies on ice/chlorophyll + neural fallback + save/load round trip).
+    - `make gen-profile GEN_CKPT=host/lm/subj-ez80-v4-full.pt`: **PASS** bit-exact in CEmu (`72 ms/op`).
+- **Item 2 Prepared — M1 Pro MLX Stage 5 Distillation Pipeline (`host/distill/run.py`, `host/distill/run_stage5.sh`):**
+  - *Sandbox blocker:* Metal GPU is unavailable inside the sandbox (`torch.backends.mps.is_available() == False`, `mlx_lm` raises `[metal::load_device] No Metal device available`), and only `host/teacher/qwen2.5-7b-instruct-4bit` is currently downloaded locally.
+  - *Prepared changes:*
+    - Added optional `--out DIR` and `--subjects LIST` flags to `host/distill/run.py` (backward-compatible defaults) with per-subject isolation across all three stages (`subtopics`, `messages`, `dialogues`) so two models can safely merge into `host/distill/out/v5/`.
+    - Created executable, resumable `host/distill/run_stage5.sh` (`nice -n 15`, `--batch 16 --pause 0.5 --memory-gb 10`) running Pass 1 (`math` via `mlx-community/Qwen2.5-Math-7B-Instruct-4bit`) and Pass 2 (`core,science,ez80,blue,red` via `mlx-community/Qwen2.5-14B-Instruct-4bit`).
+    - Verified `bash -n host/distill/run_stage5.sh` and `py_compile` on `host/distill/run.py`.
+  - *Next command (run outside sandbox on M1 Pro terminal):*
+    - `./host/distill/run_stage5.sh` (fully resumable; re-run anytime if interrupted).
+
+### Stage 5 & 6 Complete — Qwen3-32B A100 Distillation + 4-AppVar Whole-Word `ARCH_WORD2 = 6` Engine Verified Bit-Exact in CEmu, 2026-12-30
+
+- **Colab A100 Distillation & Training (`Qwen/Qwen3-32B-AWQ` via vLLM -> `WordGRU`):**
+  - Distilled `6,020` self-verified dialogues (98.7% pass rate across core, high-school + college math, science, eZ80, blue, red) + `1,444` directed dialogues (`5.67M` tokens in 89 min on A100).
+  - Pivoted from subword `V=1,024` (44 KiB) to whole-word 4-AppVar **`ARCH_WORD2 = 6`** (`V=2,048` alphanumeric whole words, `E=128`, `H=220`, `L=2` residual GRU, `K=32` causal self-attention, `840,848` ternary weights ≈ `164.2 KiB` across 4 AppVars).
+  - `word-v5-lang.pt` reached **`3.146`** exact-int8 val loss (beating the 11.5M float teacher's `3.193`), with all 5 `U=64` subject experts dropping cleanly (`math 2.737`, `science 2.888`, `ez80 2.618`, `blue 2.517`, `red 2.955`) and zero invented non-words.
+- **eZ80 4-AppVar Engine (`src/gen.inc`, `src/api.inc`, `src/libaice.h`, `host/lm/intref.py`):**
+  - Implemented Format 3 multi-part loading (`k = 0..3`, sequential open/CRC-cache/close staying within `fileioc`'s 5-slot limit), unified `22/20/19/13`-group Cursor-RAM row kernel (`hot code: 983 B <= 1,015 B`), `AI_GEN_CONTEXT = 26,623 B` (0% bank-crossing cliff), 2-layer 440-byte state + `LAIC` save/load, whole-word tokenizer/detokenizer, and 11-bit `SEC_NGRAM`.
+  - Library size: `bin/libaice.8xv` = `40,921 B`.
+- **Exported `v5` Packs (`host/lm/export_v5_packs.py` -> `host/lm/packs_v5/`):**
+  - `AILANG.8xv` (`53.6 KB`), `AILANG1.8xv` (`59.5 KB`), `AILANG2.8xv` (`51.6 KB`), `AILANG3.8xv` (`63.5 KB`), plus `AIMATH.8xv` (`29.5 KB`), `AISCI.8xv` (`27.3 KB`), `AIEZ80.8xv` (`28.0 KB`), `AIBLUE.8xv` (`25.3 KB`), `AIRED.8xv` (`25.4 KB`).
+- **CEmu Bit-Exact Verification (ALL PASS):**
+  - `word-v5-lang-full.pt`: **PASS** (`207 ms/word`, ~4.8 words/sec at 48 MHz; 440-byte state & save/load OK).
+  - `word-v5-subj-math-full.pt`: **PASS** (`217 ms/word`; expert + 11-bit `SEC_NGRAM` + 41 `SEC_FACTS` + bad-pack refusals + save/load OK).
+  - `word-v5-subj-ez80-full.pt`: **PASS** (`210 ms/word`).
+  - Legacy `lang-v3.pt` (`69 ms/op`), `subj-math-v4-full.pt` (`73 ms/op`), `make emulate`, `make kernel-test`, `make damage-test`, `make proof-emulate`, and `23/23` host unit tests: **ALL PASS**.
+  - Full details, ablations, and design rationale recorded in `ENGINEERING_LOG.md`.

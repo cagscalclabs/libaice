@@ -5,7 +5,7 @@
 #include "../../src/libaice.h"
 #include "expect.h"
 
-static uint8_t ram[31744];
+static uint8_t ram[AI_GEN_CONTEXT];
 static char out[GEN_CAP];
 static struct {
     uint32_t status;        // bit 0 done, 1 start failed, 2+2i reply i failed, 3+2i state i differs,
@@ -15,11 +15,10 @@ static struct {
     uint32_t steps, logits; // work done, from the host
     uint8_t start_code, fail_case, fail_code, pad;
     char reply[GEN_CAP];    // first failing reply, else the last one
-    int8_t state[192];
+    int8_t state[440];
     uint32_t prof[8];       // GEN_PROFILE builds: cycles per kernel
 } r;
 const int8_t *ai_GenState(void);   // test builds only
-void ai_TestKey(const void *pk);   // test builds only
 #ifdef GEN_PROFILE
 uint32_t *ai_GenProfile(void);
 #endif
@@ -59,19 +58,10 @@ int main(void) {
     report();
 #ifdef GEN_PACK
     // Refused: no such pack, the language pack as a subject pack, and a
-    // subject pack bound to another AILANG (AIOTHER, made by gen_expect.py).
-    // Dev builds: the signed pack is refused until the test key is
-    // installed, and AIBADSIG (body edited after signing) and AIBADKEY
-    // (signed by the test key, claiming a built-in one) are refused after.
-#ifdef GEN_DEV
-    static const char *const bad[] = { "NOPACK", "AILANG", "AIOTHER", "AISUBJ", "AIBADSIG", "AIBADKEY" };
-#else
-    static const char *const bad[] = { "NOPACK", "AILANG", "AIOTHER" };
-#endif
+    // subject pack bound to another AILANG (AIOTHER, made by gen_expect.py),
+    // and subject packs with a nonzero type (AITYPE1) or reserved field (AIRSVD).
+    static const char *const bad[] = { "NOPACK", "AILANG", "AIOTHER", "AITYPE1", "AIRSVD" };
     for (uint8_t i = 0; i < sizeof bad / sizeof *bad; ++i) {
-#ifdef GEN_DEV
-        if (i == 4) ai_TestKey(gen_testkey);
-#endif
         ai_options_t b = { sizeof b, AI_MODE_CHAT, ram, sizeof ram, bad[i], AI_REASONING_NORMAL, GEN_SEED };
         if (ai_Init(&b) != AI_ERR_PACK) r.status |= 1ul << 30;
     }
@@ -97,12 +87,12 @@ int main(void) {
         r.cycles += timer_GetSafe(1, TIMER_UP) - t;
         const int8_t *h = ai_GenState();
         bool bad_text = code || strcmp(out, gen_replies[i]);
-        bool bad_state = memcmp(h, gen_states[i], 192);
+        bool bad_state = memcmp(h, gen_states[i], GEN_STATE_LEN);
         if (bad_text) r.status |= 4u << (2 * i);
         if (bad_state) r.status |= 8u << (2 * i);
         if (r.fail_case == 255 || !(bad_text || bad_state)) {
             memcpy(r.reply, out, GEN_CAP);
-            memcpy(r.state, h, 192);
+            memcpy(r.state, h, GEN_STATE_LEN);
         }
         if ((bad_text || bad_state) && r.fail_case == 255) { r.fail_case = i; r.fail_code = code; }
         if (i == 0 && GEN_CASES > 1 && (r.pad = ai_SaveContext("AIGENSV"))) r.status |= 1ul << 31;
@@ -117,7 +107,7 @@ int main(void) {
     if (!r.start_code && GEN_CASES > 1 && !(r.status & (1ul << 31))) {
         uint8_t code = ai_LoadContext("AIGENSV");
         if (!code) code = ai_Request(gen_prompts[1], out, GEN_CAP, NULL, NULL);
-        if (!code && (strcmp(out, gen_replies[1]) || memcmp(ai_GenState(), gen_states[1], 192))) code = 200;
+        if (!code && (strcmp(out, gen_replies[1]) || memcmp(ai_GenState(), gen_states[1], GEN_STATE_LEN))) code = 200;
         if (code) { r.status |= 1ul << 31; r.pad = code; }
     }
 #ifdef GEN_PROFILE

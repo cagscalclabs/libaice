@@ -20,7 +20,8 @@ def cases():
 
 
 if __name__ == "__main__":
-    with Path("bin/golden.inc").open("w") as out:
+    Path("obj").mkdir(exist_ok=True)
+    with Path("obj/golden.inc").open("w") as out:
         for prev, ids, hidden, scores, action in cases():
             data = [prev, len(ids), *ids, action, *hidden]
             print(" db "+",".join(map(str, data)), file=out)
