@@ -34,12 +34,13 @@ jobs:
           tar -xzf CEdev.tar.gz
           chmod +x CEdev/bin/*
           echo "$RUNNER_TEMP/CEdev/bin" >> "$GITHUB_PATH"
-      - name: Build ce-libify v1.1.2
+      - name: Build ce-libify v1.1.3
         working-directory: ${{ runner.temp }}
         run: |
-          git clone --depth 1 --branch v1.1.2 https://github.com/alessiodam/toolchain_libify.git libify
-          test "$(git -C libify rev-parse HEAD)" = 5f8f4bd8af1c06dc60b9713fc92bf778362d6d01
-          make -C libify install
+          git clone --depth 1 --branch v1.1.3 https://github.com/alessiodam/toolchain_libify.git libify
+          test "$(git -C libify rev-parse HEAD)" = fa3f72a8438a75a4563461c02f4ebf2d4e36a9cd
+          # CEdev v16 uses GAS. ce-libify still needs the v15 fasmg includes.
+          make -C libify install CE_TOOLCHAIN_REF=v15.0 PYTHON=python3
       - name: Run host tests, build calculator files and verify the ZIP
         run: make release
       - name: Check published benchmarks

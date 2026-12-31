@@ -21,8 +21,11 @@ title: Building and training libaice
 
 ## Build from the repository root
 
-Install CEdev with ce-libify and fasmg, Python 3.10 or later, Make and a
-host C compiler. The local build and tests use the Python standard library.
+Install CEdev, ce-libify, fasmg, Python 3.10 or later, Make and a host C
+compiler. CI uses CEdev v16.0 and ce-libify v1.1.3. When installing ce-libify
+from its source directory, run `make install CE_TOOLCHAIN_REF=v15.0 PYTHON=python3`.
+This selects the last fasmg includes while keeping the v16 compiler.
+The local build and tests use the Python standard library.
 Qwen and its GPU dependencies stay in Colab.
 
 ```sh
