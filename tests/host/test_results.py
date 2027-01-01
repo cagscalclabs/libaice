@@ -1,35 +1,31 @@
 """Check documentation updates without requiring calculator binaries."""
 import unittest
-from results import END, SETS, START, render, replace_section
+from results import END, START, render, replace_section
 
 
 class ResultTests(unittest.TestCase):
     def setUp(self):
-        groups = ("v6", "lang_only", "v7")
-        keys = [k for _, keys in SETS for k in keys]
-        self.qa = {g: {k: [7, 2, 1] for k in keys} for g in groups}
-        self.qa["columns"] = ["matches", "different_answers", "declined"]
-        self.qa["v7"]["broad_unknown"] = [0, 1, 8]
-        self.report = {"subjects": {"DEMO": {"concepts": 4, "triples": 3}}}
+        self.meta = dict(counts=[1,1,1],
+                         facts=[dict(id=(i<<14)+1,aliases=["question"]) for i in range(3)],
+                         replay={k:[len(k),len(k)] for k in ("1","12","13","123")},
+                         alias_replay={k:[len(k),len(k)] for k in ("1","12","13","123")})
+        self.report = {"DEMO":self.meta}
 
-    def test_combined_cyber_and_independent_denominators(self):
-        self.qa["v7"]["heldout"] = [6, 0, 4]
-        pages = render(self.qa, self.report)
-        self.assertIn("| 13 | 2 | 5 |", pages["docs/index.md"])
-        self.assertIn("declined 8 of 9", pages["docs/index.md"])
-        self.assertIn("7 of 10 broader", pages["README.md"])
-        self.assertIn("14 / 4 / 2 | 14 / 4 / 2 | 13 / 2 / 5", pages["docs/reasoning.md"])
+    def test_profiles(self):
+        pages = render(self.report)
+        self.assertIn("| 1 + 3 | 2 / 2 | 2 / 2 |", pages["docs/index.md"])
+        self.assertIn("3 of 3 indexed", pages["README.md"])
 
     def test_mismatched_sets(self):
-        self.qa["v6"]["broad"] = [1, 0, 0]
+        self.meta["alias_replay"]["123"] = [2,2]
         with self.assertRaises(ValueError):
-            render(self.qa, self.report)
+            render(self.report)
 
     def test_invalid_counts(self):
-        for bad in ([1, 0], [2, -1, 9], [1, 2, 7.0], [0, 0, 0]):
-            self.qa["v7"]["indexed"] = bad
+        for bad in ([1,0], [-1,1], [1.0,1], [0,0]):
+            self.meta["replay"]["1"] = bad
             with self.assertRaises(ValueError):
-                render(self.qa, self.report)
+                render(self.report)
 
     def test_idempotent_replacement(self):
         before = f"Heading\n{START}\nold\n{END}\nFootnote"

@@ -1,4 +1,4 @@
-/* Symbolic rational & linear equation math router for libaice (<5 ms, exact integer). */
+/* Neural intent routing and symbolic rational and linear equation evaluation. */
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -59,6 +59,8 @@ static bool is_op(char c) {
     return c == '+' || c == '-' || c == '*' || c == '/' ||
            c == '^' || c == '=' || c == '(' || c == ')';
 }
+#include "intent.h"
+
 static long labs2(long v) { return v < 0 ? -v : v; }
 static long gcd2(long a, long b) {
     a = labs2(a); b = labs2(b);
@@ -153,36 +155,129 @@ static frac_t parse_add(ep_t *e) {
     return a;
 }
 
-static bool parse_lin(const char *s, char *var_out, long *a_out, long *b_out) {
-    long a = 0, b = 0;
-    char var = 0;
-    const char *p = s;
-    while (*p) {
-        while (*p == ' ') ++p;
-        if (!*p) break;
-        long sgn = 1;
-        if (*p == '+') { ++p; }
-        else if (*p == '-') { sgn = -1; ++p; }
-        while (*p == ' ') ++p;
-        bool has_num = false;
-        long num = 0;
-        while (is_dg(*p)) { has_num = true; num = num * 10 + (*p - '0'); ++p; }
-        if (*p == '*') { ++p; while (*p == ' ') ++p; }
-        if (is_al(*p)) {
-            if (var && var != *p) return false;
-            var = *p++;
-            if (*p == '^') return false;
-            a += sgn * (has_num ? num : 1);
-        } else if (has_num) {
-            b += sgn * num;
-        } else {
-            return false;
+/* Represent each linear subexpression as (a*x + b)/d. Keep intermediates
+ * within the CE's signed 32-bit long even when running the host probe. */
+typedef struct { long a, b, d; } linear_t;
+
+static bool product(long a, long b, long *out) {
+    if (b && labs2(a) > 1000000000L / labs2(b)) return false;
+    *out = a*b;
+    return true;
+}
+
+static bool combine(linear_t *x, linear_t y, char op) {
+    long a, b, d, t;
+    if (op == '/') {
+        if (y.a || !y.b) return false;
+        t = y.d; y.d = y.b; y.b = t;
+        op = '*';
+    }
+    if (!product(x->d,y.d,&d)) return false;
+    if (op == '*') {
+        if ((x->a && y.a) || !product(x->b,y.b,&b) ||
+            !product(x->a ? x->a : y.a, x->a ? y.b : x->b, &a)) return false;
+    } else {
+        long scale = op == '-' ? -x->d : x->d;
+        if (!product(x->a,y.d,&a) || !product(scale,y.a,&t)) return false;
+        a += t;
+        if (!product(x->b,y.d,&b) || !product(scale,y.b,&t)) return false;
+        b += t;
+    }
+    long g = gcd2(gcd2(a,d),b);
+    *x = (linear_t){a/g,b/g,d/g};
+    return true;
+}
+
+static bool linear_expr(const char **cursor, char *var, linear_t *result,
+                        bool term, uint8_t depth) {
+    if (depth > 16) return false;
+    const char *p = *cursor;
+    linear_t x = {0,0,1};
+    if (!term) {
+        if (!linear_expr(&p,var,&x,true,depth+1)) return false;
+        while (*p == '+' || *p == '-') {
+            char op = *p++;
+            linear_t y;
+            if (!linear_expr(&p,var,&y,true,depth+1) || !combine(&x,y,op)) return false;
+        }
+    } else {
+        x.b = 1;
+        char op = '*';
+        for (;;) {
+            linear_t y = {0,0,1};
+            bool neg = *p == '-';
+            if (neg || *p == '+') ++p;
+            if (*p == '(') {
+                ++p;
+                if (!linear_expr(&p,var,&y,false,depth+1) || *p != ')') return false;
+                ++p;
+            } else if (is_al(*p)) {
+                if (*var && *var != *p) return false;
+                *var = *p++;
+                y.a = 1;
+            } else {
+                bool point = false, digit = false;
+                while (is_dg(*p) || (*p == '.' && !point)) {
+                    if (*p == '.') { point = true; ++p; continue; }
+                    if (y.b >= 100000000L || y.d >= 100000000L) return false;
+                    digit = true;
+                    y.b = y.b*10 + (*p++ - '0');
+                    if (point) y.d *= 10;
+                }
+                if (!digit) return false;
+            }
+            if (neg) { y.a = -y.a; y.b = -y.b; }
+            if (!combine(&x,y,op)) return false;
+            if (*p == '*' || *p == '/') op = *p++;
+            else if (*p == '(' || is_al(*p)) op = '*';
+            else break;
         }
     }
-    *var_out = var;
-    *a_out = a;
-    *b_out = b;
+    *cursor = p;
+    *result = x;
     return true;
+}
+
+/* Select a single contiguous math span, independently of the wording
+ * around it. Reject split expressions and conflicting variable targets. */
+static bool calculation_text(const char *s, char *out, size_t cap) {
+    size_t n = 0;
+    bool ended = false;
+    char target = 0;
+    while (*s) {
+        if (*s == ' ' || *s == '\t') {
+            ++s;
+            if (n && is_dg(out[n-1]) && is_dg(*s)) return false;
+            continue;
+        }
+        if (is_al(*s)) {
+            const char *start = s;
+            while (is_al(*s)) ++s;
+            if (s-start > 1) {
+                if (n) ended = true;
+                continue;
+            }
+            const char *next = s;
+            while (*next == ' ') ++next;
+            if (ended || (!n && !is_op(*next) && !is_dg(*next))) {
+                /* Outside the expression, a standalone letter can specify
+                   the requested variable. Avoid treating "I" or "a" in
+                   introductory prose as a constraint. */
+                if (ended || *next == ':' || (*start != 'i' && *start != 'a'))
+                    target = *start;
+                continue;
+            }
+            s = start;
+        } else if (!is_op(*s) && !is_dg(*s) && *s != '.') {
+            if (n) ended = true;
+            ++s;
+            continue;
+        }
+        if (ended || n+1 >= cap) return false;
+        out[n++] = *s++;
+    }
+    out[n] = 0;
+    return n && (!target || !strchr(out,'=') || strchr(out,target));
 }
 
 static bool grab_expr(const char *s, char *out, size_t cap) {
@@ -236,7 +331,7 @@ static const char *const SOLVE_QUIPS[4] = {
     "Easy! Now stop procrastinating and write it down.",
 };
 
-size_t aice_match_math(const char *prompt, char *out, size_t cap, uint8_t turn) {
+size_t aice_match_math(const char *prompt, char *out, size_t cap, uint8_t turn, bool legacy, intent_hint_t hint) {
     char low[180];
     size_t j = 0;
     for (size_t i = 0; prompt[i] && j + 1 < sizeof low; ++i) {
@@ -244,15 +339,23 @@ size_t aice_match_math(const char *prompt, char *out, size_t cap, uint8_t turn) 
         if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
         low[j++] = c;
     }
+    while (j && (low[j-1] == '\r' || low[j-1] == '\n' || low[j-1] == ' ')) --j;
     low[j] = '\0';
 
     char expr[96];
-    if (!grab_expr(low, expr, sizeof expr)) return 0;
+    if (legacy) {
+        if (!grab_expr(low,expr,sizeof expr)) return 0;
+    } else {
+#ifndef INTENT_TRAIN
+        if (!calculation_intent(low,hint.math_bias)) return 0;
+#endif
+        if (!calculation_text(low,expr,sizeof expr)) return 0;
+    }
 
     sb_t sb;
     sb_init(&sb, out, cap);
 
-    if (has_sub(low, "variable")) {
+    if (legacy && has_sub(low, "variable")) {
         char vars[26];
         uint8_t nv = 0;
         bool has_eq = false;
@@ -279,42 +382,51 @@ size_t aice_match_math(const char *prompt, char *out, size_t cap, uint8_t turn) 
 
     const char *eq = strchr(expr, '=');
     if (eq) {
-        char lhs[64], rhs[64];
-        size_t ll = (size_t)(eq - expr);
-        size_t rl = strlen(eq + 1);
-        if (ll > 0 && ll < sizeof lhs && rl > 0 && rl < sizeof rhs) {
-            memcpy(lhs, expr, ll); lhs[ll] = '\0';
-            memcpy(rhs, eq + 1, rl + 1);
-            char v1 = 0, v2 = 0;
-            long a1 = 0, b1 = 0, a2 = 0, b2 = 0;
-            if (parse_lin(lhs, &v1, &a1, &b1) && parse_lin(rhs, &v2, &a2, &b2)) {
-                char v = v1 ? v1 : v2;
-                if (v && (!v1 || !v2 || v1 == v2)) {
-                    long A = a1 - a2;
-                    long C = b2 - b1;
-                    if (A == 0) {
-                        sb_str(&sb, C == 0
-                            ? "Infinite solutions! Every number works. Very generous equation."
-                            : "No solution! That equation contradicts itself, like most politicians.");
-                        return sb.len;
-                    }
-                    frac_t ans = fnorm(C, A);
-                    sb_ch(&sb, v);
-                    sb_str(&sb, " = ");
-                    sb_long(&sb, ans.n);
-                    if (ans.d != 1) { sb_ch(&sb, '/'); sb_long(&sb, ans.d); }
-                    sb_str(&sb, ". ");
-                    sb_str(&sb, SOLVE_QUIPS[turn & 3u]);
-                    return sb.len;
-                }
+        const char *p = expr;
+        char v = 0;
+        linear_t lhs, rhs;
+        if (!linear_expr(&p,&v,&lhs,false,0) || p != eq) return 0;
+        ++p;
+        if (!linear_expr(&p,&v,&rhs,false,0) || *p || !v || !combine(&lhs,rhs,'-')) return 0;
+        if (hint.target && hint.target != v) return 0;
+        long A = lhs.a, C = -lhs.b;
+        if (hint.explain) {
+            sb_str(&sb,"Collect terms: ");
+            sb_long(&sb,A);
+            if (A) sb_ch(&sb,v);
+            sb_str(&sb," = ");
+            sb_long(&sb,C);
+            sb_str(&sb,". ");
+            if (A && A != 1) {
+                sb_str(&sb,"Divide both sides by ");
+                sb_long(&sb,A);
+                sb_str(&sb,". ");
             }
         }
+        if (A == 0) {
+            sb_str(&sb, C == 0
+                ? "Infinite solutions! Every number works. Very generous equation."
+                : "No solution! That equation contradicts itself, like most politicians.");
+            return sb.len;
+        }
+        frac_t ans = fnorm(C, A);
+        sb_ch(&sb, v);
+        sb_str(&sb, " = ");
+        sb_long(&sb, ans.n);
+        if (ans.d != 1) { sb_ch(&sb, '/'); sb_long(&sb, ans.d); }
+        sb_ch(&sb,'.');
+        if (!hint.explain) {
+            sb_ch(&sb,' ');
+            sb_str(&sb, SOLVE_QUIPS[turn & 3u]);
+        }
+        return sb.len;
     }
 
     bool has_alpha = false, has_arith = false;
     for (const char *p = expr; *p; ++p) {
         if (is_al(*p)) has_alpha = true;
-        if (*p == '+' || *p == '-' || *p == '*' || *p == '/' || *p == '^') has_arith = true;
+        /* A leading sign alone (as in TI-84) isn't a calculation. */
+        if ((legacy || p != expr) && is_op(*p) && *p != '(' && *p != ')') has_arith = true;
     }
     if (!has_alpha && has_arith) {
         ep_t ep = { expr, true };

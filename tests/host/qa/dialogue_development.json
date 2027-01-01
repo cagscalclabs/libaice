@@ -1,0 +1,46 @@
+{
+ "ALGEBRA": [
+  [["what is a quadratic equation", "quadratic"], ["how do i solve one", "quadratic.*(formula|square)|factor|square.*quadratic"], ["what does its graph look like", "parabol"], ["what is the standard form", "ax\\^?2"], ["tell me more", "quadratic|square|discriminant|parabol"]],
+  [["what is a logarithm", "log"], ["what is its inverse", "expon"], ["what is the domain", "positive real"], ["what about matrices", "matri"], ["which operations can i do on them", "matri.*(addition|multipl|operation)|row oper"]]
+ ],
+ "BIOLOGY": [
+  [["what is mitosis", "mitosis"], ["what are the stages", "prophase"], ["what about meiosis", "meiosis"], ["how are they different", "mitosis.*meiosis"], ["why is it important", "meiosis|mitosis"]],
+  [["what do enzymes do", "enzyme|catal"], ["how do they work", "enzyme|activation"], ["what about ribosomes", "ribosom"], ["where are they found", "ribosom"], ["best pizza in town", null], ["what do they make", "protein|polypeptide"]]
+ ],
+ "CALC": [
+  [["what is a derivative", "derivative|slope|rate"], ["what is the limit definition of it", "lim"], ["what about integrals", "integral"], ["what are they used for", "(area|volume|work|length|accumul|average|centroid)"], ["how are the two related", "fundamental theorem|link"]],
+  [["what is a taylor series", "taylor"], ["what if it is centered at zero", "maclaurin|centered at 0|about the point zero"]]
+ ],
+ "CHEM": [
+  [["what is an ionic bond", "ionic"], ["do they conduct electricity", "ionic.*conduct|conduct"], ["what about covalent ones", "covalent"], ["how is that different", "ionic.*covalent|covalent.*ionic"], ["what are their melting points", "melting"]],
+  [["what is an isotope", "isotope"], ["what are they used for", "isotop.*(dating|trac)"], ["do they decay", "decay"], ["who won the world cup", null], ["tell me more about them", "isotop"]]
+ ],
+ "CLANG": [
+  [["what is a pointer", "pointer"], ["what does it store", "address"], ["how do i dereference one", "dereference|\\*"], ["can it be null", "null"], ["what about arrays", "array"], ["can they be multidimensional", "multidim"]],
+  [["what does malloc do", "malloc|memory"], ["how do i release it", "free"], ["what happens if i forget", "leak"]]
+ ],
+ "CYBER": [
+  [["what is a firewall", "firewall"], ["what does it block", "firewall.*(block|prevent|filter|traffic)"], ["what rules does it use", "rule|polic"], ["what about a VPN", "vpn"], ["is it encrypted", "encrypt"]],
+  [["what is phishing", "phishing"], ["how does it work", "phishing|trick|fraud"], ["what does it steal", "credential|sensitive"], ["what about malware", "malware"], ["what protects against it", "malware.*(protect|secur)|protect.*malware|secures.*malware"]]
+ ],
+ "EZ80": [
+  [["what is the stack", "stack"], ["which direction does it grow", "down"], ["which instructions use it", "push|pop|call"], ["how big is the pointer", "(16|24).*bit"]],
+  [["what does the flags register do", "flag"], ["how many bits is it", "bit"], ["what about interrupts", "interrupt"], ["what enables them", "enable"]]
+ ],
+ "GEOM": [
+  [["what is a circle", "circle"], ["what is its area", "area|pi"], ["what about the circumference", "circumference"], ["what is the equation of it", "\\^2.*=.*r|= ?2.*pi|circumference equals"], ["and a triangle?", "triangle"], ["what do the angles add up to", "180"]],
+  [["what is a parallelogram", "parallelogram"], ["how do i find the area", "parallelogram.*(base|height)|base.*height"], ["what about the volume of a sphere", "4/3"], ["and a cone?", "1/3"]]
+ ],
+ "PHYSICS": [
+  [["what is friction", "friction"], ["what is the coefficient", "ratio|coefficient"], ["does it make heat", "heat"], ["what about momentum", "momentum"], ["what is the unit", "kilogram|kg"], ["is it conserved", "conserv|constant|initial momentum equals"]],
+  [["what is kinetic energy", "kinetic"], ["what is the formula", "1/2|half"], ["what does it depend on", "mass"], ["what about potential energy", "potential"]]
+ ],
+ "STATS": [
+  [["what is standard deviation", "standard deviation"], ["how is it related to variance", "square root|variance"], ["what does a low one mean", "low|close|spread"], ["what about the median", "median"], ["how do i find it", "middle|sort"]],
+  [["what is regression", "regression"], ["what does it assume", "assum|linear"], ["what is the equation", "y = (mx|b0)"], ["what does the slope mean", "slope"]]
+ ],
+ "TRIG": [
+  [["what is tangent", "tangent"], ["what is its reciprocal", "cotangent|cot"], ["does it have asymptotes", "asymptote"], ["what about cosine", "cosine|cos"], ["what is the period", "2π|2pi|period"]],
+  [["what is a radian", "radian"], ["how do i convert to degrees", "180"], ["how many are in a full circle", "2pi"], ["what is the law of sines", "sin\\(A\\)|sines"], ["what about cosines", "cos"]]
+ ]
+}

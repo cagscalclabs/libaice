@@ -1,0 +1,45 @@
+{
+  "solve": {
+    "solve for <var>": 13,
+    "solve for": 9,
+    "find <var> in": 12,
+    "isolate <var>": 11,
+    "solve": 6,
+    "evaluate": 6,
+    "calculate": 7,
+    "work out": 5
+  },
+  "explain": {
+    "tell me how": 10,
+    "show me how": 10,
+    "explain": 8,
+    "walk me through": 9,
+    "step by step": 12,
+    "show your work": 12,
+    "how do i": 7,
+    "how to": 5
+  },
+  "lookup": {
+    "what does": 12,
+    "what is meant by": 14,
+    "what type of": 14,
+    "what kind of": 14,
+    "coefficient of": 10,
+    "notation": 9,
+    "means": 16,
+    "meaning of": 12
+  },
+  "adjustments": {
+    "ALGEBRA": {"solve": 3, "explain": 2},
+    "CALC": {"solve": 2, "explain": 1},
+    "TRIG": {"solve": 1, "explain": 1},
+    "STATS": {"solve": 1},
+    "GEOM": {"explain": 1},
+    "PHYSICS": {"solve": 1, "explain": 1},
+    "CHEM": {"solve": 1},
+    "CLANG": {"lookup": 3},
+    "EZ80": {"lookup": 3},
+    "CYBER": {"lookup": 2},
+    "BIOLOGY": {"lookup": 2}
+  }
+}

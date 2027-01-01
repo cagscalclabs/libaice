@@ -1,5 +1,5 @@
 NAME = AICHAT
-DESCRIPTION = "libaice offline AI chat"
+DESCRIPTION = "libaice v1.0 offline AI chat"
 COMPRESSED = YES
 COMPRESSED_MODE = zx0
 ARCHIVED = YES

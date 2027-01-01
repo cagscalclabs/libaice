@@ -8,7 +8,13 @@
 extern "C" {
 #endif
 
-/* LibLoad interface for libaice (LAIP v4 Chained HyperNet AppVar Engine).
+#define AI_RELEASE_VERSION "1.0"
+#define AI_ENGINE_REVISION 8
+
+/* LibLoad interface for libaice. The LibLoad ABI version is independent
+ * of the release version and the LAIP engine revision.
+ * The model is retrieval based. Quantized classifiers select stored facts.
+ * It does not generate text.
  * Only use the output buffer on AI_OK (or AI_ERR_CANCELLED, which leaves
  * any partial reply written so far).
  */
@@ -45,7 +51,7 @@ typedef struct {
     uint8_t mode;           /* AI_MODE_* */
     void *context;          /* optional caller state buffer, or NULL */
     size_t context_size;    /* ignored when context is NULL */
-    const char *pack;       /* head AppVar name of LAIP v4 pack group, or NULL for auto */
+    const char *pack;       /* head AppVar name, e.g. CYBER1, or NULL for auto */
     uint8_t reasoning;      /* AI_REASONING_* */
     uint24_t seed;          /* sampling seed; 0 picks one dynamically */
 } ai_options_t;
@@ -66,13 +72,13 @@ typedef struct {
     uint8_t text_len;         /* 0 outside AI_STATUS_REPLY */
 } ai_progress_t;
 
-/* Metadata returned by ai_ScanPacks() for each installed LAIP v4 pack group. */
+/* Metadata returned by ai_ScanPacks() for each installed subject. */
 typedef struct {
     char name[9];             /* Head AppVar name (1-8 chars, NUL-terminated) */
     char title[24];           /* Display title from pack header */
     char desc[40];            /* Short pack description */
     uint16_t n_cores;         /* Number of trained core responses/facts */
-    uint8_t n_parts;          /* Number of AppVars in this pack chain (>= 1) */
+    uint8_t n_parts;          /* Number of installed subject AppVars (>= 1) */
     uint8_t flags;            /* Pack flags (bit 0: math router enabled) */
 } ai_pack_info_t;
 
@@ -88,7 +94,23 @@ uint8_t ai_Close(void);
 uint8_t ai_SaveContext(const char *name);
 uint8_t ai_LoadContext(const char *name);
 
-/* Enumerate installed LAIP v4-v7 head AppVars in Flash/RAM. Returns count written
+/* Teach a fact of up to 250 characters. It is stored in the training AppVar
+ * of a subject (CYBER1 or CYBER gives CYBERT), or in AI_GENERAL_TRAINING when
+ * pack is NULL. Every session also searches the general file. The same
+ * statement can be taught again to associate it with more prompts.
+ *
+ * context is the recent chat, oldest first, or NULL. Start each prompt with
+ * '>' on its own line, followed by the reply on the next line:
+ *     > what is the router password\nNo matching entry in this pack.\n
+ * The last four prompts are compared with the statement. Related ones, and a
+ * final prompt that had no answer, will return this fact in future chats.
+ *
+ * Works with or without an open session. The AppVar is left in RAM, where a
+ * RAM clear erases it. Archive it when your program can show the OS prompt. */
+#define AI_GENERAL_TRAINING "LibAITrn"  /* also a pack name for ai_Init */
+uint8_t ai_Train(const char *statement, const char *context, const char *pack);
+
+/* Enumerate installed LAIP v5-v8 head AppVars in Flash/RAM. Returns count written
  * (up to max_packs). */
 uint8_t ai_ScanPacks(ai_pack_info_t *out, uint8_t max_packs);
 

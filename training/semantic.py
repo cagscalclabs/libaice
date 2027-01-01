@@ -25,7 +25,9 @@ def features(text):
 
 class ConceptModel:
     """Quantized class centroids. Documents are prompts, paraphrases and facts."""
-    def __init__(self, annotations):
+    def __init__(self, annotations, term_limit=7, variants=None):
+        self.variants = variants or {}
+        self.term_limit = term_limit
         self.annotations = annotations
 
     def fit(self, pairs, answers, texts):
@@ -36,6 +38,8 @@ class ConceptModel:
             if cid is not None:
                 by_prompt.setdefault(q, cid)
                 counts[cid].update(features(q))
+                for variant in self.variants.get(q,()):
+                    counts[cid].update(features(variant))
         for a, cid in answers.items():
             counts[cid].update(features(a.decode()))
         self.graph = {}
@@ -69,7 +73,7 @@ class ConceptModel:
                 score = min(255, round(10 * idf * (1 + math.log2(tf)/2)))
                 if score >= 32:
                     weighted.append((score, f))
-            limit = 40 if cid in self.graph else 7
+            limit = 40 if cid in self.graph else self.term_limit
             self.rows.append(sorted(weighted, reverse=True)[:limit])
 
     def encode(self, offsets):

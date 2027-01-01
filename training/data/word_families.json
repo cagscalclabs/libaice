@@ -16,27 +16,76 @@
     "program application app",
     "constant unchanged fixed",
     "create creates build produce produces",
-    "fast speed"
+    "fast speed",
+    "incoming inbound arriving",
+    "outgoing outbound leaving",
+    "allow allows permit permits let lets accept",
+    "block blocks deny denies reject rejects refuse",
+    "verify verifies confirm confirms validate validates check checks",
+    "begin begins start starts",
+    "end ends finish finishes stop",
+    "measure measures measured",
+    "quickly rapidly fast",
+    "remove removes delete deletes erase",
+    "show shows display displays",
+    "change changes alter modify modifies",
+    "choose select pick",
+    "contain contains include includes hold holds",
+    "connect connects link links join",
+    "entire whole total",
+    "center centre middle",
+    "reverse reverses undo undoes inverse",
+    "repeat repeats repeated loop",
+    "guess estimate approximate",
+    "error mistake",
+    "find finds locate determine",
+    "shortcut rule",
+    "typical average",
+    "opposite contrary"
   ],
   "ALGEBRA": [
     "power exponent raised raise",
     "roots solutions zeros",
     "logarithm logarithmic log",
-    "variable unknown"
+    "variable unknown",
+    "line linear straight",
+    "unknown variable letter",
+    "multiply product times",
+    "add sum plus",
+    "divide quotient",
+    "rewrite simplify",
+    "answer solution"
   ],
   "BIOLOGY": [
     "diffusion diffuse moves movement passing passes",
     "semipermeable permeable",
     "assembles assemble builds makes synthesizes",
     "organelles organelle structures",
-    "genetic inherited hereditary"
+    "genetic inherited hereditary",
+    "sugar glucose",
+    "energy atp",
+    "offspring children",
+    "inherit inherited passed",
+    "trait characteristic feature",
+    "germ microbe bacteria",
+    "membrane barrier",
+    "species organism",
+    "masked hidden recessive",
+    "ancestor ancestry evolutionary"
   ],
   "CALC": [
     "differentiate derivative differentiation",
     "integral integration integrate",
     "instantaneous instant",
     "exponent power nth",
-    "slope gradient"
+    "slope gradient",
+    "rate speed",
+    "area integral",
+    "steepness slope",
+    "maximum peak highest",
+    "minimum lowest",
+    "nested composite inner",
+    "approach approaches limit tends"
   ],
   "CHEM": [
     "electrons electron",
@@ -44,20 +93,45 @@
     "donate transfer give giving",
     "reaction react reacts",
     "ionic ions",
-    "atomic atom"
+    "atomic atom",
+    "acidic acidity acid ph",
+    "basic alkaline base",
+    "speed rate",
+    "dissolve dissolves dissolved soluble",
+    "heat thermal energy",
+    "mix mixture",
+    "bond bonds bonded"
   ],
   "CLANG": [
     "memory address location",
     "open opening",
     "read reading",
     "integer int",
-    "pointer ptr"
+    "pointer ptr",
+    "store stores holds",
+    "allocate allocation reserve",
+    "text string",
+    "number integer",
+    "choose branch switch",
+    "crash fault"
   ],
   "CYBER": [
     "filter filters filtering",
     "remember memorize",
     "login logins credentials",
-    "password passwords"
+    "password passwords",
+    "credentials password passwords login",
+    "packet packets traffic",
+    "monitor monitors screen screens inspect inspects",
+    "fix fixes patch update",
+    "flaw weakness vulnerability bug",
+    "isolate isolates isolation sandbox sandboxing",
+    "identity identities authenticity",
+    "data input information",
+    "hacker attacker attackers",
+    "scramble encrypt encryption",
+    "restrict restricts limit limits",
+    "web http website"
   ],
   "EZ80": [
     "opcode instruction mnemonic",
@@ -65,23 +139,55 @@
     "jump jumps branch branches",
     "counted counter count",
     "address location",
-    "screen display lcd"
+    "screen display lcd",
+    "video vram lcd",
+    "loop loops",
+    "mode state",
+    "chip processor cpu",
+    "push pushes stack",
+    "speed clock"
   ],
   "GEOM": [
     "congruence congruent",
     "prove proves proof tests",
-    "hypotenuse longest"
+    "hypotenuse longest",
+    "corner vertex",
+    "middle midpoint center",
+    "angle angles degrees",
+    "prove show congruence",
+    "equal congruent",
+    "edge side",
+    "around perimeter circumference",
+    "length distance"
   ],
   "PHYSICS": [
     "collision collisions collide",
     "conserved conservation constant",
     "velocity speed",
-    "motion moving movement"
+    "motion moving movement",
+    "push pull force",
+    "heaviness weight",
+    "crash collision",
+    "pitch frequency",
+    "loudness amplitude",
+    "bounce bounces reflect reflects reflection",
+    "bend bends refract refraction",
+    "scatter scatters scattering",
+    "current amps",
+    "voltage volts"
   ],
   "STATS": [
     "chance likelihood probability",
     "average mean",
-    "occur happens happened"
+    "occur happens happened",
+    "spread variance deviation",
+    "middle median",
+    "bell normal normality",
+    "given conditional",
+    "typical mean",
+    "guess hypothesis",
+    "link correlation",
+    "revise update updates updated"
   ],
   "TRIG": [
     "sin sine",
@@ -89,6 +195,13 @@
     "tan tangent",
     "squared square squares",
     "adjacent neighboring",
-    "opposite across"
+    "opposite across",
+    "triangle triangles",
+    "convert express",
+    "angle angles",
+    "wave sinusoidal",
+    "height amplitude",
+    "repeat period",
+    "longest hypotenuse"
   ]
 }

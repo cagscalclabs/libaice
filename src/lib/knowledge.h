@@ -72,6 +72,8 @@ static bool qa_decode(uint24_t pos) {
 
 #include "semantic.h"
 
+#define TOPIC_PLAN 12
+
 static bool knowledge_plan(const char *prompt, uint8_t plan) {
     bool greet;
     uint8_t count = extract_prompt_kws(prompt, &greet);
@@ -84,22 +86,34 @@ static bool knowledge_plan(const char *prompt, uint8_t plan) {
         (!count || str_eq(prompt_kw[0], "use"))) requested_field = 1;
     bool follow = semantic && requested_field && previous_fact != NO_FACT &&
         (!count || (count == 1 && qa_detail));
-    if (!count && !follow && pack_version != LAIP_VER_7) return true;
+    if (!count && !follow && pack_version < LAIP_VER_7) return true;
 
     uint8_t hdr[4];
     if (!chain_read(64, hdr, 4)) return false;
     uint16_t words = qa_word(hdr), rows = qa_word(hdr+2);
     if (!words || !rows || g_segs[0].part_bytes < 328) return false;
     qa_cursor_t c = {g_segs[0].payload+328, g_segs[0].part_bytes-328, 1};
+    bool compact = pack_version == LAIP_VER_8 && g_hdr.n_open;
+    bool narrow = compact && words < 256;
     uint16_t ids[12] = {0};
     uint8_t lens[12], weight[12] = {0}, state[12] = {0};
     for (uint8_t k = 0; k < count; ++k) lens[k] = strlen(prompt_kw[k]);
     for (uint16_t j = 0; j < words; ++j) {
         const uint8_t *p = qa_take(&c, 2);
-        if (!p || !p[0] || p[0] > 23 || !p[1] || p[1] > 15) return false;
+        if (!p || !p[1] || p[1] > 15) return false;
         uint8_t n = p[0], importance = p[1];
-        p = qa_take(&c, n);
-        if (!p) return false;
+        if (n&128) {
+            if (!compact || g_hdr.n_open == 1 || !shared) return false;
+            uint16_t off = qa_word(shared+2*(n&127));
+            if (off >= shared_bytes-256) return false;
+            p = shared+256+off;
+            n = *p++;
+            if (n > shared_bytes-257-off) return false;
+        } else {
+            if (!n || n > 23) return false;
+            p = qa_take(&c,n);
+        }
+        if (!p || !n || n > 23) return false;
         for (uint8_t k = 0; k < count; ++k) {
             if (state[k] == 3) continue;
             if (lens[k] == n && !memcmp(prompt_kw[k], p, n)) state[k] = 3;
@@ -125,15 +139,16 @@ static bool knowledge_plan(const char *prompt, uint8_t plan) {
     if (unknown && !semantic) return true;
 
     int best = -1;
-    uint32_t selected = 0;
+    uint24_t selected = 0;
     bool tie = false;
     for (uint16_t j = 0; j < rows; ++j) {
-        const uint8_t *p = qa_take(&c, 4);
+        const uint8_t *p = qa_take(&c, compact ? 3 : 4);
         if (!p) return false;
         uint8_t n = p[0] & 15, intent = p[0] >> 4;
-        uint32_t offset = qa_word(p+1) | ((uint32_t)p[3] << 16);
+        uint24_t offset = qa_word(p+1);
+        if (!compact) offset |= (uint24_t)p[3] << 16;
         if (!n || n > 12 || intent > 4) return false;
-        p = qa_take(&c, n*2);
+        p = qa_take(&c, narrow ? n : n*2);
         if (!p) return false;
         if (follow) continue;
         if (unknown && !cues) continue;
@@ -141,7 +156,7 @@ static bool knowledge_plan(const char *prompt, uint8_t plan) {
         bool ordered = n == count;
         uint16_t used = 0;
         for (uint8_t i = 0; i < n; ++i) {
-            uint16_t id = qa_word(p+2*i);
+            uint16_t id = narrow ? p[i] : qa_word(p+2*i);
             for (uint8_t k = 0; k < count; ++k) {
                 if (state[k] == 2 || id != ids[k] || (used & (1u << k))) continue;
                 used |= 1u << k;
@@ -158,14 +173,25 @@ static bool knowledge_plan(const char *prompt, uint8_t plan) {
                        (count == 1 && n != 1))) continue;
         int score = 64*hits + relevance - 12*(n-hits) +
                     8*(intent == qa_intent) + 4*ordered;
-        if (semantic && ordered && hits == count && intent == qa_intent) score += 1024;
+        if (plan == TOPIC_PLAN && ordered && hits == count)
+            score += 900 + interpretation_score(intent,offset);
+        else if (semantic && ordered && hits == count && intent == qa_intent) score += 1024;
+        else if (pack_version == LAIP_VER_8)
+            score += interpretation_score(intent,offset);
         if (score > best) {
             best = score;
             selected = offset;
             tie = false;
         } else if (score == best && selected != offset) tie = true;
     }
-    if (pack_version == LAIP_VER_7 && !plan && best < 1024) {
+    if (pack_version >= LAIP_VER_7 && !plan && best < 1024) {
+        /* Never override an indexed exact match. Use the captured span
+           as a fresh query, keeping the signed question-type preference. */
+        if (pack_version == LAIP_VER_8 && frame_topic[0] && prompt != frame_topic &&
+            frame_action != ACT_COMPARE && frame_action != ACT_SOLVE &&
+            frame_action != ACT_CALCULATE) {
+            return knowledge_plan(frame_topic, TOPIC_PLAN);
+        }
         uint8_t action = lang_parse(prompt);
         /* A pack has no live local data or historical attribution unless
            the author provided an explicit indexed answer. */
@@ -188,39 +214,22 @@ static bool knowledge_plan(const char *prompt, uint8_t plan) {
     if (tie) previous_fact = NO_FACT;
     if (tie) strcpy(g_reply_scratch, "Several entries match. Can you be more specific?");
     if (tie || (best < 0 && !semantic)) return true;
-    uint32_t pool = g_segs[c.segment-1].stream_start +
+    uint24_t pool = g_segs[c.segment-1].stream_start +
                     g_segs[c.segment-1].part_bytes - c.left;
     if (semantic) {
+        if (pack_version == LAIP_VER_8 && best >= 0) {
+            level_score = (plan == TOPIC_PLAN ? 3000 : best >= 1024 ? 10000 : 3000) + best;
+            for (uint8_t k = 0; k < count; ++k)
+                if (state[k] == 1) { level_score -= 512; break; }
+        }
         if (best >= 1024) requested_field = 0;
-        if (plan) requested_field = plan;
+        if (plan == TOPIC_PLAN) requested_field = (frame_action == ACT_SUMMARY ||
+            frame_action == ACT_SIMPLE) ? 6 : 0;
+        else if (plan) requested_field = plan;
         if (!plan && follow) return concept_reply(pool, previous_fact, 0);
         return concept_reply(pool, best < 0 ? NO_FACT : selected, count);
     }
     return selected < g_total_bytes - pool && qa_decode(pool + selected);
-}
-
-/* Only route standalone calculations and short calculation commands.
- * The legacy solver extracts fragments such as "-84" from prose. */
-static bool qa_calculation(const char *s) {
-    static const char *const commands[] = {
-        "what", "is", "solve", "calculate", "evaluate", "please", NULL
-    };
-    bool digit = false;
-    while (*s) {
-        char word[12];
-        uint8_t n = 0;
-        while ((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z')) {
-            if (n == sizeof word-1) return false;
-            word[n++] = *s++ | 32;
-        }
-        word[n] = 0;
-        if (n > 1 && (digit || !word_in_list(word, commands))) return false;
-        if (!*s) break;
-        if (*s >= '0' && *s <= '9') digit = true;
-        if (*s == '.') return false;
-        ++s;
-    }
-    return digit;
 }
 
 static bool knowledge_reply(const char *prompt) {

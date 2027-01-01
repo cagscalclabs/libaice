@@ -6,3 +6,4 @@ ai_Close
 ai_SaveContext
 ai_LoadContext
 ai_ScanPacks
+ai_Train

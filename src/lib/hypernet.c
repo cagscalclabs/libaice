@@ -1,4 +1,4 @@
-/* libaice: LAIP v4-v7 chained AppVar runtime.
+/* libaice: LAIP v4-v8 chained AppVar runtime.
  *
  * Reads weights and phrase/knowledge banks directly from chained TI-84+ CE
  * AppVars in Flash/RAM via FILEIOC (ti_Open + ti_GetDataPtr), supporting
@@ -24,7 +24,7 @@
 typedef struct {
     char name[9];
     const uint8_t *payload;
-    uint32_t stream_start;
+    uint24_t stream_start;
     uint16_t part_bytes;
 } chain_seg_t;
 
@@ -35,7 +35,10 @@ typedef struct __attribute__((packed)) {
     uint8_t turn_counter;
     uint8_t recent_n;
     uint16_t recent_cores[6];
-    int8_t pref_bias[LAIP_MAX_HDIM];
+    union {
+        int8_t pref_bias[LAIP_MAX_HDIM];
+        uint32_t subject_family; /* v8 uses fact IDs instead of matrix preferences */
+    };
     uint8_t liked_n;
     uint8_t disliked_n;
     uint16_t liked_cores[PREF_CAP];
@@ -53,7 +56,7 @@ static bool g_busy = false;
 static char g_head_name[9];
 static uint8_t g_pack_flags = 0;
 static uint8_t g_n_segs = 0;
-static uint32_t g_total_bytes = 0;
+static uint24_t g_total_bytes = 0;
 static chain_seg_t g_segs[LAIP_MAX_CHAIN];
 static laip_pack_hdr_t g_hdr;
 
@@ -113,6 +116,9 @@ static int8_t comp_u2[LAIP_MAX_HDIM];
 static uint8_t row_scratch[LAIP_MAX_DIN];
 static topk_item_t g_topk[TOPK_CAP];
 static char g_reply_scratch[384];
+/* One volatile math turn, never persisted in subject history. */
+static char last_equation[180];
+static intent_hint_t last_math_hint;
 static char core_str_buf[240];
 static char prompt_kw[12][24];
 static uint8_t pack_version;
@@ -126,13 +132,18 @@ static bool valid_link(const uint8_t *raw, uint16_t fsz, uint8_t expected_kind, 
     const laip_link_hdr_t *lh = (const laip_link_hdr_t *)raw;
     if (lh->magic[0] != LAIP_MAGIC_0 || lh->magic[1] != LAIP_MAGIC_1 ||
         lh->magic[2] != LAIP_MAGIC_2 || lh->magic[3] != LAIP_MAGIC_3) return false;
-    if (lh->version != LAIP_VER_4 && lh->version != LAIP_VER_5 && lh->version != LAIP_VER_6 && lh->version != LAIP_VER_7) return false;
+#ifdef AICE_INDEXED_ONLY
+    if (lh->version == LAIP_VER_4) return false;
+#endif
+    if (lh->version != LAIP_VER_4 && lh->version != LAIP_VER_5 && lh->version != LAIP_VER_6 && lh->version != LAIP_VER_7 && lh->version != LAIP_VER_8) return false;
     if (lh->kind != expected_kind || lh->seq_idx != expected_seq) return false;
     if ((uint32_t)sizeof(laip_link_hdr_t) + (uint32_t)lh->part_bytes > (uint32_t)fsz) return false;
     return true;
 }
 
 static bool lang_open(void);
+static void no_language(void);
+#include "levels.h"
 
 static bool resolve_chain(const char *head_name) {
     char cur[9];
@@ -142,6 +153,13 @@ static bool resolve_chain(const char *head_name) {
 
     g_n_segs = 0;
     g_total_bytes = 0;
+    if (!strcmp(cur,"LibAITrn")) {
+        /* No subject: only math and facts taught to the general file. */
+        memset(levels,0,sizeof levels);
+        pack_version = LAIP_VER_8;
+        no_language();
+        return true;
+    }
 
     while (cur[0] && g_n_segs < LAIP_MAX_CHAIN) {
         uint8_t h = ti_Open(cur, "r");
@@ -182,18 +200,24 @@ static bool resolve_chain(const char *head_name) {
         memcpy(cur, nxt, 9);
     }
     if (cur[0] != '\0') return false; /* chain exceeded LAIP_MAX_CHAIN */
+    if (pack_version == LAIP_VER_8) {
+        if (g_n_segs != 1 || !level_load(head_name, 0, 0, &levels[0])) return false;
+        for (uint8_t i = 1; i < 3; ++i)
+            level_load(head_name, i, levels[0].family, &levels[i]);
+        return level_select(0);
+    }
     return g_n_segs > 0 && (pack_version != LAIP_VER_7 || lang_open());
 }
 
-static bool chain_read(uint32_t off, void *dst, uint16_t len) {
+static bool chain_read(uint24_t off, void *dst, uint16_t len) {
     if (off + len > g_total_bytes) return false;
     uint8_t *out = (uint8_t *)dst;
     uint16_t rem = len;
-    uint32_t cur = off;
+    uint24_t cur = off;
 
     for (uint8_t i = 0; i < g_n_segs && rem > 0; ++i) {
         const chain_seg_t *seg = &g_segs[i];
-        uint32_t seg_end = seg->stream_start + seg->part_bytes;
+        uint24_t seg_end = seg->stream_start + seg->part_bytes;
         if (cur >= seg->stream_start && cur < seg_end) {
             uint16_t local_off = (uint16_t)(cur - seg->stream_start);
             uint16_t avail = (uint16_t)(seg->part_bytes - local_off);
@@ -207,11 +231,11 @@ static bool chain_read(uint32_t off, void *dst, uint16_t len) {
     return rem == 0;
 }
 
-static const void *chain_ptr(uint32_t off, uint16_t len, void *scratch) {
+static const void *chain_ptr(uint24_t off, uint16_t len, void *scratch) {
     if (off + len > g_total_bytes) return NULL;
     for (uint8_t i = 0; i < g_n_segs; ++i) {
         const chain_seg_t *seg = &g_segs[i];
-        uint32_t seg_end = seg->stream_start + seg->part_bytes;
+        uint24_t seg_end = seg->stream_start + seg->part_bytes;
         if (off >= seg->stream_start && off + len <= seg_end) {
             return seg->payload + (uint16_t)(off - seg->stream_start);
         }
@@ -220,25 +244,26 @@ static const void *chain_ptr(uint32_t off, uint16_t len, void *scratch) {
     return scratch;
 }
 
-static int32_t chain_i32(uint32_t off) {
+static int32_t chain_i32(uint24_t off) {
     int32_t v = 0;
     chain_read(off, &v, sizeof v);
     return v;
 }
 
-static uint32_t chain_u32(uint32_t off) {
+static uint24_t chain_u32(uint24_t off) {
     uint32_t v = 0;
     chain_read(off, &v, sizeof v);
     return v;
 }
 
-static uint8_t chain_u8(uint32_t off) {
+static uint8_t chain_u8(uint24_t off) {
     uint8_t v = 0;
     chain_read(off, &v, 1);
     return v;
 }
 
 static bool compute_offsets(void) {
+    if (pack_version == LAIP_VER_8 && !levels[0].stream) return true;
     if (pack_version >= LAIP_VER_5) {
         return g_total_bytes > 328 && chain_read(0, &g_hdr, 72) &&
                g_hdr.n_core && chain_read(72, g_hdr.exp_lut, 256);
@@ -316,6 +341,18 @@ static bool word_in_list(const char *w, const char * const *lst) {
     return false;
 }
 
+/* A flat list needs no pointer or relocation entry for each word. */
+__attribute__((noinline))
+static bool in_words(const char *w, const char *list) {
+    while (*list) {
+        const char *p = w;
+        while (*p && *p == *list) { ++p; ++list; }
+        if (!*p && (!*list || *list == ' ')) return true;
+        while (*list && *list++ != ' ') {}
+    }
+    return false;
+}
+
 static const char * const W_COMP[] = {
     "smart","genius","brilliant","clever","cool","awesome","funny",
     "hilarious","good","great","best","nice","amazing","love","thank",
@@ -377,15 +414,12 @@ static const char * const W_FB_NEGATE[] = {
 static const char * const W_FB_TARGET[] = {
     "answer","reply","response","joke","that","one","this","it",NULL
 };
-static const char * const W_KW_STOP[] = {
-    "a","an","the","is","are","was","were","be","do","does","did",
-    "can","could","would","should","will","about","of","in","on",
-    "to","for","with","tell","me","explain","define","give","what",
-    "how","why","who","where","when","which","and","or","it","this","that",NULL
-};
-static const char * const W_KW_GREET[] = {
-    "hi","hello","hey","yo","sup","hiya","greetings",NULL
-};
+static const char W_KW_STOP[] =
+    "a an the is are was were be do does did can could would should will about of in "
+    "on to for with tell me explain define give what how why who where when which and "
+    "or it this that";
+static const char W_KW_GREET[] =
+    "hi hello hey yo sup hiya greetings";
 static const char * const W_TOPIC_STOP[] = {
     "a","an","the","is","are","was","were","be","do","does","did",
     "can","could","would","should","will","about","of","in","on",
@@ -765,7 +799,7 @@ static uint8_t extract_prompt_kws(const char *prompt, bool *is_greet_out) {
         if (wl == 0) continue;
         w[wl] = '\0';
         ++nw;
-        if (word_in_list(w, W_KW_GREET)) has_greet = true;
+        if (in_words(w, W_KW_GREET)) has_greet = true;
         if (compact) {
             if (!qa_intent) {
                 if (str_eq(w,"how")) qa_intent = 1;
@@ -787,8 +821,8 @@ static uint8_t extract_prompt_kws(const char *prompt, bool *is_greet_out) {
             }
             if (str_eq(w,"please") || str_eq(w,"i")) continue;
         }
-        if ((compact || wl >= 2) && !word_in_list(w, W_KW_STOP) &&
-            !word_in_list(w, W_KW_GREET) && n_kw < (compact ? 12 : 6)) {
+        if ((compact || wl >= 2) && !in_words(w, W_KW_STOP) &&
+            !in_words(w, W_KW_GREET) && n_kw < (compact ? 12 : 6)) {
             bool dup = false;
             for (uint8_t k = 0; k < n_kw; ++k) {
                 if (!compact && str_eq(prompt_kw[k], w)) { dup = true; break; }
@@ -804,6 +838,7 @@ static uint8_t extract_prompt_kws(const char *prompt, bool *is_greet_out) {
 }
 
 #include "knowledge.h"
+#include "level_reply.h"
 
 static int24_t score_core_keywords(uint16_t j, uint8_t n_kw, bool is_greet, uint8_t *hits_out) {
     *hits_out = 0;
@@ -1080,6 +1115,8 @@ static void matrix_compose(const char *prompt, char *out, size_t cap) {
     out[pos] = '\0';
 }
 
+#include "train.h"
+
 /* ------------------------------------------------------------------------- */
 /* Public LibLoad API                                                        */
 /* ------------------------------------------------------------------------- */
@@ -1113,8 +1150,23 @@ static uint8_t count_chain_parts(const char *head_name, uint16_t *n_cores_out,
         char nxt[9];
         memcpy(nxt, lh->next_name, 9);
         nxt[8] = '\0';
+        bool tiered = lh->version == LAIP_VER_8;
         ti_Close(h);
         ++parts;
+        if (parts == 1 && tiered) {
+            level_t item;
+            if (!level_load(head_name, 0, 0, &item)) return 0;
+            uint32_t family = item.family;
+            if (desc_out) strcpy(desc_out, "Installed levels: 1");
+            for (uint8_t i = 1; i < 3; ++i) {
+                if (level_load(head_name, i, family, &item)) {
+                    ++parts;
+                    if (desc_out) strcat(desc_out, i == 1 ? ", 2" : ", 3");
+                    if (n_cores_out) *n_cores_out += item.count;
+                }
+            }
+            return parts;
+        }
         memcpy(cur, nxt, 9);
     }
     return (cur[0] == '\0') ? parts : 0;
@@ -1160,7 +1212,7 @@ static bool read_save_file(const char *name, aice_save_t *sv) {
     ti_Close(rh);
     if (r != 1 || sv->magic[0] != SAVE_MAGIC_0 || sv->magic[1] != SAVE_MAGIC_1 ||
         sv->magic[2] != SAVE_MAGIC_2 || sv->magic[3] != SAVE_MAGIC_3 ||
-        sv->ver != SAVE_VER) {
+        (sv->ver != SAVE_VER && sv->ver != 8u)) {
         return false;
     }
     sv->pack_name[8] = '\0';
@@ -1175,7 +1227,7 @@ static uint8_t write_save_file(const char *name) {
         bool ok = (fsz == sizeof hdr && ti_Read(&hdr, sizeof hdr, 1, rh) == 1 &&
                    hdr.magic[0] == SAVE_MAGIC_0 && hdr.magic[1] == SAVE_MAGIC_1 &&
                    hdr.magic[2] == SAVE_MAGIC_2 && hdr.magic[3] == SAVE_MAGIC_3 &&
-                   (hdr.ver == 4u || hdr.ver == SAVE_VER));
+                   (hdr.ver == 4u || hdr.ver == SAVE_VER || hdr.ver == 8u));
         ti_Close(rh);
         if (!ok) return AI_ERR_STORAGE;
     }
@@ -1186,12 +1238,13 @@ static uint8_t write_save_file(const char *name) {
     memset(&sv, 0, sizeof sv);
     sv.magic[0] = SAVE_MAGIC_0; sv.magic[1] = SAVE_MAGIC_1;
     sv.magic[2] = SAVE_MAGIC_2; sv.magic[3] = SAVE_MAGIC_3;
-    sv.ver = SAVE_VER;
+    sv.ver = pack_version == LAIP_VER_8 ? 8u : SAVE_VER;
     memcpy(sv.pack_name, g_head_name, 9);
     sv.turn_counter = g_turn;
     sv.recent_n = g_recent_n;
     memcpy(sv.recent_cores, g_recent_cores, sizeof g_recent_cores);
-    memcpy(sv.pref_bias, g_pref_bias, sizeof g_pref_bias);
+    if (sv.ver == 8u) sv.subject_family = history_family;
+    else memcpy(sv.pref_bias, g_pref_bias, sizeof g_pref_bias);
     sv.liked_n = (g_liked_n <= PREF_CAP) ? g_liked_n : PREF_CAP;
     sv.disliked_n = (g_disliked_n <= PREF_CAP) ? g_disliked_n : PREF_CAP;
     memcpy(sv.liked_cores, g_liked_cores, sizeof g_liked_cores);
@@ -1206,6 +1259,7 @@ static uint8_t write_save_file(const char *name) {
 }
 
 static void apply_saved_prefs(const aice_save_t *sv) {
+    if (sv->ver == 8u) return;
     memcpy(g_pref_bias, sv->pref_bias, sizeof g_pref_bias);
     g_liked_n = (sv->liked_n <= PREF_CAP) ? sv->liked_n : PREF_CAP;
     g_disliked_n = (sv->disliked_n <= PREF_CAP) ? sv->disliked_n : PREF_CAP;
@@ -1241,9 +1295,7 @@ uint8_t ai_Init(const ai_options_t *options) {
         chosen[k] = '\0';
     } else {
         ai_pack_info_t first;
-        if (resolve_chain("SNARK")) {
-            memcpy(chosen, "SNARK", 6);
-        } else if (ai_ScanPacks(&first, 1) > 0) {
+        if (ai_ScanPacks(&first, 1) > 0) {
             memcpy(chosen, first.name, 9);
         } else {
             return AI_ERR_NO_LANGUAGE;
@@ -1255,7 +1307,10 @@ uint8_t ai_Init(const ai_options_t *options) {
 
     memcpy(g_head_name, chosen, 9);
     previous_fact = NO_FACT;
+    forget_topic();
+    lesson_offset = 0;
     g_turn = 0;
+    last_equation[0] = 0;
     g_recent_n = 0;
     g_directions[0] = '\0';
     reset_pref_memory();
@@ -1308,18 +1363,33 @@ uint8_t ai_Request(const char *input, char *output, size_t output_size,
 
     g_reply_scratch[0] = '\0';
     size_t mlen = 0;
-    if ((g_pack_flags & LAIP_FLAG_MATH) &&
-        (pack_version == LAIP_VER_4 || qa_calculation(input))) {
-        mlen = aice_match_math(input, g_reply_scratch, sizeof g_reply_scratch, g_turn);
+    prompt_hint = score_triggers(input);
+    if (pack_version == LAIP_VER_8 || (g_pack_flags & LAIP_FLAG_MATH)) {
+        mlen = aice_match_math(input, g_reply_scratch, sizeof g_reply_scratch, g_turn, pack_version == LAIP_VER_4, prompt_hint);
+    }
+    if (pack_version == LAIP_VER_8) {
+        if (mlen && strchr(input,'=') && strlen(input)<sizeof last_equation) {
+            strcpy(last_equation,input);
+            last_math_hint = prompt_hint;
+        } else if (!mlen && last_equation[0] &&
+                   (frame_action == ACT_EXPLAIN || frame_action == ACT_WHY) &&
+                   (!frame_topic[0] || str_eq(frame_topic,"it") || str_eq(frame_topic,"that"))) {
+            last_math_hint.explain = true;
+            mlen = aice_match_math(last_equation,g_reply_scratch,sizeof g_reply_scratch,
+                                   g_turn,false,last_math_hint);
+        } else last_equation[0] = 0;
     }
     if (mlen) previous_fact = NO_FACT;
     if (mlen == 0) {
         if (pack_version >= LAIP_VER_5) {
-            if (!knowledge_reply(input)) {
+            if (!(pack_version == LAIP_VER_8 ? session_reply(input) : knowledge_reply(input))) {
                 g_busy = false;
                 return AI_ERR_MODEL;
             }
-        } else matrix_compose(input, g_reply_scratch, sizeof g_reply_scratch);
+        }
+#ifndef AICE_INDEXED_ONLY
+        else matrix_compose(input, g_reply_scratch, sizeof g_reply_scratch);
+#endif
     }
     ++g_turn;
 
@@ -1348,7 +1418,10 @@ uint8_t ai_Request(const char *input, char *output, size_t output_size,
 uint8_t ai_Forget(void) {
     if (g_busy) return AI_ERR_BUSY;
     if (!g_open) return AI_ERR_NOT_INITIALIZED;
+    last_equation[0] = 0;
     g_recent_n = 0;
+    forget_topic();
+    lesson_offset = 0;
     previous_fact = NO_FACT;
     g_turn = 0;
     reset_pref_memory();
@@ -1394,9 +1467,10 @@ uint8_t ai_LoadContext(const char *name) {
     aice_save_t sv;
     if (!read_save_file(name, &sv)) return AI_ERR_STORAGE;
 
-    if (strcmp(sv.pack_name, g_head_name) != 0) {
+    if (pack_version == LAIP_VER_8 || strcmp(sv.pack_name, g_head_name) != 0) {
         if (!valid_var_name(sv.pack_name)) return AI_ERR_STORAGE;
-        if (count_chain_parts(sv.pack_name, NULL, NULL, NULL, NULL) == 0) {
+        if (!str_eq(sv.pack_name,TRAIN_GENERAL) &&
+            count_chain_parts(sv.pack_name, NULL, NULL, NULL, NULL) == 0) {
             return AI_ERR_PACK;
         }
         if (!resolve_chain(sv.pack_name) || !compute_offsets()) {
@@ -1408,10 +1482,58 @@ uint8_t ai_LoadContext(const char *name) {
         memcpy(g_head_name, sv.pack_name, 9);
     }
     previous_fact = NO_FACT;
+    forget_topic();
+    lesson_offset = 0;
+    last_equation[0] = 0;
     g_turn = sv.turn_counter;
     g_recent_n = (sv.recent_n <= 6) ? sv.recent_n : 6;
     memcpy(g_recent_cores, sv.recent_cores, sizeof g_recent_cores);
+    if (pack_version == LAIP_VER_8) {
+        history_family = sv.ver == 8u ? sv.subject_family : 0;
+        restore_topic();
+    } else if (sv.ver == 8u) g_recent_n = 0;
     apply_saved_prefs(&sv);
     g_has_last = false;
     return AI_OK;
+}
+
+uint8_t ai_Train(const char *statement, const char *context, const char *pack) {
+    if (g_busy) return AI_ERR_BUSY;
+    if (!statement) return AI_ERR_ARGUMENT;
+    while (*statement == ' ') ++statement;
+    size_t n = strlen(statement);
+    char name[9];
+    if (!n || !train_name(pack,name)) return AI_ERR_ARGUMENT;
+    if (n > TRAIN_TEXT) return AI_ERR_CAPACITY;
+
+    /* Word rarity and synonyms come from the subject being taught. */
+    char head[9];
+    strcpy(head,name);
+    if (str_eq(name,TRAIN_GENERAL)) {
+        if (g_open) strcpy(head,g_head_name);
+    } else {
+        head[strlen(head)-1] = '1';
+    }
+    uint8_t rc = AI_ERR_PACK;
+    if (valid_var_name(name) && (resolve_chain(head) || (pack && resolve_chain(pack)))) {
+        uint8_t *entry = (uint8_t *)evidence;  /* free between requests */
+        memset(entry,0,TRAIN_ROW);
+        entry[0] = n;
+        memcpy(entry+TRAIN_ROW,statement,n+1);
+        uint8_t cues = read_query(statement,true);
+        /* "It is in room 4": the chat's topic is the missing subject. */
+        if (g_open && (cues&CUE_REFERENCE))
+            for (uint8_t k=0; k<topic_count && query_count<MAX_QUERY; ++k)
+                strcpy(query_word[query_count++],topic_word[k]);
+        if (!query_count) rc = AI_ERR_ARGUMENT;
+        else {
+            study(entry+1,255);
+            study_chat(entry+1,context);
+            rc = store_lesson(name,entry);
+        }
+    }
+    /* Writing can move variables that are in RAM. */
+    lesson_offset = 0;
+    if (g_open && !resolve_chain(g_head_name)) g_open = false;
+    return rc;
 }

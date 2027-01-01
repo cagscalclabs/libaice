@@ -1,0 +1,46 @@
+{
+ "ALGEBRA": [
+  ["What is a coefficient?", "name for the number multiplying a variable"],
+  ["What is the point-slope form of a line?", "equation for a line if I know one point and its slope"]
+ ],
+ "BIOLOGY": [
+  ["What is an organelle?", "what do we call a specialized structure inside a cell"],
+  ["What are alleles defined as?", "different versions of the same gene are called what"]
+ ],
+ "CALC": [
+  ["what is the chain rule", "how do I take the derivative of a function inside another function"],
+  ["What is the derivative of sin(x)?", "differentiate the sine function with respect to x"]
+ ],
+ "CHEM": [
+  ["what is the ideal gas law", "which gas equation connects pressure volume temperature and moles"],
+  ["What does balancing equations ensure?", "why must a chemical equation be balanced"]
+ ],
+ "CLANG": [
+  ["how big is int on ez80 ce", "how many bytes does an int take on the CE"],
+  ["What are strings composed of?", "how are strings represented in C"]
+ ],
+ "CYBER": [
+  ["What is a VPN?", "what provides an encrypted tunnel over a public network"],
+  ["What is access control?", "what decides which users are allowed to use a resource"]
+ ],
+ "EZ80": [
+  ["where is vram on ti84 plus ce", "where does the display buffer begin in memory on a TI84 CE"],
+  ["What can cause overflows in a stack?", "why might the stack overflow"]
+ ],
+ "GEOM": [
+  ["what is the area and circumference of a circle", "how can I get a circle's perimeter and area from its radius"],
+  ["What is the definition of an acute angle?", "name for an angle smaller than a right angle"]
+ ],
+ "PHYSICS": [
+  ["what is newtons second law", "which law connects net force mass and acceleration"],
+  ["What is pressure defined as?", "what is force per unit area called"]
+ ],
+ "STATS": [
+  ["what is a p value", "what does the p value in my hypothesis test mean"],
+  ["What is the range in statistics?", "how do I find the range of a sample"]
+ ],
+ "TRIG": [
+  ["what is the law of sines", "which rule relates each side of a triangle to the sine of the opposite angle"],
+  ["What is the reciprocal of cosine?", "one divided by cosine is which trig function"]
+ ]
+}

@@ -1,9 +1,8 @@
 /* AICHAT: Interactive offline AI chat client for the TI-84 Plus CE.
  *
- * Uses dynamic LAIP v4 chained AppVar packs (SNARK, AIMATH, AISCI, AICDEV,
- * AIEZ80, AICYBER, or any user-converted .8xg pack) via LibLoad LIBAICE.8xv.
- *
- * Dependencies: LibLoad, FILEIOC, LIBAICE.8xv + at least one LAIP v4 pack.
+ * Engine revision v8 uses LANG and one level 1 AppVar per subject.
+ * LibLoad, FILEIOC and LIBAICE are required. REASON and levels 2 and 3
+ * are optional.
  *
  * Controls:
  *   Typing      : Defaults to lowercase alpha (abc). Press ALPHA or TRACE to
@@ -11,11 +10,12 @@
  *   ENTER       : Send prompt
  *   DEL         : Backspace
  *   UP / DOWN   : Scroll chat history
- *   Y= or MODE  : Select training source & reload chat (installed LAIP v4 packs)
+ *   Y= or MODE  : Select a subject and reload chat
  *   WINDOW      : Load saved chat (LibAISav)
  *   ZOOM        : Save current chat (LibAISav)
  *   GRAPH       : New chat (ai_Forget)
  *   CLEAR       : Cancel / clear input / exit when input empty
+ *   /train FACT : Teach a fact to the subject, or to every chat from General
  */
 #include <fileioc.h>
 #include "../libaice.h"
@@ -81,7 +81,7 @@ static const uint16_t PALETTE_14[14] = {
 
 #define MAX_PACKS    24
 
-static ai_pack_info_t packs[MAX_PACKS];
+static ai_pack_info_t packs[MAX_PACKS + 1]; /* the last entry is General */
 static uint8_t num_packs = 0;
 
 enum { ROLE_SYS = 0, ROLE_USER = 1, ROLE_AI = 2, ROLE_ERR = 3 };
@@ -254,9 +254,12 @@ static void draw_scrollbar(void) {
 /* UI Chrome                                                                 */
 /* ------------------------------------------------------------------------- */
 
+#define STRINGIFY_INNER(x) #x
+#define STRINGIFY(x) STRINGIFY_INNER(x)
+
 static void draw_header(void) {
     fill_rect(0, 0, LCD_WIDTH, HDR_H, COL_HDR_BG);
-    draw_text("libAICE Chat", 6, 5, COL_HDR_FG, COL_HDR_BG);
+    draw_text("libaice v" AI_RELEASE_VERSION "  Engine rev " STRINGIFY(AI_ENGINE_REVISION), 6, 5, COL_HDR_FG, COL_HDR_BG);
 
     char badge[28];
     if (num_packs > 0 && active_subj < num_packs) {
@@ -323,7 +326,7 @@ static void draw_main(void) {
     draw_header();
     draw_chat_area();
     draw_input_bar();
-    draw_footer("Y=:Source WIN:Load  ZM:Save  TR:Key  GR:New");
+    draw_footer("Y=:Subject WIN:Load  ZM:Save  TR:Key  GR:New");
 }
 
 /* ------------------------------------------------------------------------- */
@@ -337,10 +340,74 @@ static const char *err_name(uint8_t code) {
         case AI_ERR_MODEL:       return "Bad pack weights";
         case AI_ERR_PACK:        return "Missing pack shard";
         case AI_ERR_STORAGE:     return "Save missing/bad";
-        case AI_ERR_NO_LANGUAGE: return "No LAIPv4 pack found";
+        case AI_ERR_NO_LANGUAGE: return "No subject pack found";
         case AI_ERR_MODE:        return "Mode unsupported";
         case AI_ERR_CANCELLED:   return "Cancelled";
         default:                 return "Error";
+    }
+}
+
+/* Subjects first, then a session that only knows taught facts. */
+static void scan_packs(void) {
+    num_packs = ai_ScanPacks(packs, MAX_PACKS);
+    ai_pack_info_t *g = &packs[num_packs++];
+    memset(g, 0, sizeof *g);
+    strcpy(g->name, AI_GENERAL_TRAINING);
+    strcpy(g->title, "General");
+    strcpy(g->desc, "Math and facts you teach with /train");
+    g->n_parts = 1;
+    uint8_t h = ti_Open(AI_GENERAL_TRAINING, "r");
+    if (h) {
+        if (ti_Seek(5, SEEK_SET, h) != EOF) ti_Read(&g->n_cores, 2, 1, h);
+        ti_Close(h);
+    }
+}
+
+/* Recent prompts and replies in the form ai_Train expects. Borrows the
+ * reply buffer, which is free between requests. */
+static const char *recent_chat(void) {
+    char *out = reply_buf;
+    *out = '\0';
+    for (uint8_t i = (line_count > 18) ? (uint8_t)(line_count - 18) : 0; i < line_count; ++i) {
+        const char *s = chat_lines[i];
+        uint8_t role = chat_roles[i];
+        if (role != ROLE_USER && role != ROLE_AI) continue;
+        bool prompt = role == ROLE_USER && !strncmp(s, "You: ", 5);
+        bool first = prompt || (i && chat_roles[i - 1] != role);
+        if (prompt) s += 5;
+        if (out != reply_buf) *out++ = first ? '\n' : ' ';
+        if (prompt) { *out++ = '>'; *out++ = ' '; }
+        strcpy(out, s);
+        out += strlen(s);
+    }
+    return reply_buf;
+}
+
+static void train(const char *fact) {
+    const char *pack = packs[active_subj].name;
+    bool general = !strcmp(pack, AI_GENERAL_TRAINING);
+    uint8_t rc = ai_Train(fact, recent_chat(), general ? NULL : pack);
+    reply_buf[0] = '\0';
+    if (rc == AI_OK) {
+        append_wrapped(ROLE_SYS, "", general ? "Learned for every chat." : "Learned for this subject.");
+    } else {
+        char msg[48];
+        snprintf(msg, sizeof msg, "Training failed: %s", err_name(rc));
+        append_wrapped(ROLE_ERR, "", rc == AI_ERR_ARGUMENT ? "Use /train followed by a fact." : msg);
+    }
+}
+
+/* A RAM clear would erase new facts. Call only with the OS display restored,
+ * because archiving can prompt for a garbage collection. */
+static void archive_training(void) {
+    void *vat = NULL;
+    char *name;
+    while ((name = ti_Detect(&vat, "AITR")) != NULL) {
+        uint8_t h = ti_Open(name, "r");
+        if (!h) continue;
+        bool moved = !ti_IsArchived(h) && ti_SetArchiveStatus(true, h);
+        ti_Close(h);
+        if (moved) vat = NULL; /* the variable table changed */
     }
 }
 
@@ -387,23 +454,16 @@ static uint8_t on_progress(const ai_progress_t *p, void *user) {
 }
 
 /* ------------------------------------------------------------------------- */
-/* Dynamic Installed LAIP v4 Pack Picker                                     */
+/* Installed subject picker                                     */
 /* ------------------------------------------------------------------------- */
 
 static void draw_subj_menu(uint8_t cursor) {
     fill_rect(0, 0, LCD_WIDTH, LCD_HEIGHT, COL_BG);
     fill_rect(0, 0, LCD_WIDTH, HDR_H, COL_HDR_BG);
-    draw_text("Select Training Source", 6, 5, COL_HDR_FG, COL_HDR_BG);
-
-    if (num_packs == 0) {
-        draw_text("No LAIP v4 packs found in Flash/RAM.", 8, 36, COL_ERR, COL_BG);
-        draw_text("Transfer SNARK.8xg or custom .8xg pack.", 8, 50, COL_SYS, COL_BG);
-        draw_footer("CLEAR:Back");
-        return;
-    }
+    draw_text("Select Subject", 6, 5, COL_HDR_FG, COL_HDR_BG);
 
     char sub[52];
-    snprintf(sub, sizeof sub, "Found %u source(s). ENTER reloads chat:", (unsigned)num_packs);
+    snprintf(sub, sizeof sub, "Found %u subject(s). ENTER reloads chat:", (unsigned)(num_packs - 1));
     draw_text(sub, 8, 22, COL_SYS, COL_BG);
 
     uint8_t vis = 5;
@@ -424,7 +484,7 @@ static void draw_subj_menu(uint8_t cursor) {
         draw_text(hd, 14, (uint8_t)(y + 4), fg, bg);
 
         char meta[18];
-        snprintf(meta, sizeof meta, "%uC/%up%s",
+        snprintf(meta, sizeof meta, "%u facts/%u%s",
                  (unsigned)packs[i].n_cores, (unsigned)packs[i].n_parts, on ? "*" : "");
         uint8_t stcol = sel ? COL_SEL_FG : (on ? COL_OK : COL_SYS);
         draw_text(meta, (uint16_t)(LCD_WIDTH - (uint16_t)strlen(meta) * CHAR_W - 14),
@@ -435,7 +495,7 @@ static void draw_subj_menu(uint8_t cursor) {
 }
 
 static void run_subj_menu(void) {
-    num_packs = ai_ScanPacks(packs, MAX_PACKS);
+    scan_packs();
     uint8_t cursor = (active_subj < num_packs) ? active_subj : 0;
     draw_subj_menu(cursor);
 
@@ -445,7 +505,6 @@ static void run_subj_menu(void) {
         if (k == sk_Clear || k == sk_Yequ || k == sk_Mode) {
             return;
         }
-        if (num_packs == 0) continue;
         if (k == sk_Up) {
             cursor = (cursor == 0) ? (uint8_t)(num_packs - 1) : (uint8_t)(cursor - 1);
             draw_subj_menu(cursor);
@@ -590,6 +649,14 @@ static void send_prompt(void) {
     input_len = 0;
     input_buf[0] = '\0';
 
+    if (!strncmp(prompt_copy, "/train", 6) && (!prompt_copy[6] || prompt_copy[6] == ' ')) {
+        append_wrapped(ROLE_USER, "You: ", prompt_copy);
+        train(prompt_copy + 6);
+        draw_chat_area();
+        draw_input_bar();
+        return;
+    }
+
     append_wrapped(ROLE_USER, "You: ", prompt_copy);
     last_status_kind = 255;
     reply_buf[0] = '\0';
@@ -638,17 +705,15 @@ int main(void) {
     draw_main();
     status_msg[0] = '\0';
 
-    num_packs = ai_ScanPacks(packs, MAX_PACKS);
+    scan_packs();
     uint8_t initial = 0;
-    for (uint8_t i = 0; i < num_packs; ++i) {
-        if (strcmp(packs[i].name, "SNARK") == 0) { initial = i; break; }
-    }
     if (init_session(initial)) {
         char msg[52];
-        snprintf(msg, sizeof msg, "Ready! %s (%u cores, %u pack(s) found).",
-                 packs[initial].title, (unsigned)packs[initial].n_cores, (unsigned)num_packs);
+        snprintf(msg, sizeof msg, "Ready! %s (%u facts, %u subject(s) found).",
+                 packs[initial].title, (unsigned)packs[initial].n_cores, (unsigned)(num_packs - 1));
         append_wrapped(ROLE_SYS, "", msg);
-        append_wrapped(ROLE_SYS, "", "Ask anything or press Y= to pick training source.");
+        append_wrapped(ROLE_SYS, "", "Ask a question or press Y= to choose a subject.");
+        append_wrapped(ROLE_SYS, "", "Teach a fact with /train (type / with 2ND then the divide key).");
     }
     draw_main();
 
@@ -711,7 +776,7 @@ int main(void) {
                     pname[8] = '\0';
                     ti_Close(rh);
                 }
-                num_packs = ai_ScanPacks(packs, MAX_PACKS);
+                scan_packs();
                 if (pname[0]) {
                     for (uint8_t i = 0; i < num_packs; ++i) {
                         if (strcmp(packs[i].name, pname) == 0) { active_subj = i; break; }
@@ -752,5 +817,6 @@ int main(void) {
     memcpy(lcd_Palette, saved_pal, sizeof saved_pal);
     lcd_UpBase = saved_upbase;
     lcd_Control = saved_ctrl;
+    archive_training();
     return 0;
 }

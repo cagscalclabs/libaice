@@ -1,0 +1,39 @@
+{
+ "ALGEBRA": [
+  [["what is slope", "slope|rise"], ["what is the formula for it", "y2|x2|rise"], ["how does it tell me lines are parallel", "parallel"], ["what about polynomials", "polynom"], ["how are they classified", "degree"]]
+ ],
+ "BIOLOGY": [
+  [["what is photosynthesis", "photosynth"], ["where does it happen", "chloroplast"], ["what does it produce", "glucose|oxygen"], ["which pigment absorbs the light", "chlorophyll"], ["what about cellular respiration", "respiration"], ["how are they related", "respiration.*photosynth|photosynth.*respiration"]],
+  [["what is dna", "dna"], ["where is it stored", "nucleus|chromosome"], ["what happens when it changes", "mutation"], ["what about rna", "rna"], ["what is its job", "messenger|carr|instruction|amino"]]
+ ],
+ "CALC": [
+  [["what is a limit", "limit"], ["how do i evaluate one", "substitution|factor|l'h|squeeze"], ["what if it is indeterminate", "indeterminate|l'h"], ["what about partial derivatives", "partial"], ["when are they used", "multiple variables|several|multivar"]]
+ ],
+ "CHEM": [
+  [["what is a catalyst", "catalyst"], ["does it change equilibrium", "equilib"], ["is it consumed", "consumed"], ["what about acids", "acid"], ["what do they release", "hydrogen"], ["and bases?", "base"]]
+ ],
+ "CLANG": [
+  [["what is a struct", "struct"], ["how do i access its members", "pointer|member|access"], ["what about unions", "union"], ["how are they different", "union.*struct|struct.*union|memory"], ["favourite football team", null]],
+  [["what is a while loop", "while"], ["when does it stop", "condition"], ["what about the do-while version", "at least once"], ["how can i exit early", "break"]]
+ ],
+ "CYBER": [
+  [["what is encryption", "encrypt"], ["which algorithms does it use", "aes|rsa"], ["why is it needed", "encrypt"], ["what about multi-factor authentication", "factor"], ["what are some common factors", "token|biometric|password"], ["tell me more", "factor|authent"]],
+  [["what is ransomware", "ransomware"], ["what does it demand", "payment"], ["is it a kind of malware", "malware"], ["what about a computer virus", "virus"], ["how does it spread", "cop|attach"]]
+ ],
+ "EZ80": [
+  [["what is the program counter", "program counter|pc"], ["how wide is it", "bit"], ["what about the accumulator", "accumulator|\\ba\\b"], ["what is it used for", "arithmetic|accumulator|operation"]]
+ ],
+ "GEOM": [
+  [["what is the pythagorean theorem", "\\^2"], ["what kind of triangles does it apply to", "right"], ["what is the centroid", "centroid|median"], ["what about the orthocenter", "altitude"], ["and the incenter?", "inscribed|incenter"]]
+ ],
+ "PHYSICS": [
+  [["what is a sound wave", "sound"], ["does it need a medium", "medium"], ["what determines its pitch", "frequency"], ["and volume?", "amplitude"], ["what about light", "light"]],
+  [["what is gravity", "gravity|gravitation"], ["how does general relativity describe it", "curv"], ["what about black holes", "black hole"], ["can light escape them", "light|escape"]]
+ ],
+ "STATS": [
+  [["what is a normal distribution", "normal"], ["what shape is it", "bell"], ["how much falls within one standard deviation", "68"], ["what is the mean", "mean|average|sum"], ["what about the mode", "mode|frequent"]]
+ ],
+ "TRIG": [
+  [["what is the unit circle", "unit circle"], ["what is its radius", "radius|1"], ["what about the pythagorean identity", "sin.*cos.*1"], ["what is secant", "secant|cos"], ["and cosecant?", "cosecant|csc|sine"]]
+ ]
+}

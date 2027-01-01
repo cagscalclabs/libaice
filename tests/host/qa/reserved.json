@@ -1,0 +1,13 @@
+{
+ "ALGEBRA":[["What is completing the square used for?", "why would i want to complete the square"],["What does the complex number system consist of?", "what parts make up a complex number"]],
+ "BIOLOGY":[["What does biodiversity refer to?", "name for the variety of living things in an ecosystem"],["What do food chains illustrate?", "what does a food chain show us"]],
+ "CALC":[["What is the derivative of a constant function?", "what do i get if i differentiate a constant"],["What can integration be used to find?", "what quantities can i work out by integrating"]],
+ "CHEM":[["What are electrolytes?", "name for substances that conduct electricity when dissolved in water"],["What is titration used for?", "why do chemists perform titrations"]],
+ "CLANG":[["What do unions share?", "do union members occupy the same memory"],["What does 'typedef' create?", "what keyword gives an existing type another name"]],
+ "CYBER":[["What do security audits evaluate?", "what gets assessed in a security audit"],["What does endpoint protection software do?", "why use endpoint protection on laptops"]],
+ "EZ80":[["How many I/O ports does the eZ80 have?", "number of input output ports on the ez80"],["What type of data bus does the eZ80 have?", "describe the ez80 data bus"]],
+ "GEOM":[["What is the sum of supplementary angles?", "how much do two supplementary angles add up to"],["What is the formula for the area of a triangle?", "triangle area given base and height"]],
+ "PHYSICS":[["What is friction?", "which force resists sliding between surfaces"],["What is inertia?", "what property makes an object resist changes in motion"]],
+ "STATS":[["What does skewness measure?", "what statistic tells us how asymmetric a distribution is"],["What is relative frequency?", "name for the fraction of observations in a category"]],
+ "TRIG":[["What defines trig functions for any angle?", "how can trig functions be defined beyond acute angles"],["What are the inverse trig functions mentioned?", "list the inverse trigonometric functions"]]
+}

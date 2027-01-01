@@ -1,0 +1,22 @@
+{
+  "ALGEBRA": {
+    "What is a variable?": "A variable is a symbol that represents a value that can change or be unknown.",
+    "What is a constant?": "A constant is a quantity with a fixed value.",
+    "What is an equation?": "An equation states that two expressions have equal values.",
+    "What is a coefficient?": "A coefficient is a factor multiplying a variable or term. In 3x, the coefficient of x is 3.",
+    "What is a quadratic equation?": "A quadratic equation in x has the form ax^2 + bx + c = 0, where a is nonzero.",
+    "What is a linear equation?": "A linear equation in one variable can be written as ax + b = 0, where a is nonzero."
+  },
+  "BIOLOGY": {
+    "What is an organelle?": "An organelle is a specialized structure inside a cell that performs a particular function."
+  },
+  "CYBER": {
+    "What is malware?": "Malware is software designed to harm systems, disrupt operations or gain unauthorized access.",
+    "What is a virus?": "A computer virus is malware that copies itself by attaching to other files or programs.",
+    "What is ransomware?": "Ransomware is malware that demands payment after blocking access to data or threatening to expose it.",
+    "What is a VPN?": "A virtual private network (VPN) provides a private connection across a shared network, often through an encrypted tunnel.",
+    "What is encryption?": "Encryption transforms readable data into ciphertext using a key to protect confidentiality.",
+    "What is an IP address?": "An IP address identifies a network interface for sending and receiving Internet Protocol packets.",
+    "What is DNS?": "The Domain Name System (DNS) maps domain names to records such as IP addresses."
+  }
+}
